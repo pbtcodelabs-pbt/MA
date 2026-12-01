@@ -5,8 +5,21 @@
 (function () {
   'use strict';
   const W = 1240, H = 1754, M = 54;          // A4 @150dpi
-  const FONT = '"Digits","JNN","Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif';
-  const TFONT = '"JNN Kasheeda","Jameel Noori Nastaleeq Kasheeda","JNN",serif';
+  // فونٹ: لکھائی نوری نستعلیق، عنوان نوری نستعلیق کشیدہ (پورے فونٹ، اپنے نام سے — صفحے کے CSS پر بھروسا نہیں)
+  const FONT = '"Digits","MACatN","JNN",serif';
+  const TFONT = '"Digits","MACatK","JNNK","MACatN",serif';
+  let fontP = null;
+  function loadFonts() {
+    if (fontP) return fontP;
+    const base = new URL('fonts/', document.baseURI).href;
+    const mk = (fam, src) => { try { const f = new FontFace(fam, src); document.fonts.add(f); return f.load().catch(() => null); } catch (e) { return Promise.resolve(null); } };
+    fontP = Promise.all([
+      mk('MACatN', `local("Jameel Noori Nastaleeq"),local("Jameel Noori Nastaleeq Regular"),url("${base}jnn-regular.woff") format("woff")`),
+      mk('MACatK', `local("Jameel Noori Nastaleeq Kasheeda"),url("${base}jnn-kasheeda-full.woff2") format("woff2")`),
+      document.fonts.load('30px "Digits"', '0123456789').catch(() => null)
+    ]);
+    return fontP;
+  }
   const C = { g: '#14463a', g2: '#1f6a54', gold: '#c8962f', gold2: '#e8c467', cream: '#fffdf6', line: '#e4d6b0', fg: '#2b2620', mu: '#7d7262', alt: '#f7f1e1', red: '#9b2c2c' };
   const BR = () => window.MA_BRAND;
   const BN = () => { try { return BR() ? BR().name() : 'میرا مکتبہ'; } catch (e) { return 'میرا مکتبہ'; } };
@@ -40,18 +53,30 @@
     for (let i = 0; i < ws.length; i++) { const n = a ? a + ' ' + ws[i] : ws[i]; if (x.measureText(n).width > w && a) return [a, fit(x, ws.slice(i).join(' '), w)]; a = n; }
     return [fit(x, t, w)];
   }
-  // کالم دائیں سے بائیں: [عنوان، چوڑائی، قیمت نکالنے والا، مرکز؟]
-  const COLS = [
-    ['نمبر', 70, (b, i) => String(i), true],
-    ['کتاب کا نام', 330, b => b.name, false],
-    ['مصنف', 220, b => b.author, false],
-    ['ناشر', 200, b => b.publisher, false],
-    ['جلدیں', 90, b => fmt(+b.parts || 1), true],
-    ['قیمت', 110, b => (+b.price ? fmt(+b.price) : '—'), true],
-    ['حالت', 112, b => (b.loan ? 'پڑھنے گئی' : 'مکتبہ میں'), true]
+  // سب خانے (مالک کا حکم: جو ✓ ہو وہی چھپے) — دائیں سے بائیں ترتیب؛ w = نسبتی چوڑائی
+  const catName = id => { const c = data().cats.find(x => x.id === id); return c ? c.name : ''; };
+  const FIELDS = [
+    { k: 'no', t: 'نمبر', w: 70, c: 1, on: 1, v: (b, i) => String(i) },
+    { k: 'name', t: 'کتاب کا نام', w: 330, on: 1, main: 1, v: b => b.name },
+    { k: 'cat', t: 'فن', w: 150, on: 0, v: b => catName(b.cat) },
+    { k: 'author', t: 'مصنف', w: 220, on: 1, v: b => b.author || '—' },
+    { k: 'publisher', t: 'ناشر / مکتبہ', w: 210, on: 1, v: b => b.publisher || '—' },
+    { k: 'parts', t: 'جلدیں', w: 90, c: 1, on: 1, v: b => fmt(+b.parts || 1) },
+    { k: 'price', t: 'قیمت', w: 110, c: 1, on: 1, v: b => (+b.price ? fmt(+b.price) : '—') },
+    { k: 'status', t: 'حالت', w: 120, c: 1, on: 1, red: 1, v: b => (b.loan ? 'پڑھنے گئی' : 'مکتبہ میں') },
+    { k: 'reader', t: 'کس کے پاس', w: 180, on: 0, red: 1, v: b => (b.loan && b.loan.name) || '—' },
+    { k: 'link', t: 'لنک', w: 230, on: 0, ltr: 1, v: b => b.link || '—' }
   ];
-  const TW = COLS.reduce((a, c) => a + c[1], 0);   // 1132
-  const X0 = W - M - 0 - (W - 2 * M - TW) / 2;      // دائیں کنارہ
+  const TW = 1132, X0 = W - M - (W - 2 * M - TW) / 2;   // جدول کی چوڑائی اور دائیں کنارہ
+  const COLKEY = 'maktaba-aziz-catcols';
+  const savedKeys = () => { try { const v = JSON.parse(localStorage.getItem(COLKEY) || 'null'); if (Array.isArray(v) && v.length) return v; } catch (e) {} return FIELDS.filter(f => f.on).map(f => f.k); };
+  const saveKeys = ks => { try { localStorage.setItem(COLKEY, JSON.stringify(ks)); } catch (e) {} };
+  function makeCols(keys) {
+    const l = FIELDS.filter(f => keys.includes(f.k));
+    // نمبر کا خانہ چوڑا نہ ہو — باقی جگہ دوسرے خانوں میں
+    const fixed = l.filter(f => f.k === 'no'), rest = l.filter(f => f.k !== 'no'), restSum = rest.reduce((a, f) => a + f.w, 0) || 1, free = TW - fixed.length * 70;
+    return l.map(f => Object.assign({}, f, { cw: f.k === 'no' ? (rest.length ? 70 : TW) : Math.round(f.w / restSum * free) }));
+  }
 
   function frame(x, pageNo, total, head) {
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
@@ -63,88 +88,100 @@
     x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#ffe9a8';
     let fs = 64; x.font = `${fs}px ${TFONT}`; while (fs > 36 && x.measureText(BN()).width > W - 2 * M - 80) { fs -= 4; x.font = `${fs}px ${TFONT}`; }
     x.fillText(BN(), W / 2, M + 78);
-    x.font = `30px ${FONT}`; x.fillStyle = '#f3e6c2'; x.fillText(fit(x, head + (BP() ? ' · ' + BP() : ''), W - 2 * M - 60), W / 2, M + 128);
+    x.font = `32px ${FONT}`; x.fillStyle = '#f3e6c2'; x.fillText(fit(x, head + (BP() ? ' · ' + BP() : ''), W - 2 * M - 60), W / 2, M + 128);
     // پاؤں: صفحہ نمبر
     x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(M + 20, H - M - 62); x.lineTo(W - M - 20, H - M - 62); x.stroke();
     x.textAlign = 'center'; x.fillStyle = C.g; x.font = `28px ${FONT}`; x.fillText(`صفحہ ${pageNo} / ${total}`, W / 2, H - M - 22);
     x.textAlign = 'right'; x.fillStyle = C.mu; x.font = `22px ${FONT}`; x.fillText(today(), W - M - 20, H - M - 22);
     x.textAlign = 'left'; x.fillText(BN(), M + 20, H - M - 22);
   }
-  const BODY_TOP = M + 172, BODY_BOT = H - M - 80, HEAD_H = 50, CAT_H = 58, ROW1 = 52, ROW2 = 82;
+  const BODY_TOP = M + 172, BODY_BOT = H - M - 80, HEAD_H = 56, CAT_H = 64, ROW1 = 62, ROW2 = 104, LH = 42;
 
-  function catBar(x, y, name, count, vols) {
+  function catBar(x, y, name, count, vols, cols) {
     rr(x, X0 - TW, y, TW, CAT_H - 10, 14); x.fillStyle = C.g; x.fill();
-    x.direction = 'rtl'; x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = `32px ${TFONT}`; x.fillText(fit(x, 'فن: ' + name, TW - 300), X0 - 20, y + 36);
-    x.textAlign = 'left'; x.font = `24px ${FONT}`; x.fillStyle = '#ffe9a8'; x.fillText(`${fmt(count)} کتب · ${fmt(vols)} جلدیں`, X0 - TW + 18, y + 33);
+    x.direction = 'rtl'; x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = `34px ${TFONT}`; x.fillText(fit(x, 'فن: ' + name, TW - 320), X0 - 20, y + 38);
+    x.textAlign = 'left'; x.font = `25px ${FONT}`; x.fillStyle = '#ffe9a8';
+    x.fillText(`${fmt(count)} کتب` + (cols.some(c => c.k === 'parts') ? ` · ${fmt(vols)} جلدیں` : ''), X0 - TW + 18, y + 36);
   }
-  function headRow(x, y) {
+  function headRow(x, y, cols) {
     rr(x, X0 - TW, y, TW, HEAD_H - 6, 10); x.fillStyle = C.gold; x.fill();
-    let cx = X0; x.fillStyle = '#fff'; x.font = `24px ${FONT}`; x.direction = 'rtl';
-    COLS.forEach(c => { x.textAlign = 'center'; x.fillText(c[0], cx - c[1] / 2, y + 30); cx -= c[1]; });
+    let cx = X0; x.fillStyle = '#fff'; x.direction = 'rtl';
+    cols.forEach(c => { let fs = 28; x.font = `${fs}px ${TFONT}`; while (fs > 15 && x.measureText(c.t).width > c.cw - 10) { fs--; x.font = `${fs}px ${TFONT}`; } x.textAlign = 'center'; x.fillText(c.t, cx - c.cw / 2, y + 34); cx -= c.cw; });
   }
-  function rowH(x, b) { x.font = `25px ${FONT}`; return wrap2(x, b.name, COLS[1][1] - 20).length > 1 ? ROW2 : ROW1; }
-  function row(x, y, h, b, i, alt) {
+  const cellFont = c => `${c.main ? 29 : 27}px ${c.ltr ? '"Digits",Arial,sans-serif' : FONT}`;
+  const cellLines = (x, c, v) => { x.font = cellFont(c); return c.c ? [fit(x, v, c.cw - 12)] : wrap2(x, v, c.cw - 18); };
+  function rowH(x, b, cols) { return cols.some(c => cellLines(x, c, c.v(b, 1)).length > 1) ? ROW2 : ROW1; }
+  function row(x, y, h, b, i, alt, cols) {
     if (alt) { x.fillStyle = C.alt; x.fillRect(X0 - TW, y, TW, h); }
     x.strokeStyle = C.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X0 - TW, y + h); x.lineTo(X0, y + h); x.stroke();
-    let cx = X0; x.direction = 'rtl';
-    COLS.forEach((c, k) => {
-      const v = c[2](b, i);
-      x.fillStyle = k === 6 && b.loan ? C.red : (k === 1 ? C.g : C.fg);
-      x.font = `${k === 1 ? 25 : 23}px ${FONT}`;
-      if (k === 1) { const ls = wrap2(x, v, c[1] - 20); x.textAlign = 'right'; ls.forEach((l, n) => x.fillText(l, cx - 10, y + (ls.length > 1 ? 34 + n * 32 : h / 2 + 9))); }
-      else { x.textAlign = c[3] ? 'center' : 'right'; x.fillText(fit(x, v, c[1] - 16), c[3] ? cx - c[1] / 2 : cx - 8, y + h / 2 + 9); }
-      if (k < COLS.length - 1) { x.strokeStyle = '#efe5c8'; x.beginPath(); x.moveTo(cx - c[1], y + 6); x.lineTo(cx - c[1], y + h - 6); x.stroke(); }
-      cx -= c[1];
+    let cx = X0;
+    cols.forEach((c, k) => {
+      const ls = cellLines(x, c, c.v(b, i));
+      x.fillStyle = c.red && b.loan ? C.red : (c.main ? C.g : C.fg);
+      x.direction = c.ltr ? 'ltr' : 'rtl';
+      x.textAlign = c.c ? 'center' : (c.ltr ? 'left' : 'right');
+      const tx = c.c ? cx - c.cw / 2 : (c.ltr ? cx - c.cw + 9 : cx - 9);
+      const y0 = y + h / 2 - (ls.length - 1) * LH / 2 + 10;
+      ls.forEach((l, n) => x.fillText(l, tx, y0 + n * LH));
+      if (k < cols.length - 1) { x.strokeStyle = '#efe5c8'; x.beginPath(); x.moveTo(cx - c.cw, y + 6); x.lineTo(cx - c.cw, y + h - 6); x.stroke(); }
+      cx -= c.cw;
     });
+    x.direction = 'rtl';
   }
 
   // ---------- صفحات کی منصوبہ بندی ----------
-  function plan(scope) {
+  function plan(scope, cols, opt) {
+    cols = cols || makeCols(savedKeys()); opt = opt || {};
     const cv = document.createElement('canvas'), x = cv.getContext('2d');
     const secs = sections(scope), pages = [];
     let cur = null, y = 0;
     const newPage = () => { cur = []; pages.push(cur); y = BODY_TOP; };
     newPage();
-    if (scope.kind === 'all' && secs.length > 1) cur.push({ t: 'summary', secs }), pages.push(cur = []), y = BODY_TOP;
+    if (scope.kind === 'all' && secs.length > 1 && opt.summary !== false) cur.push({ t: 'summary', secs }), pages.push(cur = []), y = BODY_TOP;
     secs.forEach(s => {
       const vols = s.list.reduce((a, b) => a + (+b.parts || 1), 0);
       if (y + CAT_H + HEAD_H + ROW1 > BODY_BOT) newPage();
+      x.direction = 'rtl';
       cur.push({ t: 'cat', y, name: s.cat, n: s.list.length, vols }); y += CAT_H;
       cur.push({ t: 'head', y }); y += HEAD_H;
       s.list.forEach((b, i) => {
-        const h = rowH(x, b);
+        const h = rowH(x, b, cols);
         if (y + h > BODY_BOT) { newPage(); cur.push({ t: 'cat', y, name: s.cat + ' (جاری)', n: s.list.length, vols }); y += CAT_H; cur.push({ t: 'head', y }); y += HEAD_H; }
         cur.push({ t: 'row', y, h, b, i: i + 1 }); y += h;
       });
       y += 18;
     });
-    return pages.filter(p => p.length);
+    const out = pages.filter(p => p.length); out.cols = cols; return out;
   }
-  function summary(x, secs) {
-    let y = BODY_TOP + 10; x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = C.g; x.font = `48px ${TFONT}`; x.fillText('خلاصہ — فن وار', W / 2, y + 50); y += 90;
-    const SW = 900, R = W / 2 + SW / 2, cols = [['فن', 420], ['کتب', 160], ['جلدیں', 160], ['قیمت', 160]];
-    rr(x, R - SW, y, SW, 50, 10); x.fillStyle = C.gold; x.fill(); let cx = R; x.fillStyle = '#fff'; x.font = `26px ${FONT}`;
-    cols.forEach(c => { x.fillText(c[0], cx - c[1] / 2, y + 34); cx -= c[1]; }); y += 56;
+  function summary(x, secs, tcols) {
+    const hasV = tcols.some(c => c.k === 'parts'), hasP = tcols.some(c => c.k === 'price');
+    let y = BODY_TOP + 10; x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = C.g; x.font = `52px ${TFONT}`; x.fillText('خلاصہ — فن وار', W / 2, y + 56); y += 100;
+    const SW = 900, R = W / 2 + SW / 2, all = [['فن', 420, 1], ['کتب', 160, 1], ['جلدیں', 160, hasV], ['قیمت', 160, hasP]], keep = all.map(c => !!c[2]);
+    const sw = all.filter(c => c[2]).reduce((a, c) => a + c[1], 0), cols = all.filter(c => c[2]).map(c => [c[0], c[1] * SW / sw]);
+    const pick = arr => arr.filter((_, i) => keep[i]);
+    rr(x, R - SW, y, SW, 56, 10); x.fillStyle = C.gold; x.fill(); let cx = R; x.fillStyle = '#fff'; x.font = `28px ${TFONT}`;
+    cols.forEach(c => { x.fillText(c[0], cx - c[1] / 2, y + 38); cx -= c[1]; }); y += 62;
     let tb = 0, tv = 0, tp = 0;
     secs.forEach((s, k) => {
       const v = s.list.reduce((a, b) => a + (+b.parts || 1), 0), p = s.list.reduce((a, b) => a + (+b.price || 0), 0); tb += s.list.length; tv += v; tp += p;
       if (y > BODY_BOT - 140) return;
-      if (k % 2) { x.fillStyle = C.alt; x.fillRect(R - SW, y, SW, 46); }
-      cx = R; x.fillStyle = C.fg; x.font = `25px ${FONT}`;
-      [s.cat, fmt(s.list.length), fmt(v), p ? fmt(p) : '—'].forEach((t, i) => { x.fillText(fit(x, t, cols[i][1] - 16), cx - cols[i][1] / 2, y + 32); cx -= cols[i][1]; });
-      y += 46;
+      if (k % 2) { x.fillStyle = C.alt; x.fillRect(R - SW, y, SW, 54); }
+      cx = R; x.fillStyle = C.fg; x.font = `30px ${FONT}`;
+      pick([s.cat, fmt(s.list.length), fmt(v), p ? fmt(p) : '—']).forEach((t, i) => { x.fillText(fit(x, t, cols[i][1] - 16), cx - cols[i][1] / 2, y + 37); cx -= cols[i][1]; });
+      y += 54;
     });
-    y += 8; rr(x, R - SW, y, SW, 54, 12); x.fillStyle = C.g; x.fill(); cx = R; x.fillStyle = '#ffe9a8'; x.font = `27px ${FONT}`;
-    ['کل', fmt(tb), fmt(tv), tp ? fmt(tp) : '—'].forEach((t, i) => { x.fillText(t, cx - cols[i][1] / 2, y + 36); cx -= cols[i][1]; });
+    y += 8; rr(x, R - SW, y, SW, 60, 12); x.fillStyle = C.g; x.fill(); cx = R; x.fillStyle = '#ffe9a8'; x.font = `29px ${TFONT}`;
+    pick(['کل', fmt(tb), fmt(tv), tp ? fmt(tp) : '—']).forEach((t, i) => { x.fillText(t, cx - cols[i][1] / 2, y + 40); cx -= cols[i][1]; });
   }
-  function paint(pg, n, total, head) {
+  function paint(pg, n, total, head, cols) {
+    cols = cols || makeCols(savedKeys());
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
     frame(x, n, total, head); let alt = 0;
     pg.forEach(it => {
-      if (it.t === 'summary') summary(x, it.secs);
-      else if (it.t === 'cat') { catBar(x, it.y, it.name, it.n, it.vols); alt = 0; }
-      else if (it.t === 'head') headRow(x, it.y);
-      else row(x, it.y, it.h, it.b, it.i, alt++ % 2);
+      if (it.t === 'summary') summary(x, it.secs, cols);
+      else if (it.t === 'cat') { catBar(x, it.y, it.name, it.n, it.vols, cols); alt = 0; }
+      else if (it.t === 'head') headRow(x, it.y, cols);
+      else row(x, it.y, it.h, it.b, it.i, alt++ % 2, cols);
     });
     return cv;
   }
@@ -187,7 +224,7 @@
   function open(pre) {
     const { books, cats } = data();
     if (!books.length) { toast('ابھی کوئی کتاب درج نہیں'); return; }
-    built = null;
+    built = null; loadFonts();
     const wrap = document.createElement('div'); wrap.id = 'maCat169'; wrap.dir = 'rtl';
     const catOpts = cats.filter(c => books.some(b => b.cat === c.id)).map(c => `<option value="${c.id}">${esc(c.name)} (${books.filter(b => b.cat === c.id).length})</option>`).join('');
     wrap.innerHTML = `<div class="mc-box">
@@ -200,6 +237,12 @@
         <label class="mc-o"><input type="radio" name="mcK" value="book"><span>📖 ایک کتاب</span></label>
         <input id="mcBookQ" class="mc-sel" placeholder="🔍 کتاب کا نام لکھیں…" disabled>
         <select id="mcBook" class="mc-sel" size="1" disabled></select>
+      </div>
+      <div class="mc-fl">
+        <div class="mc-flh"><b>✓ کتابچے میں کیا کیا چھپے؟</b><span><button type="button" data-mcall="1">سب چنیں</button><button type="button" data-mcall="0">سب ہٹائیں</button></span></div>
+        <p class="mc-hint">جس خانے پر ✓ ہو گا وہی کالم چھپے گا، جس سے ✓ ہٹا دیں وہ نہیں چھپے گا۔ کالم دائیں سے بائیں اسی ترتیب سے آئیں گے۔</p>
+        <div class="mc-cks">${FIELDS.map(f => `<label class="mc-ck"><input type="checkbox" value="${f.k}"${savedKeys().includes(f.k) ? ' checked' : ''}><span>${esc(f.t)}</span></label>`).join('')}</div>
+        <label class="mc-ck mc-sum"><input type="checkbox" id="mcSum" checked><span>📊 پورے مکتبے میں پہلا صفحہ «خلاصہ — فن وار»</span></label>
       </div>
       <button type="button" class="mc-go" id="mcGo">📄 کتابچہ بنائیں</button>
       <div id="mcOut"></div>
@@ -216,18 +259,26 @@
     const kind = () => wrap.querySelector('input[name=mcK]:checked').value;
     const sync = () => { const k = kind(); wrap.querySelector('#mcCat').disabled = k !== 'cat'; wrap.querySelector('#mcBook').disabled = wrap.querySelector('#mcBookQ').disabled = k !== 'book'; wrap.querySelector('#mcOut').innerHTML = ''; built = null; };
     wrap.querySelectorAll('input[name=mcK]').forEach(r => r.onchange = sync);
+    const keys = () => [...wrap.querySelectorAll('.mc-cks input:checked')].map(i => i.value);
+    const ckSync = () => { const ks = keys(); if (ks.length) saveKeys(ks); wrap.querySelectorAll('.mc-ck').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); wrap.querySelector('#mcOut').innerHTML = ''; built = null; };
+    wrap.querySelectorAll('.mc-cks input,#mcSum').forEach(i => i.onchange = ckSync);
+    wrap.querySelectorAll('[data-mcall]').forEach(bt => bt.onclick = () => { const on = bt.dataset.mcall === '1'; wrap.querySelectorAll('.mc-cks input').forEach(i => { i.checked = on; }); ckSync(); });
+    ckSync();
     wrap.querySelector('#mcBookQ').oninput = e => fillBooks(e.target.value);
     if (pre && pre.cat) { wrap.querySelector('input[value=cat]').checked = true; wrap.querySelector('#mcCat').value = pre.cat; sync(); }
     wrap.querySelector('#mcGo').onclick = async () => {
       const k = kind(), scope = { kind: k, id: k === 'cat' ? wrap.querySelector('#mcCat').value : k === 'book' ? wrap.querySelector('#mcBook').value : '' };
       if (k !== 'all' && !scope.id) { toast(k === 'cat' ? 'فن چنیں' : 'کتاب چنیں'); return; }
+      if (!keys().length) { toast('کم از کم ایک خانہ ✓ کریں'); return; }
+      const cols = makeCols(keys());
       const out = wrap.querySelector('#mcOut'), go = wrap.querySelector('#mcGo'); go.disabled = true;
       try {
-        try { await Promise.race([document.fonts.load(`30px ${FONT}`, 'اردو'), document.fonts.load(`30px ${TFONT}`, 'اردو'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
-        const head = title(scope), pages = plan(scope), jpgs = [], thumbs = [];
+        out.innerHTML = '<p class="mc-pt">⏳ نوری نستعلیق فونٹ تیار ہو رہا ہے…</p>';
+        await Promise.race([loadFonts(), new Promise(r => setTimeout(r, 25000))]);
+        const head = title(scope), pages = plan(scope, cols, { summary: wrap.querySelector('#mcSum').checked }), jpgs = [], thumbs = [];
         for (let i = 0; i < pages.length; i++) {
           out.innerHTML = `<div class="mc-prog"><i style="width:${Math.round(i / pages.length * 100)}%"></i></div><p class="mc-pt">⏳ صفحہ ${i + 1} / ${pages.length} بن رہا ہے…</p>`;
-          const cv = paint(pages[i], i + 1, pages.length, head);
+          const cv = paint(pages[i], i + 1, pages.length, head, cols);
           if (i < 3) thumbs.push(cv.toDataURL('image/jpeg', 0.6));
           jpgs.push(await jpeg(cv));
           if (i % 4 === 3) await new Promise(r => setTimeout(r, 0));
@@ -242,13 +293,14 @@
       go.disabled = false;
     };
   }
-  window.MA_CATALOG = { open, _plan: plan, _paint: paint, _title: title };
+  window.MA_CATALOG = { open, _plan: plan, _paint: paint, _title: title, _cols: makeCols, _fonts: loadFonts, FIELDS };
+  try { setTimeout(() => { if (document.querySelector('.ma-cat-btn')) loadFonts(); }, 6000); } catch (e) {}
 
   // ---------- انداز ----------
   const st = document.createElement('style'); st.id = 'maCat169css';
   st.textContent = `#maCat169{position:fixed;inset:0;z-index:9000;background:rgba(10,30,24,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px}
-#maCat169 .mc-box{position:relative;background:#fffdf6;border:3px solid #c8962f;border-radius:22px;width:100%;max-width:520px;padding:18px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:"JNN","Jameel Noori Nastaleeq",serif}
-#maCat169 h2{margin:0;color:#14463a;font-size:30px;text-align:center;font-family:"JNN Kasheeda","JNN",serif}
+#maCat169 .mc-box{position:relative;background:#fffdf6;border:3px solid #c8962f;border-radius:22px;width:100%;max-width:520px;padding:18px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:"Digits","MACatN","JNN",serif}
+#maCat169 h2{margin:0;color:#14463a;font-size:30px;text-align:center;font-family:"Digits","MACatK","MACatN","JNN",serif}
 #maCat169 .mc-sub{margin:2px 0 12px;text-align:center;color:#7d7262;font-size:16px;line-height:1.9}
 #maCat169 .mc-x{position:absolute;top:10px;left:12px;width:38px;height:38px;border-radius:50%;border:0;background:#f1e6c8;font-size:18px;cursor:pointer}
 #maCat169 .mc-opts{display:flex;flex-direction:column;gap:8px}
@@ -262,6 +314,15 @@
 #maCat169 .mc-prog{height:10px;border-radius:6px;background:#efe5c8;margin-top:14px;overflow:hidden}#maCat169 .mc-prog i{display:block;height:100%;background:#1f6a54}
 #maCat169 .mc-pt{text-align:center;color:#14463a;font-size:18px;margin:8px 0 4px}
 #maCat169 .mc-thumbs{display:flex;gap:8px;overflow-x:auto;padding:6px 0}#maCat169 .mc-thumbs img{height:220px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#maCat169 .mc-fl{margin-top:12px;background:#fff;border:1.5px solid #c8962f;border-radius:16px;padding:10px 10px 8px}
+#maCat169 .mc-flh{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#14463a;font-size:19px}
+#maCat169 .mc-flh button{border:1px solid #c8962f;background:#fff8e6;color:#14463a;border-radius:10px;padding:2px 9px;font:inherit;font-size:14px;margin-right:4px;cursor:pointer}
+#maCat169 .mc-hint{margin:4px 0 8px;color:#7d7262;font-size:14px;line-height:1.9}
+#maCat169 .mc-cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+#maCat169 .mc-ck{display:flex;align-items:center;gap:6px;border:1.5px solid #e4d6b0;border-radius:12px;padding:4px 8px;font-size:17px;color:#7d7262;cursor:pointer;background:#fffdf6}
+#maCat169 .mc-ck.on{border-color:#1f6a54;background:#e9f5ef;color:#14463a}
+#maCat169 .mc-ck input{width:18px;height:18px;accent-color:#1f6a54;flex:none}
+#maCat169 .mc-sum{margin-top:8px;font-size:15px}
 .ma-cat-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);max-width:520px;margin:10px auto;border:2px solid #c8962f;border-radius:16px;padding:10px 14px;background:linear-gradient(#1f6a54,#14463a);color:#ffe9a8;font-family:"JNN","Jameel Noori Nastaleeq",serif;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(20,70,58,.25)}`;
   document.head.appendChild(st);
 })();
