@@ -1871,3 +1871,11 @@ button.bk.sel-bk{border:0;background:none;padding:0;font:inherit;cursor:pointer;
 .p4 .tpg-tx{font-size:13px}
 .tpg-noim{font-size:12px;color:#9ca3af;text-align:center;padding:8px;border:1px dashed #e7d7ad;border-radius:8px}
 .tpg-send{position:sticky;top:6px;display:flex;gap:8px;z-index:5;margin:0 0 10px;padding:6px;background:rgba(255,253,246,.96);border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.15)}.tpg-send .save{flex:1;justify-content:center}
+
+/* MA0112TU169: ہر جلد کے صفحات — چھوٹے خانے */
+.pgv-cap .pgv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;width:100%;margin-top:6px}
+.pgv-cap .pgv.one{grid-template-columns:1fr}
+.pgv-cap .pgv-b{display:flex;flex-direction:column;align-items:stretch;gap:2px;font-size:14px;color:#5b6b63;text-align:center}
+.pgv-cap .pgv-b input{width:100%;box-sizing:border-box;text-align:center;border:1.5px solid #dfd3b0;border-radius:10px;padding:6px 4px;font-size:18px;background:#fff}
+.pgv-cap .pgv-t{margin:6px 0 0;text-align:center;color:#14463a;font-weight:700;min-height:0}
+.pgv-cap .pgv-t:empty{display:none}

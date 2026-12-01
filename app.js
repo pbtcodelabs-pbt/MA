@@ -212,6 +212,7 @@
           <span class="actions"><button class="btn gold small" id="btnSumPrice2" type="button">${showGrandPrice ? money(sum(db.books, 'price')) : 'کل قیمت'}</button>${sizeCtl()}</span>
         </div>
         <div class="panel-b">
+          ${total ? '<button class="ma-cat-btn" type="button" onclick="window.MA_CATALOG && MA_CATALOG.open()">📄 PDF کتابچہ — پورا مکتبہ / فن / کتاب</button>' : ''}
           <div class="shelf">
             ${cats().map((c, i) => `<a class="bk" href="#/c/${c.id}">${book3d(esc(c.name), PAL[i % PAL.length])}${pill(booksOf(c.id).length, booksOf(c.id).filter(b => b.loan).length)}</a>`).join('')}
             <a class="bk special" href="#/reports">${SP('#1f6a54', IC_REP)}<span class="cnt lbl">رپورٹس</span></a>
@@ -238,12 +239,12 @@
       <section class="panel">
         <div class="panel-h">
           <h2>${esc(cat.name)} <button class="iconbtn" type="button" data-act="rename" title="نام بدلیں" aria-label="فن کا نام بدلیں">✎</button></h2>
-          <span class="actions">${sizeCtl()}<button class="btn ghost small share-btn" type="button" data-share-cat="${cat.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>بھیجیں</button><a class="btn" href="#/c/${cat.id}/add">+ ایڈ کتب</a></span>
+          <span class="actions">${sizeCtl()}<button class="btn gold small" type="button" onclick="window.MA_CATALOG && MA_CATALOG.open({cat:'${cat.id}'})">📄 PDF کتابچہ</button><button class="btn ghost small share-btn" type="button" data-share-cat="${cat.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>بھیجیں</button><a class="btn" href="#/c/${cat.id}/add">+ ایڈ کتب</a></span>
         </div>
         <div class="panel-b" id="catb">
           <div class="cat-sum">
             <span>کل کتب: <b>${num(all.length)}</b></span>
-            <span>کل اجزاء: <b>${num(sum(all, 'parts'))}</b></span>
+            <span>کل اجزاء: <b>${num(sum(all, 'parts'))}</b></span>${sum(all, 'pages') ? `<span>کل صفحات: <b>${num(sum(all, 'pages'))}</b></span>` : ''}
             ${all.some(b => b.loan) ? `<a class="out-n" href="#/loans">پڑھنے کے لیے گئی: <b>${num(all.filter(b => b.loan).length)}</b></a>` : ''}
             <span class="cat-price">
               <button class="btn gold small" data-act="price" type="button">${priceShown ? 'کل قیمت چھپائیں' : 'اس فن کی کل قیمت'}</button>
@@ -319,6 +320,7 @@
             ${row('مصنف', esc(b.author) || '—')}
             ${row('ناشر', esc(b.publisher) || '—')}
             ${row('اجزاء (جلدیں)', num(b.parts))}
+            ${+b.pages ? row('صفحات', num(b.pages)) : ''}
             ${row('قیمت', b.price ? money(b.price) : '<span class="muted-x">— (ترمیم میں لکھ سکتے ہیں)</span>')}
           </dl>
           ${b.link ? `<a class="btn" href="${esc(b.link)}" target="_blank" rel="noopener noreferrer" dir="rtl">📂 پوری کتاب کھولیں (ڈرائیو / PDF)</a>` : `<a class="btn ghost small" href="#/c/${cat.id}/edit/${b.id}">🔗 ڈرائیو کا لنک لگائیں</a>`}
@@ -405,6 +407,7 @@
             <div class="cap"><label class="cap-l" for="f-parts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>اجزاء <b class="req">*</b></label><input id="f-parts" class="numin" inputmode="numeric" autocomplete="off" value="${b ? (b.parts ?? '') : ''}" placeholder="4"></div>
             <div class="cap"><label class="cap-l" for="f-price"><b class="rs" aria-hidden="true">Rs</b>قیمت</label><input id="f-price" class="numin" inputmode="decimal" autocomplete="off" value="${b ? (b.price || '') : (last.price || '')}" placeholder="اختیاری"></div>
           </div>
+          <div class="cap tall pgv-cap" style="--i:4"><label class="cap-l">📄 صفحات <small style="opacity:.75">(ہر جلد کے الگ)</small></label><div class="pgv" id="f-pgv"></div><p class="pgv-t" id="f-pgt"></p></div>
           <div class="cap tall" style="--i:4"><label class="cap-l" for="f-link">🔗 ڈرائیو / PDF کا لنک <small style="opacity:.7">(اختیاری)</small></label><textarea id="f-link" class="cap-ta" rows="1" dir="ltr" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://drive.google.com/…">${esc(b && b.link ? b.link : '')}</textarea></div>
           <datalist id="dl-author">${uniq('author').map(v => `<option value="${esc(v)}">`).join('')}</datalist>
           <datalist id="dl-pub">${uniq('publisher').map(v => `<option value="${esc(v)}">`).join('')}</datalist>
@@ -444,6 +447,18 @@
       box.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; inp.value = t.textContent; box.hidden = true; inp.dispatchEvent(new Event('change')); });
     }
     suggest('f-author', 'author'); suggest('f-publisher', 'publisher');
+    // MA0112TU169: ہر جلد کے صفحات الگ خانے میں (اختیاری) — کتابچے / کتاب کے صفحے پر صرف کل جوڑ
+    const toN = v => { const t = String(v || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g, ''); return t ? parseInt(t, 10) : 0; };
+    let pgVals = b ? (Array.isArray(b.pagesV) ? b.pagesV.slice() : ((+b.parts || 1) === 1 && +b.pages ? [+b.pages] : [])) : [];
+    const pgTotal = () => { const s = [...document.querySelectorAll('#f-pgv input')].reduce((a, i) => a + toN(i.value), 0); $('f-pgt').textContent = s ? 'کل صفحات: ' + num(s) : ''; };
+    const pgBuild = () => {
+      document.querySelectorAll('#f-pgv input').forEach((inp, k) => { pgVals[k] = toN(inp.value) || ''; });
+      const n = Math.min(60, Math.max(1, toN($('f-parts').value) || 1));
+      $('f-pgv').innerHTML = Array.from({ length: n }, (_, k) => `<label class="pgv-b"><span>${n > 1 ? 'جلد ' + (k + 1) : 'صفحات'}</span><input class="numin" inputmode="numeric" autocomplete="off" value="${pgVals[k] || ''}" placeholder="—"></label>`).join('');
+      $('f-pgv').classList.toggle('one', n === 1);
+      document.querySelectorAll('#f-pgv input').forEach(inp => inp.addEventListener('input', pgTotal)); pgTotal();
+    };
+    pgBuild(); $('f-parts').addEventListener('input', pgBuild);
     // لمبے عربی/اردو نام: خانہ نام کے ساتھ لمبا ہو، ایک ہی سطر کا متن (Enter سے اگلا خانہ)
     wrap.querySelectorAll('.cap-ta').forEach(ta => {
       const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
@@ -485,21 +500,23 @@
       // MA2611TH165 (ہیلپ ڈیسک #424): کتاب کا اختیاری ڈرائیو / PDF لنک — صرف http/https، خالی ہو تو ہٹ جائے
       let link = $('f-link').value.trim().replace(/\s+/g, '');
       if (link && !/^https?:\/\//i.test(link)) { if (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(link)) link = 'https://' + link; else { err.textContent = 'لنک درست نہیں — https:// سے شروع ہونے والا ڈرائیو کا لنک پیسٹ کریں'; $('f-link').focus(); return; } }
-      const rec = { name, cat: newCat, author, publisher: $('f-publisher').value.trim(), parts: parts ?? 1, price: price ?? 0, link };
+      const pagesV = [...document.querySelectorAll('#f-pgv input')].map(inp => toN(inp.value));   // MA0112TU169: ہر جلد کے صفحات (اختیاری)
+      const pages = pagesV.reduce((a, v) => a + v, 0);
+      const rec = { name, cat: newCat, author, publisher: $('f-publisher').value.trim(), parts: parts ?? 1, price: price ?? 0, pages, pagesV: pagesV.some(v => v) ? pagesV : [], link };
       lsSet(LAST_KEY, JSON.stringify({ publisher: rec.publisher, price: rec.price || '' }));   // نئی کتاب پر ناشر اور قیمت پچھلی کتاب والی
       if (b) {
-        Object.assign(b, rec); if (!b.link) delete b.link; save();
+        Object.assign(b, rec); if (!b.link) delete b.link; if (!b.pages) delete b.pages; if (!b.pagesV.length) delete b.pagesV; save();
         wrap.remove(); document.body.classList.remove('noscroll'); document.removeEventListener('keydown', onKey);
         toast('تبدیلی محفوظ ہو گئی');
         location.hash = `#/c/${newCat}/b/${b.id}`;
       } else {
-        if (!rec.link) delete rec.link;
+        if (!rec.link) delete rec.link; if (!rec.pages) delete rec.pages; if (!rec.pagesV.length) delete rec.pagesV;
         db.books.push({ id: newId(), added: new Date().toISOString(), ...rec });
         save(); toast(`✓ «${name}» محفوظ ہو گئی`);
         err.textContent = ''; const ok = document.createElement('p'); ok.className = 'saved-ok'; const cn = catById(newCat)?.name || ''; ok.textContent = newCat !== cat.id ? `✓ «${name}» فن «${cn}» میں محفوظ ہو گئی — اگلی کتاب لکھیں` : `✓ «${name}» محفوظ ہو گئی — اگلی کتاب لکھیں`; if (newCat !== cat.id) ok.classList.add('other'); $('addForm').querySelector('.saved-ok')?.remove(); $('addForm').prepend(ok);
         refreshCounts(cat.id); pageCat(cat);
         // اگلی کتاب کے لیے خانے خالی، مکتبہ باقی
-        ['f-name', 'f-author', 'f-parts', 'f-link'].forEach(id => { $(id).value = ''; $(id).style.height = ''; });   // ناشر اور قیمت اگلی کتاب کے لیے رہیں، باقی خالی
+        ['f-name', 'f-author', 'f-parts', 'f-link'].forEach(id => { $(id).value = ''; $(id).style.height = ''; }); pgVals = []; document.querySelectorAll('#f-pgv input').forEach(i => { i.value = ''; }); pgBuild();   // ناشر اور قیمت اگلی کتاب کے لیے رہیں، باقی خالی
         err.textContent = '';
         const opt = $('dl-pub');
         if (rec.publisher && ![...opt.options].some(o => o.value === rec.publisher)) opt.insertAdjacentHTML('beforeend', `<option value="${esc(rec.publisher)}">`);
@@ -678,6 +695,7 @@
       <section class="panel">
         <div class="panel-h"><h2>رپورٹس</h2></div>
         <div class="panel-b rep-tiles">
+          <button class="rep-tile" type="button" onclick="window.MA_CATALOG && MA_CATALOG.open()" style="--c:#14463a"><span class="rt-ico">${IC_REP}</span><span class="rt-t"><b>📄 PDF کتابچہ</b><small>پورا مکتبہ / ایک فن / ایک کتاب — A4، صفحہ نمبر کے ساتھ</small></span></button>
           ${tile('#/reports/author', I_NOTE, 'مصنف وار فہرست', `${num(authors)} مصنفین`, '#1f3f73')}
           ${tile('#/reports/publisher', I_HOME, 'ناشر وار فہرست', `${num(pubs)} ناشر`, '#7a5418')}
           ${tile('#/reports/cat', I_CAT, 'فن وار فہرست', `${num(cats().length)} فنون`, '#1f6a54')}
@@ -938,7 +956,7 @@
     sig() { let s = ''; try { s = localStorage.getItem('jsm_diary_data') || ''; } catch (e) {} let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
   };
   window.MA_DRIVE_HOST = {
-    version: 'MA2611TH168',
+    version: 'MA0112TU169',
     toast,
     ready: () => posterReady,
     snapshot: () => ({ books: db.books, cats: db.cats, catNames: db.catNames, loanLog: db.loanLog, progs: db.progs, notes: db.notes, topics: db.topics, lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get() }),
