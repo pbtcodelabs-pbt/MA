@@ -212,6 +212,7 @@
           <span class="actions"><button class="btn gold small" id="btnSumPrice2" type="button">${showGrandPrice ? money(sum(db.books, 'price')) : 'کل قیمت'}</button>${sizeCtl()}</span>
         </div>
         <div class="panel-b">
+          ${total ? '<button class="ma-cat-btn" type="button" onclick="window.MA_CATALOG && MA_CATALOG.open()">📄 PDF کتابچہ — پورا مکتبہ / فن / کتاب</button>' : ''}
           <div class="shelf">
             ${cats().map((c, i) => `<a class="bk" href="#/c/${c.id}">${book3d(esc(c.name), PAL[i % PAL.length])}${pill(booksOf(c.id).length, booksOf(c.id).filter(b => b.loan).length)}</a>`).join('')}
             <a class="bk special" href="#/reports">${SP('#1f6a54', IC_REP)}<span class="cnt lbl">رپورٹس</span></a>
@@ -238,7 +239,7 @@
       <section class="panel">
         <div class="panel-h">
           <h2>${esc(cat.name)} <button class="iconbtn" type="button" data-act="rename" title="نام بدلیں" aria-label="فن کا نام بدلیں">✎</button></h2>
-          <span class="actions">${sizeCtl()}<button class="btn ghost small share-btn" type="button" data-share-cat="${cat.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>بھیجیں</button><a class="btn" href="#/c/${cat.id}/add">+ ایڈ کتب</a></span>
+          <span class="actions">${sizeCtl()}<button class="btn gold small" type="button" onclick="window.MA_CATALOG && MA_CATALOG.open({cat:'${cat.id}'})">📄 PDF کتابچہ</button><button class="btn ghost small share-btn" type="button" data-share-cat="${cat.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>بھیجیں</button><a class="btn" href="#/c/${cat.id}/add">+ ایڈ کتب</a></span>
         </div>
         <div class="panel-b" id="catb">
           <div class="cat-sum">
@@ -678,6 +679,7 @@
       <section class="panel">
         <div class="panel-h"><h2>رپورٹس</h2></div>
         <div class="panel-b rep-tiles">
+          <button class="rep-tile" type="button" onclick="window.MA_CATALOG && MA_CATALOG.open()" style="--c:#14463a"><span class="rt-ico">${IC_REP}</span><span class="rt-t"><b>📄 PDF کتابچہ</b><small>پورا مکتبہ / ایک فن / ایک کتاب — A4، صفحہ نمبر کے ساتھ</small></span></button>
           ${tile('#/reports/author', I_NOTE, 'مصنف وار فہرست', `${num(authors)} مصنفین`, '#1f3f73')}
           ${tile('#/reports/publisher', I_HOME, 'ناشر وار فہرست', `${num(pubs)} ناشر`, '#7a5418')}
           ${tile('#/reports/cat', I_CAT, 'فن وار فہرست', `${num(cats().length)} فنون`, '#1f6a54')}

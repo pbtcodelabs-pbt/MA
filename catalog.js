@@ -1,0 +1,267 @@
+/* 📘 PDF کتابچہ (MA0112TU169، مالک کا حکم — مفتی رضوان صاحب): پورا مکتبہ / ایک فن / ایک کتاب — A4 کتابچہ:
+   ہر صفحے پر گول کونوں والا سنہری فریم، اوپر مکتبے کا نام، فن کا عنوان، نیچے صفحہ نمبر؛ ہر کتاب ایک قطار
+   (نمبر، کتاب، مصنف، ناشر، جلدیں، قیمت، حالت)؛ پورے مکتبے میں پہلا صفحہ خلاصہ (فن وار کتب / جلدیں / قیمت)۔
+   ڈیٹا صرف پڑھتا ہے (MA_SHARE.data) — کچھ نہیں بدلتا۔ */
+(function () {
+  'use strict';
+  const W = 1240, H = 1754, M = 54;          // A4 @150dpi
+  const FONT = '"Digits","JNN","Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif';
+  const TFONT = '"JNN Kasheeda","Jameel Noori Nastaleeq Kasheeda","JNN",serif';
+  const C = { g: '#14463a', g2: '#1f6a54', gold: '#c8962f', gold2: '#e8c467', cream: '#fffdf6', line: '#e4d6b0', fg: '#2b2620', mu: '#7d7262', alt: '#f7f1e1', red: '#9b2c2c' };
+  const BR = () => window.MA_BRAND;
+  const BN = () => { try { return BR() ? BR().name() : 'میرا مکتبہ'; } catch (e) { return 'میرا مکتبہ'; } };
+  const BP = () => { try { return BR() ? BR().place() : ''; } catch (e) { return ''; } };
+  const fmt = n => Number(n || 0).toLocaleString('en-US');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = t => { try { window.MA_SHARE.toast(t); } catch (e) { alert(t); } };
+  const data = () => { const d = window.MA_SHARE.data(), seen = new Set(); return { books: (d.books || []).filter(b => b && !b.deleted), cats: (d.cats || []).filter(c => c && !seen.has(c.id) && seen.add(c.id)) }; };
+  const today = () => { const d = new Date(); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+
+  // ---------- ترتیب: فن وار حصے ----------
+  function sections(scope) {
+    const { books, cats } = data(), byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ur');
+    if (scope.kind === 'book') { const b = books.find(x => x.id === scope.id); if (!b) return []; const c = cats.find(x => x.id === b.cat); return [{ cat: c ? c.name : '', list: [b] }]; }
+    const cl = scope.kind === 'cat' ? cats.filter(c => c.id === scope.id) : cats;
+    return cl.map(c => ({ cat: c.name, list: books.filter(b => b.cat === c.id).sort(byName) })).filter(s => s.list.length);
+  }
+  function title(scope) {
+    const { books, cats } = data();
+    if (scope.kind === 'book') { const b = books.find(x => x.id === scope.id); return 'کتاب کی تفصیل' + (b ? ' — ' + b.name : ''); }
+    if (scope.kind === 'cat') { const c = cats.find(x => x.id === scope.id); return 'فہرستِ کتب — فن: ' + (c ? c.name : ''); }
+    return 'مکمل فہرستِ کتب';
+  }
+
+  // ---------- کینوس کے اوزار ----------
+  function rr(x, cx, cy, w, h, r) { x.beginPath(); x.moveTo(cx + r, cy); x.arcTo(cx + w, cy, cx + w, cy + h, r); x.arcTo(cx + w, cy + h, cx, cy + h, r); x.arcTo(cx, cy + h, cx, cy, r); x.arcTo(cx, cy, cx + w, cy, r); x.closePath(); }
+  function fit(x, t, w) { t = String(t == null ? '' : t); if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
+  function wrap2(x, t, w) {   // زیادہ سے زیادہ دو لائنیں
+    t = String(t || ''); if (x.measureText(t).width <= w) return [t];
+    const ws = t.split(' '); let a = '';
+    for (let i = 0; i < ws.length; i++) { const n = a ? a + ' ' + ws[i] : ws[i]; if (x.measureText(n).width > w && a) return [a, fit(x, ws.slice(i).join(' '), w)]; a = n; }
+    return [fit(x, t, w)];
+  }
+  // کالم دائیں سے بائیں: [عنوان، چوڑائی، قیمت نکالنے والا، مرکز؟]
+  const COLS = [
+    ['نمبر', 70, (b, i) => String(i), true],
+    ['کتاب کا نام', 330, b => b.name, false],
+    ['مصنف', 220, b => b.author, false],
+    ['ناشر', 200, b => b.publisher, false],
+    ['جلدیں', 90, b => fmt(+b.parts || 1), true],
+    ['قیمت', 110, b => (+b.price ? fmt(+b.price) : '—'), true],
+    ['حالت', 112, b => (b.loan ? 'پڑھنے گئی' : 'مکتبہ میں'), true]
+  ];
+  const TW = COLS.reduce((a, c) => a + c[1], 0);   // 1132
+  const X0 = W - M - 0 - (W - 2 * M - TW) / 2;      // دائیں کنارہ
+
+  function frame(x, pageNo, total, head) {
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    // گول کونوں والا دوہرا سنہری فریم
+    rr(x, 24, 24, W - 48, H - 48, 34); x.fillStyle = C.cream; x.fill(); x.lineWidth = 6; x.strokeStyle = C.gold; x.stroke();
+    rr(x, 36, 36, W - 72, H - 72, 26); x.lineWidth = 2; x.strokeStyle = C.gold2; x.stroke();
+    // سر
+    rr(x, M, M, W - 2 * M, 150, 22); const gr = x.createLinearGradient(0, M, 0, M + 150); gr.addColorStop(0, C.g2); gr.addColorStop(1, C.g); x.fillStyle = gr; x.fill();
+    x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#ffe9a8';
+    let fs = 64; x.font = `${fs}px ${TFONT}`; while (fs > 36 && x.measureText(BN()).width > W - 2 * M - 80) { fs -= 4; x.font = `${fs}px ${TFONT}`; }
+    x.fillText(BN(), W / 2, M + 78);
+    x.font = `30px ${FONT}`; x.fillStyle = '#f3e6c2'; x.fillText(fit(x, head + (BP() ? ' · ' + BP() : ''), W - 2 * M - 60), W / 2, M + 128);
+    // پاؤں: صفحہ نمبر
+    x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(M + 20, H - M - 62); x.lineTo(W - M - 20, H - M - 62); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = C.g; x.font = `28px ${FONT}`; x.fillText(`صفحہ ${pageNo} / ${total}`, W / 2, H - M - 22);
+    x.textAlign = 'right'; x.fillStyle = C.mu; x.font = `22px ${FONT}`; x.fillText(today(), W - M - 20, H - M - 22);
+    x.textAlign = 'left'; x.fillText(BN(), M + 20, H - M - 22);
+  }
+  const BODY_TOP = M + 172, BODY_BOT = H - M - 80, HEAD_H = 50, CAT_H = 58, ROW1 = 52, ROW2 = 82;
+
+  function catBar(x, y, name, count, vols) {
+    rr(x, X0 - TW, y, TW, CAT_H - 10, 14); x.fillStyle = C.g; x.fill();
+    x.direction = 'rtl'; x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = `32px ${TFONT}`; x.fillText(fit(x, 'فن: ' + name, TW - 300), X0 - 20, y + 36);
+    x.textAlign = 'left'; x.font = `24px ${FONT}`; x.fillStyle = '#ffe9a8'; x.fillText(`${fmt(count)} کتب · ${fmt(vols)} جلدیں`, X0 - TW + 18, y + 33);
+  }
+  function headRow(x, y) {
+    rr(x, X0 - TW, y, TW, HEAD_H - 6, 10); x.fillStyle = C.gold; x.fill();
+    let cx = X0; x.fillStyle = '#fff'; x.font = `24px ${FONT}`; x.direction = 'rtl';
+    COLS.forEach(c => { x.textAlign = 'center'; x.fillText(c[0], cx - c[1] / 2, y + 30); cx -= c[1]; });
+  }
+  function rowH(x, b) { x.font = `25px ${FONT}`; return wrap2(x, b.name, COLS[1][1] - 20).length > 1 ? ROW2 : ROW1; }
+  function row(x, y, h, b, i, alt) {
+    if (alt) { x.fillStyle = C.alt; x.fillRect(X0 - TW, y, TW, h); }
+    x.strokeStyle = C.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X0 - TW, y + h); x.lineTo(X0, y + h); x.stroke();
+    let cx = X0; x.direction = 'rtl';
+    COLS.forEach((c, k) => {
+      const v = c[2](b, i);
+      x.fillStyle = k === 6 && b.loan ? C.red : (k === 1 ? C.g : C.fg);
+      x.font = `${k === 1 ? 25 : 23}px ${FONT}`;
+      if (k === 1) { const ls = wrap2(x, v, c[1] - 20); x.textAlign = 'right'; ls.forEach((l, n) => x.fillText(l, cx - 10, y + (ls.length > 1 ? 34 + n * 32 : h / 2 + 9))); }
+      else { x.textAlign = c[3] ? 'center' : 'right'; x.fillText(fit(x, v, c[1] - 16), c[3] ? cx - c[1] / 2 : cx - 8, y + h / 2 + 9); }
+      if (k < COLS.length - 1) { x.strokeStyle = '#efe5c8'; x.beginPath(); x.moveTo(cx - c[1], y + 6); x.lineTo(cx - c[1], y + h - 6); x.stroke(); }
+      cx -= c[1];
+    });
+  }
+
+  // ---------- صفحات کی منصوبہ بندی ----------
+  function plan(scope) {
+    const cv = document.createElement('canvas'), x = cv.getContext('2d');
+    const secs = sections(scope), pages = [];
+    let cur = null, y = 0;
+    const newPage = () => { cur = []; pages.push(cur); y = BODY_TOP; };
+    newPage();
+    if (scope.kind === 'all' && secs.length > 1) cur.push({ t: 'summary', secs }), pages.push(cur = []), y = BODY_TOP;
+    secs.forEach(s => {
+      const vols = s.list.reduce((a, b) => a + (+b.parts || 1), 0);
+      if (y + CAT_H + HEAD_H + ROW1 > BODY_BOT) newPage();
+      cur.push({ t: 'cat', y, name: s.cat, n: s.list.length, vols }); y += CAT_H;
+      cur.push({ t: 'head', y }); y += HEAD_H;
+      s.list.forEach((b, i) => {
+        const h = rowH(x, b);
+        if (y + h > BODY_BOT) { newPage(); cur.push({ t: 'cat', y, name: s.cat + ' (جاری)', n: s.list.length, vols }); y += CAT_H; cur.push({ t: 'head', y }); y += HEAD_H; }
+        cur.push({ t: 'row', y, h, b, i: i + 1 }); y += h;
+      });
+      y += 18;
+    });
+    return pages.filter(p => p.length);
+  }
+  function summary(x, secs) {
+    let y = BODY_TOP + 10; x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = C.g; x.font = `48px ${TFONT}`; x.fillText('خلاصہ — فن وار', W / 2, y + 50); y += 90;
+    const SW = 900, R = W / 2 + SW / 2, cols = [['فن', 420], ['کتب', 160], ['جلدیں', 160], ['قیمت', 160]];
+    rr(x, R - SW, y, SW, 50, 10); x.fillStyle = C.gold; x.fill(); let cx = R; x.fillStyle = '#fff'; x.font = `26px ${FONT}`;
+    cols.forEach(c => { x.fillText(c[0], cx - c[1] / 2, y + 34); cx -= c[1]; }); y += 56;
+    let tb = 0, tv = 0, tp = 0;
+    secs.forEach((s, k) => {
+      const v = s.list.reduce((a, b) => a + (+b.parts || 1), 0), p = s.list.reduce((a, b) => a + (+b.price || 0), 0); tb += s.list.length; tv += v; tp += p;
+      if (y > BODY_BOT - 140) return;
+      if (k % 2) { x.fillStyle = C.alt; x.fillRect(R - SW, y, SW, 46); }
+      cx = R; x.fillStyle = C.fg; x.font = `25px ${FONT}`;
+      [s.cat, fmt(s.list.length), fmt(v), p ? fmt(p) : '—'].forEach((t, i) => { x.fillText(fit(x, t, cols[i][1] - 16), cx - cols[i][1] / 2, y + 32); cx -= cols[i][1]; });
+      y += 46;
+    });
+    y += 8; rr(x, R - SW, y, SW, 54, 12); x.fillStyle = C.g; x.fill(); cx = R; x.fillStyle = '#ffe9a8'; x.font = `27px ${FONT}`;
+    ['کل', fmt(tb), fmt(tv), tp ? fmt(tp) : '—'].forEach((t, i) => { x.fillText(t, cx - cols[i][1] / 2, y + 36); cx -= cols[i][1]; });
+  }
+  function paint(pg, n, total, head) {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    frame(x, n, total, head); let alt = 0;
+    pg.forEach(it => {
+      if (it.t === 'summary') summary(x, it.secs);
+      else if (it.t === 'cat') { catBar(x, it.y, it.name, it.n, it.vols); alt = 0; }
+      else if (it.t === 'head') headRow(x, it.y);
+      else row(x, it.y, it.h, it.b, it.i, alt++ % 2);
+    });
+    return cv;
+  }
+
+  // ---------- PDF (ہر صفحہ ایک JPEG) ----------
+  function makePdf(jpgs) {
+    const enc = new TextEncoder(), chunks = []; let len = 0; const offs = [];
+    const push = d => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body(); push('\nendobj\n'); };
+    const PW = 595.28, PH = 841.89, n = jpgs.length;
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+    const kids = []; for (let i = 0; i < n; i++) kids.push(`${3 + i * 3} 0 R`);
+    obj(2, () => push(`<< /Type /Pages /Count ${n} /Kids [${kids.join(' ')}] >>`));
+    jpgs.forEach((bytes, i) => {
+      const p = 3 + i * 3, c = p + 1, im = p + 2;
+      obj(p, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im${i} ${im} 0 R >> >> /Contents ${c} 0 R >>`));
+      const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im${i} Do Q`;
+      obj(c, () => { push(`<< /Length ${cs.length} >>\nstream\n`); push(cs); push('\nendstream'); });
+      obj(im, () => { push(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`); push(bytes); push('\nendstream'); });
+    });
+    const total = 3 + n * 3, xref = len;
+    let xr = `xref\n0 ${total}\n0000000000 65535 f \n`;
+    for (let i = 1; i < total; i++) xr += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    push(xr); push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+  const jpeg = cv => new Promise(res => cv.toBlob(b => b.arrayBuffer().then(a => res(new Uint8Array(a))), 'image/jpeg', 0.8));
+  async function deliver(blob, name) {
+    const file = new File([blob], name, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: BN() + ' — فہرستِ کتب' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('PDF ڈاؤن لوڈ ہو گئی — اب واٹس ایپ میں بھیج دیں');
+  }
+
+  // ---------- پاپ اپ ----------
+  let built = null;   // { blob, name, pages }
+  function open(pre) {
+    const { books, cats } = data();
+    if (!books.length) { toast('ابھی کوئی کتاب درج نہیں'); return; }
+    built = null;
+    const wrap = document.createElement('div'); wrap.id = 'maCat169'; wrap.dir = 'rtl';
+    const catOpts = cats.filter(c => books.some(b => b.cat === c.id)).map(c => `<option value="${c.id}">${esc(c.name)} (${books.filter(b => b.cat === c.id).length})</option>`).join('');
+    wrap.innerHTML = `<div class="mc-box">
+      <button type="button" class="mc-x" aria-label="بند کریں">✕</button>
+      <h2>📄 PDF کتابچہ</h2><p class="mc-sub">A4 کتابچہ — گول کونوں والا فریم، ہر صفحے پر نمبر، فن وار ترتیب</p>
+      <div class="mc-opts">
+        <label class="mc-o"><input type="radio" name="mcK" value="all" checked><span>📚 پورا مکتبہ <small>${books.length} کتب · ${cats.filter(c => books.some(b => b.cat === c.id)).length} فنون</small></span></label>
+        <label class="mc-o"><input type="radio" name="mcK" value="cat"><span>🗂️ ایک فن</span></label>
+        <select id="mcCat" class="mc-sel" disabled>${catOpts}</select>
+        <label class="mc-o"><input type="radio" name="mcK" value="book"><span>📖 ایک کتاب</span></label>
+        <input id="mcBookQ" class="mc-sel" placeholder="🔍 کتاب کا نام لکھیں…" disabled>
+        <select id="mcBook" class="mc-sel" size="1" disabled></select>
+      </div>
+      <button type="button" class="mc-go" id="mcGo">📄 کتابچہ بنائیں</button>
+      <div id="mcOut"></div>
+    </div>`;
+    document.body.appendChild(wrap); document.body.classList.add('noscroll');
+    const close = () => { wrap.remove(); document.body.classList.remove('noscroll'); };
+    wrap.querySelector('.mc-x').onclick = close; wrap.onclick = e => { if (e.target === wrap) close(); };
+    const fillBooks = q => {
+      q = String(q || '').trim(); const s = wrap.querySelector('#mcBook');
+      const l = books.filter(b => !q || String(b.name).includes(q) || String(b.author || '').includes(q)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ur')).slice(0, 400);
+      s.innerHTML = l.map(b => `<option value="${b.id}">${esc(b.name)}${b.author ? ' — ' + esc(b.author) : ''}</option>`).join('') || '<option value="">کوئی کتاب نہیں ملی</option>';
+    };
+    fillBooks('');
+    const kind = () => wrap.querySelector('input[name=mcK]:checked').value;
+    const sync = () => { const k = kind(); wrap.querySelector('#mcCat').disabled = k !== 'cat'; wrap.querySelector('#mcBook').disabled = wrap.querySelector('#mcBookQ').disabled = k !== 'book'; wrap.querySelector('#mcOut').innerHTML = ''; built = null; };
+    wrap.querySelectorAll('input[name=mcK]').forEach(r => r.onchange = sync);
+    wrap.querySelector('#mcBookQ').oninput = e => fillBooks(e.target.value);
+    if (pre && pre.cat) { wrap.querySelector('input[value=cat]').checked = true; wrap.querySelector('#mcCat').value = pre.cat; sync(); }
+    wrap.querySelector('#mcGo').onclick = async () => {
+      const k = kind(), scope = { kind: k, id: k === 'cat' ? wrap.querySelector('#mcCat').value : k === 'book' ? wrap.querySelector('#mcBook').value : '' };
+      if (k !== 'all' && !scope.id) { toast(k === 'cat' ? 'فن چنیں' : 'کتاب چنیں'); return; }
+      const out = wrap.querySelector('#mcOut'), go = wrap.querySelector('#mcGo'); go.disabled = true;
+      try {
+        try { await Promise.race([document.fonts.load(`30px ${FONT}`, 'اردو'), document.fonts.load(`30px ${TFONT}`, 'اردو'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+        const head = title(scope), pages = plan(scope), jpgs = [], thumbs = [];
+        for (let i = 0; i < pages.length; i++) {
+          out.innerHTML = `<div class="mc-prog"><i style="width:${Math.round(i / pages.length * 100)}%"></i></div><p class="mc-pt">⏳ صفحہ ${i + 1} / ${pages.length} بن رہا ہے…</p>`;
+          const cv = paint(pages[i], i + 1, pages.length, head);
+          if (i < 3) thumbs.push(cv.toDataURL('image/jpeg', 0.6));
+          jpgs.push(await jpeg(cv));
+          if (i % 4 === 3) await new Promise(r => setTimeout(r, 0));
+        }
+        const blob = makePdf(jpgs), nm = (BN() + ' ' + (k === 'all' ? 'فہرست کتب' : head)).replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80) + '.pdf';
+        built = { blob, name: nm };
+        out.innerHTML = `<p class="mc-pt">✅ ${pages.length} صفحات تیار (${(blob.size / 1048576).toFixed(1)} MB)</p>
+          <div class="mc-thumbs">${thumbs.map((u, i) => `<img src="${u}" alt="صفحہ ${i + 1}">`).join('')}</div>
+          <button type="button" class="mc-go" id="mcSend">📤 PDF بھیجیں / محفوظ کریں</button>`;
+        out.querySelector('#mcSend').onclick = () => deliver(built.blob, built.name);
+      } catch (e) { console.warn(e); out.innerHTML = '<p class="mc-pt">⚠️ کتابچہ نہیں بن سکا — دوبارہ کوشش کریں</p>'; }
+      go.disabled = false;
+    };
+  }
+  window.MA_CATALOG = { open, _plan: plan, _paint: paint, _title: title };
+
+  // ---------- انداز ----------
+  const st = document.createElement('style'); st.id = 'maCat169css';
+  st.textContent = `#maCat169{position:fixed;inset:0;z-index:9000;background:rgba(10,30,24,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px}
+#maCat169 .mc-box{position:relative;background:#fffdf6;border:3px solid #c8962f;border-radius:22px;width:100%;max-width:520px;padding:18px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:"JNN","Jameel Noori Nastaleeq",serif}
+#maCat169 h2{margin:0;color:#14463a;font-size:30px;text-align:center;font-family:"JNN Kasheeda","JNN",serif}
+#maCat169 .mc-sub{margin:2px 0 12px;text-align:center;color:#7d7262;font-size:16px;line-height:1.9}
+#maCat169 .mc-x{position:absolute;top:10px;left:12px;width:38px;height:38px;border-radius:50%;border:0;background:#f1e6c8;font-size:18px;cursor:pointer}
+#maCat169 .mc-opts{display:flex;flex-direction:column;gap:8px}
+#maCat169 .mc-o{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #e4d6b0;border-radius:14px;padding:6px 12px;font-size:20px;color:#14463a;cursor:pointer}
+#maCat169 .mc-o small{color:#7d7262;font-size:14px;margin-right:6px}
+#maCat169 .mc-o input{width:20px;height:20px;accent-color:#1f6a54}
+#maCat169 .mc-sel{width:100%;box-sizing:border-box;border:1.5px solid #e4d6b0;border-radius:12px;padding:8px 10px;font:inherit;font-size:17px;background:#fff;margin-right:0}
+#maCat169 .mc-sel:disabled{opacity:.45}
+#maCat169 .mc-go{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;padding:12px;background:linear-gradient(#1f6a54,#14463a);color:#ffe9a8;font:inherit;font-size:22px;cursor:pointer}
+#maCat169 .mc-go:disabled{opacity:.6}
+#maCat169 .mc-prog{height:10px;border-radius:6px;background:#efe5c8;margin-top:14px;overflow:hidden}#maCat169 .mc-prog i{display:block;height:100%;background:#1f6a54}
+#maCat169 .mc-pt{text-align:center;color:#14463a;font-size:18px;margin:8px 0 4px}
+#maCat169 .mc-thumbs{display:flex;gap:8px;overflow-x:auto;padding:6px 0}#maCat169 .mc-thumbs img{height:220px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.ma-cat-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);max-width:520px;margin:10px auto;border:2px solid #c8962f;border-radius:16px;padding:10px 14px;background:linear-gradient(#1f6a54,#14463a);color:#ffe9a8;font-family:"JNN","Jameel Noori Nastaleeq",serif;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(20,70,58,.25)}`;
+  document.head.appendChild(st);
+})();
