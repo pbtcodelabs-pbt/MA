@@ -85,6 +85,7 @@
     { k: 'author', t: 'مصنف', w: 220, on: 1, v: b => b.author || '—' },
     { k: 'publisher', t: 'ناشر / مکتبہ', w: 210, on: 1, v: b => b.publisher || '—' },
     { k: 'parts', t: 'جلدیں', w: 90, c: 1, on: 1, v: b => fmt(+b.parts || 1) },
+    { k: 'pages', t: 'صفحات', w: 100, c: 1, on: 1, v: b => (+b.pages ? fmt(+b.pages) : '—') },
     { k: 'price', t: 'قیمت', w: 110, c: 1, on: 1, v: b => (+b.price ? fmt(+b.price) : '—') },
     { k: 'status', t: 'حالت', w: 120, c: 1, on: 1, red: 1, v: b => (b.loan ? 'پڑھنے گئی' : 'مکتبہ میں') },
     { k: 'reader', t: 'کس کے پاس', w: 180, on: 0, red: 1, v: b => (b.loan && b.loan.name) || '—' },
@@ -182,24 +183,24 @@
     const out = pages.filter(p => p.length); out.cols = cols; return out;
   }
   function summary(x, secs, tcols) {
-    const hasV = tcols.some(c => c.k === 'parts'), hasP = tcols.some(c => c.k === 'price');
+    const hasV = tcols.some(c => c.k === 'parts'), hasP = tcols.some(c => c.k === 'price'), hasG = tcols.some(c => c.k === 'pages');
     let y = BODY_TOP + 10; x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = C.g; x.font = `52px ${TFONT}`; x.fillText('خلاصہ — فن وار', W / 2, y + 56); y += 100;
-    const SW = 900, R = W / 2 + SW / 2, all = [['فن', 420, 1], ['کتب', 160, 1], ['جلدیں', 160, hasV], ['قیمت', 160, hasP]], keep = all.map(c => !!c[2]);
+    const SW = 900, R = W / 2 + SW / 2, all = [['فن', 420, 1], ['کتب', 160, 1], ['جلدیں', 160, hasV], ['صفحات', 160, hasG], ['قیمت', 160, hasP]], keep = all.map(c => !!c[2]);
     const sw = all.filter(c => c[2]).reduce((a, c) => a + c[1], 0), cols = all.filter(c => c[2]).map(c => [c[0], c[1] * SW / sw]);
     const pick = arr => arr.filter((_, i) => keep[i]);
     rr(x, R - SW, y, SW, 56, 10); x.fillStyle = C.gold; x.fill(); let cx = R; x.fillStyle = '#fff'; x.font = `28px ${TFONT}`;
     cols.forEach(c => { x.fillText(c[0], cx - c[1] / 2, y + 38); cx -= c[1]; }); y += 62;
-    let tb = 0, tv = 0, tp = 0;
+    let tb = 0, tv = 0, tp = 0, tg = 0;
     secs.forEach((s, k) => {
-      const v = s.list.reduce((a, b) => a + (+b.parts || 1), 0), p = s.list.reduce((a, b) => a + (+b.price || 0), 0); tb += s.list.length; tv += v; tp += p;
+      const v = s.list.reduce((a, b) => a + (+b.parts || 1), 0), p = s.list.reduce((a, b) => a + (+b.price || 0), 0), g = s.list.reduce((a, b) => a + (+b.pages || 0), 0); tb += s.list.length; tv += v; tp += p; tg += g;
       if (y > BODY_BOT - 140) return;
       if (k % 2) { x.fillStyle = C.alt; x.fillRect(R - SW, y, SW, 54); }
       cx = R; x.fillStyle = C.fg; x.font = `${FW}30px ${FONT}`;
-      pick([s.cat, fmt(s.list.length), fmt(v), p ? fmt(p) : '—']).forEach((t, i) => { x.fillText(fit(x, t, cols[i][1] - 16), cx - cols[i][1] / 2, y + 37); cx -= cols[i][1]; });
+      pick([s.cat, fmt(s.list.length), fmt(v), g ? fmt(g) : '—', p ? fmt(p) : '—']).forEach((t, i) => { x.fillText(fit(x, t, cols[i][1] - 16), cx - cols[i][1] / 2, y + 37); cx -= cols[i][1]; });
       y += 54;
     });
     y += 8; rr(x, R - SW, y, SW, 60, 12); x.fillStyle = C.g; x.fill(); cx = R; x.fillStyle = C.ht; x.font = `29px ${TFONT}`;
-    pick(['کل', fmt(tb), fmt(tv), tp ? fmt(tp) : '—']).forEach((t, i) => { x.fillText(t, cx - cols[i][1] / 2, y + 40); cx -= cols[i][1]; });
+    pick(['کل', fmt(tb), fmt(tv), tg ? fmt(tg) : '—', tp ? fmt(tp) : '—']).forEach((t, i) => { x.fillText(t, cx - cols[i][1] / 2, y + 40); cx -= cols[i][1]; });
   }
   function paint(pg, n, total, head, cols) {
     cols = cols || makeCols(savedKeys());
