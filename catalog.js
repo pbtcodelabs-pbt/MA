@@ -85,7 +85,7 @@
     { k: 'author', t: 'مصنف', w: 220, on: 1, v: b => b.author || '—' },
     { k: 'publisher', t: 'ناشر / مکتبہ', w: 210, on: 1, v: b => b.publisher || '—' },
     { k: 'parts', t: 'جلدیں', w: 90, c: 1, on: 1, v: b => fmt(+b.parts || 1) },
-    { k: 'pages', t: 'صفحات', w: 100, c: 1, on: 1, v: b => (+b.pages ? fmt(+b.pages) : '—') },
+    { k: 'pages', t: 'صفحات', w: 100, c: 1, on: 1, v: b => (+b.pages ? fmt(+b.pages) : '') },
     { k: 'price', t: 'قیمت', w: 110, c: 1, on: 1, v: b => (+b.price ? fmt(+b.price) : '—') },
     { k: 'status', t: 'حالت', w: 120, c: 1, on: 1, red: 1, v: b => (b.loan ? 'پڑھنے گئی' : 'مکتبہ میں') },
     { k: 'reader', t: 'کس کے پاس', w: 180, on: 0, red: 1, v: b => (b.loan && b.loan.name) || '—' },
