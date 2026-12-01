@@ -47,6 +47,20 @@
   const BR = () => window.MA_BRAND;
   const BN = () => { try { return BR() ? BR().name() : 'میرا مکتبہ'; } catch (e) { return 'میرا مکتبہ'; } };
   const BP = () => { try { return BR() ? BR().place() : ''; } catch (e) { return ''; } };
+  // MA0212WE170 (#520): PDF کے ہر صفحے کا سر — دائیں: مدیر کا نام (پکا) + عہدہ؛ بائیں: مدرسے کا مونوگرام؛ سبزی منڈی والا پتہ نہیں
+  const HEAD_NAME = 'مفتی محمد رضوان عزیز', HEAD_ROLE = 'مدیر دارالعلوم ختم نبوت عارف والا', HEAD_LOGO = 'icons/khatam-logo.png';
+  let logoImg = null, logoFor = '';
+  function loadLogo() {
+    let src = ''; try { src = (BR() && BR().logoSrc && BR().logoSrc()) || ''; } catch (e) {}
+    src = src || HEAD_LOGO;
+    if (logoImg && logoFor === src) return Promise.resolve();
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => { logoImg = im; logoFor = src; res(); };
+      im.onerror = () => { if (src !== HEAD_LOGO) { const d = new Image(); d.onload = () => { logoImg = d; logoFor = src; res(); }; d.onerror = () => { logoImg = null; res(); }; d.src = new URL(HEAD_LOGO, document.baseURI).href; } else { logoImg = null; res(); } };
+      im.src = /^(data:|blob:|https?:)/.test(src) ? src : new URL(src, document.baseURI).href;
+    });
+  }
   const fmt = n => Number(n || 0).toLocaleString('en-US');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = t => { try { window.MA_SHARE.toast(t); } catch (e) { alert(t); } };
@@ -110,10 +124,19 @@
     else { x.lineWidth = 6; x.strokeStyle = C.gold; x.stroke(); rr(x, 36, 36, W - 72, H - 72, 26); x.lineWidth = 2; x.strokeStyle = C.gold2; x.stroke(); }
     // سر
     rr(x, M, M, W - 2 * M, 150, 22); const gr = x.createLinearGradient(0, M, 0, M + 150); gr.addColorStop(0, C.g2); gr.addColorStop(1, C.g); x.fillStyle = gr; x.fill();
-    x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = C.ht;
-    let fs = 64; x.font = `${fs}px ${TFONT}`; while (fs > 36 && x.measureText(BN()).width > W - 2 * M - 80) { fs -= 4; x.font = `${fs}px ${TFONT}`; }
-    x.fillText(BN(), W / 2, M + 78);
-    x.font = `32px ${FONT}`; x.fillStyle = C.ht2; x.fillText(fit(x, head + (BP() ? ' · ' + BP() : ''), W - 2 * M - 60), W / 2, M + 128);
+    // دائیں: مدیر کا نام (بڑا) + نیچے عہدہ؛ بیچ میں فہرست کا عنوان؛ بائیں: مدرسے کا مونوگرام — ہر صفحے پر
+    const RX = W - M - 44;
+    x.direction = 'rtl'; x.textAlign = 'right'; x.fillStyle = C.ht;
+    let fs = 64; x.font = `${fs}px ${TFONT}`; while (fs > 36 && x.measureText(HEAD_NAME).width > 560) { fs -= 4; x.font = `${fs}px ${TFONT}`; }
+    x.fillText(HEAD_NAME, RX, M + 78);
+    x.font = `32px ${FONT}`; x.fillStyle = C.ht2; x.fillText(fit(x, HEAD_ROLE, 560), RX, M + 128);
+    x.textAlign = 'center'; x.font = `30px ${FONT}`; x.fillStyle = C.ht2; x.fillText(fit(x, head, 340), 395, M + 92);
+    if (logoImg) {
+      const D = 118, lx = M + 34, ly = M + 16;
+      x.save(); x.beginPath(); x.arc(lx + D / 2, ly + D / 2, D / 2, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 4; x.strokeStyle = C.gold2; x.stroke(); x.clip();
+      const r = Math.min(D / logoImg.width, D / logoImg.height) * .92, iw = logoImg.width * r, ih = logoImg.height * r;
+      x.drawImage(logoImg, lx + (D - iw) / 2, ly + (D - ih) / 2, iw, ih); x.restore();
+    }
     // پاؤں: صفحہ نمبر
     x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(M + 20, H - M - 62); x.lineTo(W - M - 20, H - M - 62); x.stroke();
     x.textAlign = 'center'; x.fillStyle = C.g; x.font = `28px ${FONT}`; x.fillText(`صفحہ ${pageNo} / ${total}`, W / 2, H - M - 22);
@@ -327,7 +350,7 @@
     ['#mcCat', '#mcBook', '#mcSum'].forEach(q => wrap.querySelector(q).addEventListener('change', pv));
     wrap.querySelectorAll('input[name=mcK],.mc-cks input').forEach(i => i.addEventListener('change', pv));
     wrap.querySelectorAll('[data-mcall]').forEach(b => b.addEventListener('click', pv));
-    stUi(); pv(); loadFonts().then(pv);
+    stUi(); pv(); loadFonts().then(pv); loadLogo().then(pv);
     if (pre && pre.cat) { wrap.querySelector('input[value=cat]').checked = true; wrap.querySelector('#mcCat').value = pre.cat; sync(); }
     wrap.querySelector('#mcGo').onclick = async () => {
       const k = kind(), scope = { kind: k, id: k === 'cat' ? wrap.querySelector('#mcCat').value : k === 'book' ? wrap.querySelector('#mcBook').value : '' };
@@ -338,6 +361,7 @@
       try {
         out.innerHTML = '<p class="mc-pt">⏳ نوری نستعلیق فونٹ تیار ہو رہا ہے…</p>';
         await Promise.race([loadFonts(), new Promise(r => setTimeout(r, 25000))]);
+        await Promise.race([loadLogo(), new Promise(r => setTimeout(r, 4000))]);
         const head = title(scope), pages = plan(scope, cols, { summary: wrap.querySelector('#mcSum').checked }), jpgs = [], thumbs = [];
         for (let i = 0; i < pages.length; i++) {
           out.innerHTML = `<div class="mc-prog"><i style="width:${Math.round(i / pages.length * 100)}%"></i></div><p class="mc-pt">⏳ صفحہ ${i + 1} / ${pages.length} بن رہا ہے…</p>`;
