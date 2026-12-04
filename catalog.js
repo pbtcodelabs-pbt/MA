@@ -47,7 +47,7 @@
   const BR = () => window.MA_BRAND;
   const BN = () => { try { return BR() ? BR().name() : 'میرا مکتبہ'; } catch (e) { return 'میرا مکتبہ'; } };
   const BP = () => { try { return BR() ? BR().place() : ''; } catch (e) { return ''; } };
-  // MA0212WE170 (#520): PDF کے ہر صفحے کا سر — دائیں: مدیر کا نام (پکا) + عہدہ؛ بائیں: مدرسے کا مونوگرام؛ سبزی منڈی والا پتہ نہیں
+  // MA0412FR171 (#520): PDF کے ہر صفحے کا سر — دائیں: مدیر کا نام (پکا) + عہدہ؛ بائیں: مدرسے کا مونوگرام؛ سبزی منڈی والا پتہ نہیں
   const HEAD_NAME = 'مفتی محمد رضوان عزیز', HEAD_ROLE = 'مدیر دارالعلوم ختم نبوت عارف والا', HEAD_LOGO = 'icons/khatam-logo.png';
   let logoImg = null, logoFor = '';
   function loadLogo() {
