@@ -256,6 +256,13 @@
     };
     $(ov, '#maOpen').onclick = go;
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    /* MA0512SA172 (#548): پن لکھتے ہی (4 سے 6 ہندسے) صحیح ہو تو ایپ خود کھل جائے — «کھولیں» دبانا نہ پڑے؛ غلط پن پر ہر ہندسے کے بعد غلطی نہیں، پورے 6 ہندسوں پر ہی */
+    let autoSeq = 0;
+    inp.addEventListener('input', async () => {
+      const v = digits(inp.value), my = ++autoSeq; if (v.length < 4 || Date.now() < waitUntil) return;
+      if (await pinOk(v)) { if (my === autoSeq) { fails = 0; open(); } return; }
+      if (my === autoSeq && v.length >= 6) go();
+    });
     $(ov, '#maForgot').onclick = showForgot;
     const fp = $(ov, '#maFp');
     const bio = async () => { if (await bioCheck()) open(); else { msg.className = 'maa-m'; msg.textContent = 'فنگر پرنٹ نہیں ملا — پن سے کھولیں'; } };
