@@ -77,7 +77,7 @@ window.APP_UPD_LANG = 'ur';
       var oldV=self.oldVer(), url=(window.APP_UPD_SRC||'/MA/update.js')||location.pathname;
       fetch(url+(url.indexOf('?')<0?'?':'&')+'aupd='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
         if(!t) return;
-        var m=t.match(/(?:APP_VERSION|APP_BUILD_VERSION|const\s+V)\s*=\s*["']([A-Za-z0-9]+)["']/); var nv=m?m[1]:'';
+        var m=t.match(/(?:APP_VERSION|APP_BUILD_VERSION|const\s+V)\s*=\s*["']([A-Za-z0-9#]+)["']/); var nv=m?m[1]:'';
         if(!nv || nv===oldV) return;
         var note='', nm=t.match(new RegExp('["\']'+nv+'["\']\\s*:\\s*(["\'])((?:\\\\.|(?!\\1).)*)\\1'));
         if(nm) note=nm[2]; else { var u=t.match(/UPDATE_NOTE\s*=\s*(["'`])((?:\\.|(?!\1).)*)\1/); if(u) note=u[2]; }
@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA0512SA172'; window.APP_UPD_OLD = V;
+  const V = 'MA#173'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '🔓 پن لکھتے ہی ایپ خود کھل جائے — «کھولیں» دبانا نہیں پڑے گا';
+  const UPDATE_NOTE = '🔢 ورژن کا نیا انداز: MA#173 (تاریخ / دن والا پرانا انداز ختم)';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {
