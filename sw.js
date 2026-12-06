@@ -1,7 +1,8 @@
 /* میرا مکتبہ — Service Worker
    ہر نئے ورژن پر VERSION بدل دیں تاکہ پرانا کیش صاف ہو جائے۔
    فونٹس الگ مستقل کیش میں رہتے ہیں، ورژن بدلنے پر دوبارہ ڈاؤن لوڈ نہیں ہوتے۔ */
-const VERSION = 'MA0512SA172';
+const VERSION = 'MA#173';
+const VQ = VERSION.replace(/#/g, '');   /* MA#173: لنک (?v=) میں # نہیں — MA173 */
 const CACHE = `maktaba-aziz-${VERSION}`;
 const FONT_CACHE = 'maktaba-aziz-fonts-v1';
 
@@ -17,25 +18,25 @@ const CORE = [
   './privacy.html',
   './fonts/digits.woff2',
   './fonts/digits-bold.woff2',
-  `./style.css?v=${VERSION}`,
-  `./app.js?v=${VERSION}`,
-  `./share.js?v=${VERSION}`,
-  `./catalog.js?v=${VERSION}`,
-  `./look.js?v=${VERSION}`,
-  `./drive.js?v=${VERSION}`,
-  `./programs.js?v=${VERSION}`,
-  `./progposter.js?v=${VERSION}`,
-  `./notes.js?v=${VERSION}`,
-  `./cover.js?v=${VERSION}`,
-  `./account.js?v=${VERSION}`,
-  `./license.js?v=${VERSION}`,
-  `./intro.js?v=${VERSION}`,
-  `./brand.js?v=${VERSION}`,
-  `./promo.js?v=${VERSION}`,
-  `./appshare.js?v=${VERSION}`,
-  `./safe.js?v=${VERSION}`,
-  `./guard.js?v=${VERSION}`,
-  `./update.js?v=${VERSION}`,
+  `./style.css?v=${VQ}`,
+  `./app.js?v=${VQ}`,
+  `./share.js?v=${VQ}`,
+  `./catalog.js?v=${VQ}`,
+  `./look.js?v=${VQ}`,
+  `./drive.js?v=${VQ}`,
+  `./programs.js?v=${VQ}`,
+  `./progposter.js?v=${VQ}`,
+  `./notes.js?v=${VQ}`,
+  `./cover.js?v=${VQ}`,
+  `./account.js?v=${VQ}`,
+  `./license.js?v=${VQ}`,
+  `./intro.js?v=${VQ}`,
+  `./brand.js?v=${VQ}`,
+  `./promo.js?v=${VQ}`,
+  `./appshare.js?v=${VQ}`,
+  `./safe.js?v=${VQ}`,
+  `./guard.js?v=${VQ}`,
+  `./update.js?v=${VQ}`,
   './icons/logo.png',
   './icons/khatam-logo.png',
   './icons/khatam-logo-black.png',
