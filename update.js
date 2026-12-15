@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA#175'; window.APP_UPD_OLD = V;
+  const V = 'MA#176'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '🏠 نیا گھر اب خودکار — پرانا پتہ کھولتے ہی آپ کا سارا ڈیٹا خود محفوظ طریقے سے نئے پتے پر چلا جاتا ہے؛ آپ کو کچھ نہیں کرنا، پرانا ڈیٹا بھی محفوظ رہتا ہے';
+  const UPDATE_NOTE = '🏠 نئے گھر میں آپ کا اکاؤنٹ اور پیکج بھی خود آ جاتا ہے — دوبارہ سائن اپ کی ضرورت نہیں؛ سبسکرپشن ویسی ہی محفوظ';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {
