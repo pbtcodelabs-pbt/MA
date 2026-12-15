@@ -1,7 +1,7 @@
 /* میرا مکتبہ — ایپ شیئر: پوسٹر + پیغام پہلے دیکھیں، رنگ/ڈیزائن بدلیں، پھر بھیجیں */
 (function () {
   const W = 1080, H = 1350;
-  const LINK = 'https://pbtcodelabs-pbt.github.io/MA/get.html';
+  const LINK = 'https://pbt-maktaba.pages.dev/get.html';
   const PHONE = '0320-6793793';
   const KEY = 'maktaba-aziz-promo';
   const F = '"JNN","Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif';
