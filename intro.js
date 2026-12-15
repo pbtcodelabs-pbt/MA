@@ -14,7 +14,7 @@
     o.addEventListener('click', function(e){
       var b = e.target.closest('[data-x]'); if (!b && e.target !== o) return;
       if (!b || b.dataset.x === 'x') { o.remove(); return; }
-      if (FILE) { var d = { files: [FILE], title: 'میرا مکتبہ', text: 'میرا مکتبہ — پورا مکتبہ ایک ایپ میں\nhttps://pbtcodelabs-pbt.github.io/MA/get.html' };
+      if (FILE) { var d = { files: [FILE], title: 'میرا مکتبہ', text: 'میرا مکتبہ — پورا مکتبہ ایک ایپ میں\nhttps://pbt-maktaba.pages.dev/get.html' };
         if (navigator.canShare && navigator.canShare(d)) navigator.share(d).catch(function(){}); else window.open(SRC, '_blank'); return; }
       b.textContent = '⏳ ویڈیو تیار ہو رہی ہے…';
       fetch(SRC).then(function(r){ return r.blob(); }).then(function(bl){ FILE = new File([bl], 'Mera-Maktaba.mp4', { type: 'video/mp4' }); b.textContent = '📤 ابھی شیئر کریں ✓'; })
@@ -29,7 +29,7 @@
    + «📲 ایپ شیئر کریں» (موبائل ایپ APK کا پکا لنک + کمپیوٹر کا ویب لنک)۔ */
 (function () {
   'use strict';
-  var APK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk', WEB = 'https://pbtcodelabs-pbt.github.io/MA/';
+  var APK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk', WEB = 'https://pbt-maktaba.pages.dev/';
   var Y = '<span class="pbthd-sos" style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fde047,#facc15);color:#111;border-radius:999px;padding:2px 9px;font:800 12px/1.35 Arial,sans-serif;box-shadow:0 2px 0 #ca8a04;white-space:nowrap;vertical-align:middle;direction:ltr">? Help Desk</span>';
   function hd() { try { if (typeof window.openHelpDesk === 'function') window.openHelpDesk(); else window.open('https://pbtcodelabs-pbt.github.io/help/?app=MA#/app/MA', '_blank'); } catch (e) {} }
   function share() {
