@@ -1,14 +1,14 @@
 /* 🏠 الگ گھر کا پل (PBT-PLAN کام 7، 15 دسمبر 2026) — SM (#smHome330) / AIO (#aioHome285) / MCS والا آزمودہ طریقہ، ہر ایپ کے لیے ایک جیسا:
    پرانا پتہ (pbtcodelabs-pbt.github.io/<فولڈر>/) صرف اسی ایپ کی اپنی localStorage کلیدیں (C.own) + اپنی IndexedDB الماریاں (C.dbs) →
    gzip + AES-GCM (چابی صرف لنک کے # میں — سرور نہیں پڑھ سکتا) → AIO worker /xfer (24 گھنٹے میں خود مٹ) → نیا پتہ ایپ چلنے سے پہلے (window.stop)
-   لگا کر گنتی ملاتا ہے → ok۔ پرانا ڈیٹا کبھی نہیں مٹتا۔ ابھی صرف ہاتھ سے: پرانے پتے پر ?movehome=1، یا نیا پتہ کھولنا (پہلی بار خود پرانے سے لے آتا ہے)۔
+   لگا کر گنتی ملاتا ہے → ok۔ پرانا ڈیٹا کبھی نہیں مٹتا۔ MA#175 سے خودکار: کروم میں پرانا پتہ کھلتے ہی خود منتقلی؛ نیا پتہ پہلی بار کھلے تو خود پرانے سے لے آتا ہے؛ ہاتھ سے بھی ?movehome=1۔
    ایپ (APK ویب ویو / TWA / انسٹال شدہ) کے اندر پرانا پتہ کبھی خود نئے پر نہیں جاتا۔ ⚠️ ہر صفحے کے <head> میں سب سے پہلے، اس سے پہلے: window.PBT_HOME_CFG = {...} */
 (function(){
   'use strict';
   var C = window.PBT_HOME_CFG; if(!C || window.__pbtHomeRan) return; window.__pbtHomeRan = 1;
   var LS; try{ LS = window.localStorage; if(!LS) return; }catch(e){ return; }
   var NEW = 'https://' + C.host + '/', OLD = C.old, API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/xfer', CHUNK = 1200000, T = C.tag;
-  var K = { move: T + 'Move', done: T + 'Done', from: T + 'From', bounce: T + 'Bounce' };
+  var K = { move: T + 'Move', done: T + 'Done', from: T + 'From', bounce: T + 'Bounce', tryk: T + 'Try' };
   var isNew = location.hostname === C.host, isOld = location.hostname === 'pbtcodelabs-pbt.github.io' && C.path.test(location.pathname);
   function mine(k){ return !!k && k.indexOf(T) !== 0 && C.own(k); }
   function ov(t, p){
@@ -104,14 +104,24 @@
     var m = null; try{ m = JSON.parse(LS.getItem(K.move) || 'null'); }catch(e){}
     var q = new URLSearchParams(location.search), app = inApp();
     if(LS.getItem(K.done) && !q.has('stay') && !app){ location.replace(NEW + location.pathname.replace(C.path, '') + location.hash); return; }
-    if(!m || !m.id) return;
+    if(!m || !m.id){ autoOld(q, app); return; }
     try{ var r = await post({ act: 'status', id: m.id });
       if(r.st === 'ok'){ LS.setItem(K.done, String(Date.now())); LS.removeItem(K.move); if(!q.has('stay') && !app) location.replace(NEW); }
-      else if(r.st === 'fail' || r.st === 'none'){ LS.removeItem(K.move); }
+      else if(r.st === 'fail' || r.st === 'none'){ LS.removeItem(K.move); autoOld(q, app); }
     }catch(e){}
   }
+  /* 🚚 MA#175 — خودکار منتقلی (مالک کی منظوری): کروم وغیرہ میں پرانا پتہ کھلے تو گاہک کو کچھ نہیں کرنا — ڈیٹا خود نئے گھر؛ ایپ کے اندر کبھی نہیں؛
+     ناکام ہو تو دن میں ایک بار ہی دوبارہ؛ اپنا ڈیٹا ہی نہ ہو تو سیدھا نیا پتہ */
+  function hasOwn(){ for(var i = 0; i < LS.length; i++) if(mine(LS.key(i))) return true; return false; }
+  function autoOld(q, app){
+    if(app || q.has('stay') || q.has('movehome') || LS.getItem(K.done)) return;
+    if(!hasOwn()){ try{ LS.setItem(K.done, String(Date.now())); }catch(e){} location.replace(NEW + location.pathname.replace(C.path, '') + '?nobridge=1' + location.hash); return; }
+    var t = +LS.getItem(K.tryk) || 0; if(Date.now() - t < 864e5 || navigator.onLine === false) return;
+    try{ LS.setItem(K.tryk, String(Date.now())); }catch(e){}
+    setTimeout(moveOut, 2500);
+  }
   window.pbtMoveHome = moveOut;
-  if(isNew && C.driveOk === false){
+  if(isNew && C.driveOk === false && !/; wv\)/.test(navigator.userAgent)){   /* APK ویب ویو کی ڈرائیو اپنے راستے (pbtapp.js) سے چلتی ہے */
     /* نئے پتے کو گوگل نے ابھی ڈرائیو کی اجازت نہیں دی (origin_mismatch) — گوگل کی «Access blocked» کھڑکی نہ کھلے؛ اجازت ملنے پر driveOk: true */
     var dg = setInterval(function(){ try{ var o = window.google && google.accounts && google.accounts.oauth2; if(!o || o.__pbtHome) return; clearInterval(dg); var f = o.initTokenClient; o.__pbtHome = 1;
       o.initTokenClient = function(cfg){ var c = f.apply(this, arguments); c.requestAccessToken = function(){ var e = { type: 'origin_pending', error: 'origin_pending', error_description: 'نئے پتے پر گوگل ڈرائیو ابھی جڑ رہی ہے — ابھی بیک اپ فائل استعمال کریں' }; setTimeout(function(){ try{ if(cfg && typeof cfg.error_callback === 'function') cfg.error_callback(e); else if(c.callback) c.callback(e); else if(cfg && typeof cfg.callback === 'function') cfg.callback(e); }catch(x){} }, 0); }; return c; }; }catch(e){} }, 500);
@@ -119,9 +129,11 @@
   }
   if(isNew){
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), id = q.get('mhome'), k = h.get('mk');
-    if(!(id && k) && !LS.getItem(K.from) && !LS.getItem(K.bounce) && !q.has('nobridge')){
-      /* نئے پتے پر پہلی بار — ایک بار پرانے پتے سے ڈیٹا لانے جائیں؛ پرانا خالی ہو تب بھی واپس یہیں */
-      try{ LS.setItem(K.bounce, String(Date.now())); }catch(e){}
+    var bo = null; try{ bo = JSON.parse(LS.getItem(K.bounce) || 'null'); }catch(e){} if(typeof bo === 'number') bo = { n: 1, t: bo };
+    if(q.has('nobridge') && !(bo && bo.n >= 3)){ try{ LS.setItem(K.bounce, JSON.stringify({ n: 3, t: Date.now() })); }catch(e){} }
+    else if(!(id && k) && !LS.getItem(K.from) && !hasOwn() && navigator.onLine !== false && (!bo || (bo.n < 3 && Date.now() - bo.t > 60000))){
+      /* نئے پتے پر پہلی بار (یا پچھلی کوشش ادھوری — زیادہ سے زیادہ 3 بار، یہاں اپنا کوئی ڈیٹا نہ ہو تب ہی) — پرانے پتے سے ڈیٹا لانے جائیں؛ پرانا خالی ہو تب بھی واپس یہیں */
+      try{ LS.setItem(K.bounce, JSON.stringify({ n: (bo ? bo.n : 0) + 1, t: Date.now() })); }catch(e){}
       try{ window.stop(); }catch(e){} location.replace(OLD + '?movehome=1'); return;   /* پہلے روکیں پھر جائیں */
     }
     if(id && k){
