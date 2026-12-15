@@ -8,7 +8,7 @@
   var C = window.PBT_HOME_CFG; if(!C || window.__pbtHomeRan) return; window.__pbtHomeRan = 1;
   var LS; try{ LS = window.localStorage; if(!LS) return; }catch(e){ return; }
   var NEW = 'https://' + C.host + '/', OLD = C.old, API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/xfer', CHUNK = 1200000, T = C.tag;
-  var K = { move: T + 'Move', done: T + 'Done', from: T + 'From', bounce: T + 'Bounce', tryk: T + 'Try' };
+  var K = { move: T + 'Move', done: T + 'Done', from: T + 'From', bounce: T + 'Bounce', tryk: T + 'Try', top: T + 'Top' };
   var isNew = location.hostname === C.host, isOld = location.hostname === 'pbtcodelabs-pbt.github.io' && C.path.test(location.pathname);
   function mine(k){ return !!k && k.indexOf(T) !== 0 && C.own(k); }
   function ov(t, p){
@@ -40,18 +40,19 @@
     db.close(); return out;
   }
   function counts(X){ var c = { ls: Object.keys(X.ls).length, db: {} }; Object.keys(X.db).forEach(function(d){ var x = X.db[d]; if(!x) return; Object.keys(x.stores).forEach(function(s){ c.db[d + '/' + s] = x.stores[s].R.length; }); }); try{ if(C.count) c.main = C.count(X.ls); }catch(e){} return c; }
-  async function collect(skipOpt){
-    var X = { app: C.app, at: Date.now(), from: location.href, ls: {}, db: {} };
+  async function collect(skipOpt, top){
+    var X = { app: C.app, at: Date.now(), from: location.href, ls: {}, db: {}, top: !!top };
     for(var i = 0; i < LS.length; i++){ var k = LS.key(i); if(mine(k)) X.ls[k] = LS.getItem(k); }
-    for(var d of C.dbs){ if(skipOpt && (C.optDbs || []).indexOf(d) >= 0) continue; X.db[d] = await dumpDb(d); }
+    for(var d of C.dbs){ if(top || (skipOpt && (C.optDbs || []).indexOf(d) >= 0)) continue; X.db[d] = await dumpDb(d); }
     X.count = counts(X); return X;
   }
   async function gz(u8, inflate){ var cs = inflate ? new DecompressionStream('gzip') : new CompressionStream('gzip'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); }
   /* ===== پرانا پتہ: بھیجنا ===== */
-  async function moveOut(){
+  async function moveOut(top){
+    top = top === true;
     try{
-      ov('آپ کا ڈیٹا تیار ہو رہا ہے…', 5);
-      var X = await collect(false), z = await gz(new TextEncoder().encode(JSON.stringify(X)));
+      ov(top ? 'آپ کا اکاؤنٹ نئے گھر بھیج رہے ہیں…' : 'آپ کا ڈیٹا تیار ہو رہا ہے…', 5);
+      var X = await collect(false, top), z = await gz(new TextEncoder().encode(JSON.stringify(X)));
       if(z.length * 1.37 > 100 * CHUNK && (C.optDbs || []).length){ X = await collect(true); z = await gz(new TextEncoder().encode(JSON.stringify(X))); }   /* بہت بڑا ہو تو حفاظتی نقلیں چھوڑ کر (اصل ڈیٹا پورا) */
       var key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
       var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, z)), kraw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
@@ -85,6 +86,16 @@
     var z = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.subarray(0, 12) }, key, all.subarray(12)));
     var X = JSON.parse(new TextDecoder().decode(await gz(z, true)));
     if(X.app !== C.app) throw new Error('app');
+    if(X.top){
+      /* 🧩 MA#176 کمی پوری کرنا: صرف وہ کلیدیں جو یہاں ہیں ہی نہیں (اکاؤنٹ / ID) — نئے گھر کا کوئی ریکارڈ نہیں بدلتا */
+      var add = Object.keys(X.ls).filter(function(k2){ return mine(k2) && LS.getItem(k2) === null; });
+      add.forEach(function(k2){ LS.setItem(k2, X.ls[k2]); });
+      var bad = add.filter(function(k2){ return LS.getItem(k2) !== X.ls[k2]; });
+      if(bad.length){ await post({ act: 'fail', id: id, info: ('top ' + bad.join(',')).slice(0, 290) }); throw new Error('top ' + bad[0]); }
+      await post({ act: 'ok', id: id, info: 'top ' + add.length });
+      try{ LS.setItem(K.top, JSON.stringify({ n: 9, t: Date.now(), add: add.length })); }catch(e){}
+      return { main: 0, top: add.length };
+    }
     ov('ڈیٹا لگ رہا ہے…', 80);
     for(var d of Object.keys(X.db)) await putDb(d, X.db[d]);
     Object.keys(X.ls).forEach(function(k2){ if(mine(k2)) LS.setItem(k2, X.ls[k2]); });
@@ -136,14 +147,22 @@
       try{ LS.setItem(K.bounce, JSON.stringify({ n: (bo ? bo.n : 0) + 1, t: Date.now() })); }catch(e){}
       try{ window.stop(); }catch(e){} location.replace(OLD + '?movehome=1'); return;   /* پہلے روکیں پھر جائیں */
     }
+    else if(!(id && k) && LS.getItem(K.from) && (C.must || []).some(function(m){ return LS.getItem(m) === null; }) && navigator.onLine !== false){
+      /* 🧩 MA#176: منتقل ہو چکے مگر اکاؤنٹ (C.must) نہیں آیا تھا — پرانے پتے سے صرف کمی والی کلیدیں (زیادہ سے زیادہ 2 بار) */
+      var tp = null; try{ tp = JSON.parse(LS.getItem(K.top) || 'null'); }catch(e){}
+      if(!tp || (tp.n < 2 && Date.now() - tp.t > 60000)){
+        try{ LS.setItem(K.top, JSON.stringify({ n: (tp ? tp.n : 0) + 1, t: Date.now() })); }catch(e){}
+        try{ window.stop(); }catch(e){} location.replace(OLD + '?movehome=1&mtop=1'); return;
+      }
+    }
     if(id && k){
       try{ window.stop(); }catch(e){}   /* ایپ ابھی نہ چلے — پہلے ڈیٹا پورا لگے */
       ov('نئے گھر میں خوش آمدید — آپ کا ڈیٹا لا رہے ہیں…', 8);
-      moveIn(id, k).then(function(c){ ov('✅ آپ کا سارا ڈیٹا محفوظ طریقے سے آ گیا' + (c.main ? ' (' + c.main + ')' : '') + ' — ایپ کھل رہی ہے…', 100); setTimeout(function(){ location.replace(location.pathname); }, 1500); })
-        .catch(function(e){ ov('⚠️ ڈیٹا نہیں آ سکا — آپ کا ڈیٹا پرانے پتے پر محفوظ ہے۔ پرانا پتہ کھل رہا ہے…', 0); setTimeout(function(){ location.replace(OLD + '?stay=1'); }, 4000); });
+      moveIn(id, k).then(function(c){ ov(c.top != null ? '✅ آپ کا اکاؤنٹ بھی آ گیا — ایپ کھل رہی ہے…' : '✅ آپ کا سارا ڈیٹا محفوظ طریقے سے آ گیا' + (c.main ? ' (' + c.main + ')' : '') + ' — ایپ کھل رہی ہے…', 100); setTimeout(function(){ location.replace(location.pathname); }, 1500); })
+        .catch(function(e){ if(LS.getItem(K.from)){ ov('⚠️ اکاؤنٹ ابھی نہیں آ سکا — تھوڑی دیر بعد خود دوبارہ کوشش ہو گی۔', 0); setTimeout(function(){ location.replace(location.pathname); }, 3000); return; } ov('⚠️ ڈیٹا نہیں آ سکا — آپ کا ڈیٹا پرانے پتے پر محفوظ ہے۔ پرانا پتہ کھل رہا ہے…', 0); setTimeout(function(){ location.replace(OLD + '?stay=1'); }, 4000); });
     }
   } else if(isOld){
-    var go = function(){ if(new URLSearchParams(location.search).has('movehome')) setTimeout(moveOut, 2500); else checkOld(); };
+    var go = function(){ var q0 = new URLSearchParams(location.search); if(q0.has('movehome')) setTimeout(function(){ moveOut(q0.has('mtop')); }, 2500); else checkOld(); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
 })();
