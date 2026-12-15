@@ -1,14 +1,15 @@
 /* میرا مکتبہ — Service Worker
    ہر نئے ورژن پر VERSION بدل دیں تاکہ پرانا کیش صاف ہو جائے۔
    فونٹس الگ مستقل کیش میں رہتے ہیں، ورژن بدلنے پر دوبارہ ڈاؤن لوڈ نہیں ہوتے۔ */
-const VERSION = 'MA#173';
-const VQ = VERSION.replace(/#/g, '');   /* MA#173: لنک (?v=) میں # نہیں — MA173 */
+const VERSION = 'MA#174';
+const VQ = VERSION.replace(/#/g, '');   /* MA#174: لنک (?v=) میں # نہیں — MA174 */
 const CACHE = `maktaba-aziz-${VERSION}`;
 const FONT_CACHE = 'maktaba-aziz-fonts-v1';
 
 const CORE = [
   './',
   './index.html',
+  `./home.js?v=${VQ}`,
   './maktaba.html',
   './diary/',
   './diary/index.html',
