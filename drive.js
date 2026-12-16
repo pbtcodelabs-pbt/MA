@@ -533,11 +533,21 @@
   }
   async function both(force) { const d = backup(true, 'manual'); phoneFile(force); try { return await d; } catch (e) { return false; } }
   /* MA#183 (مالک کا حکم): سبز ✓ (آج بیک اپ ہو چکا) پر دبانے سے بھی کچھ ہو — «آج کا بیک اپ مکمل ہے، دوبارہ لیں؟» → ٹھیک = دوبارہ (ڈرائیو + فون کی فائل) */
+  window.pbtAskAgain = window.pbtAskAgain || function(msg, ok, en){   /* «آج کا بیک اپ مکمل ہے — دوبارہ لیں؟» ایپ کا اپنا ڈبہ (فون کا confirm نہیں — «ہاں» کا ٹچ گوگل کی کھڑکی کھلنے دیتا ہے) */
+    var o = document.createElement('div'); o.setAttribute('role', 'dialog');
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(10,40,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;direction:' + (en ? 'ltr' : 'rtl');
+    o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:16px;text-align:center;border-top:6px solid #15803d;line-height:1.9;color:#14532d;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)"><div style="font-size:36px;line-height:1.2">✅</div><div data-m style="white-space:pre-line"></div>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-a="y" style="flex:1;border:0;border-radius:12px;padding:10px;background:#15803d;color:#fff;font:inherit;font-weight:800;cursor:pointer">' + (en ? '☁️ Yes, back up again' : '☁️ ہاں، دوبارہ بیک اپ لیں') + '</button>'
+      + '<button type="button" data-a="n" style="border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;background:#f1f5f9;color:#334155;font:inherit;font-weight:700;cursor:pointer">' + (en ? 'No' : 'نہیں') + '</button></div></div>';
+    o.querySelector('[data-m]').textContent = msg;
+    o.addEventListener('click', function(e){ var b = e.target.closest('[data-a]'); if(!b && e.target !== o) return; o.remove(); if(b && b.dataset.a === 'y') ok(); });
+    document.body.appendChild(o);
+  };
+  
   function dotTap() {
     const L = meta.lastDrive ? new Date(meta.lastDrive) : null;
     if (L && dayStamp(L) === dayStamp() && !busy) {
-      if (!confirm(`✅ آج کا گوگل ڈرائیو بیک اپ مکمل ہے (${L.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} بجے)۔\n\nکیا آپ دوبارہ بیک اپ لینا چاہتے ہیں؟ (گوگل ڈرائیو + فون کے Downloads میں فائل)`)) return;
-      return both(true);
+      window.pbtAskAgain(`آج کا گوگل ڈرائیو بیک اپ مکمل ہے (${L.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} بجے)۔\n\nکیا آپ دوبارہ بیک اپ لینا چاہتے ہیں؟ (گوگل ڈرائیو + فون کے Downloads میں فائل)`, () => both(true)); return;
     }
     return both();
   }
