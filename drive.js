@@ -478,7 +478,7 @@
 
   /* 🛡️ MA#180 (مالک کا حکم، #699 — «ڈرائیو جوڑے بغیر سکون نہیں»): جب تک کبھی Drive بیک اپ نہ ہوا ہو (meta.lastDrive خالی) اور فون میں کتابیں ہوں —
      ہر بار کھلنے پر پورے صفحے کا کارڈ: ایک ٹچ میں Drive جوڑیں + پہلا بیک اپ (تصویروں سمیت)؛ «آج بعد میں» = صرف آج کی چھٹی۔
-     نیا سکین صفحہ لگے اور Drive نہ جڑی ہو تو سرخ تنبیہ۔ نئے پتے پر عام براؤزر (جہاں گوگل نے ابھی اجازت نہیں دی) میں کارڈ نہیں۔ */
+     نئے پتے پر عام براؤزر (جہاں گوگل نے ابھی اجازت نہیں دی) میں کارڈ نہیں۔ */
   const GATE_KEY = 'maktaba-aziz-drivegate';
   const gateBlocked = () => location.hostname === 'pbt-maktaba.pages.dev' && !/; wv\)/.test(navigator.userAgent);
   const bookCount = () => { try { return (host().snapshot().books || []).length; } catch (e) { return 0; } };
@@ -495,33 +495,44 @@
     try { if (localStorage.getItem(GATE_KEY) === dayStamp()) return; } catch (e) {}
     const o = document.createElement('div'); o.id = 'maDriveGate'; o.setAttribute('role', 'dialog');
     o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,10,15,.78);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
-    o.innerHTML = `<div style="background:#fffaf0;border-radius:20px;max-width:420px;width:100%;padding:20px 18px;text-align:center;border-top:7px solid #c0392b;line-height:2;color:#3b0d14;box-shadow:0 10px 30px rgba(0,0,0,.35)">
-      <div style="font-size:44px;line-height:1.2">⚠️</div>
-      <b style="display:block;font-size:20px">آپ کا مکتبہ صرف اس فون میں ہے!</b>
-      <div style="font-size:15px">${bookCount().toLocaleString('en-US')} کتابیں، حوالے اور سکین صفحات ابھی کہیں محفوظ نہیں۔ فون گم، خراب یا صاف ہوا تو سب ختم ہو جائے گا۔</div>
-      <div style="font-size:15px;background:#fdecea;border-radius:12px;padding:6px 10px;margin:8px 0">صرف ایک بار «گوگل ڈرائیو جوڑیں» دبائیں، اپنا جی میل چنیں اور <b>Continue</b> دبائیں — پھر ہر روز صبح، دوپہر، شام خود بیک اپ ہوگا۔</div>
+    o.innerHTML = `<div style="background:#fffaf0;border-radius:20px;max-width:420px;width:100%;padding:20px 18px;text-align:center;border-top:7px solid #15803d;line-height:2;color:#3b0d14;box-shadow:0 10px 30px rgba(0,0,0,.35)">
+      <div style="font-size:44px;line-height:1.2">☁️</div>
+      <b style="display:block;font-size:20px">اپنے مکتبہ کو محفوظ کر لیں</b>
+      <div style="font-size:15px">${bookCount().toLocaleString('en-US')} کتابیں، حوالے اور سکین صفحات — ان کی ایک نقل آپ کی اپنی گوگل ڈرائیو میں بھی ہونی چاہیے، تاکہ فون بدلنے یا خراب ہونے پر بھی سب واپس آ جائے۔</div>
+      <div style="font-size:15px;background:#ecfdf5;border-radius:12px;padding:6px 10px;margin:8px 0">صرف ایک بار «گوگل ڈرائیو جوڑیں» دبائیں، اپنا جی میل چنیں اور <b>Continue</b> دبائیں — پھر ہر روز صبح، دوپہر، شام خود بیک اپ ہوگا۔</div>
       <button type="button" class="btn" data-g="go" style="width:100%;font-size:18px;padding:12px;margin-top:4px">☁️ ابھی گوگل ڈرائیو جوڑیں</button>
       <button type="button" class="btn ghost small" data-g="x" style="margin-top:8px">آج بعد میں</button></div>`;
     o.addEventListener('click', e => { const t = e.target.closest('[data-g]'); if (!t) return;
       if (t.dataset.g === 'go') gateGo(o); else { try { localStorage.setItem(GATE_KEY, dayStamp()); } catch (x) {} o.remove(); } });
     document.body.appendChild(o);
   }
-  let scanN = -1;
-  function scanWarn() {
-    if (meta.lastDrive || gateBlocked()) return;
-    let n = 0; try { n = window.MA_NOTES ? window.MA_NOTES.imgIds().length : 0; } catch (e) {}
-    if (scanN >= 0 && n > scanN && !document.getElementById('maScanWarn')) {
-      const w = document.createElement('div'); w.id = 'maScanWarn'; w.setAttribute('role', 'alert');
-      w.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:9998;background:#c0392b;color:#fff;border-radius:14px;padding:10px 12px;direction:rtl;text-align:right;font-size:15px;line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.25)';
-      w.innerHTML = '<b>📷 یہ سکین صفحہ ابھی صرف اس فون میں ہے — محفوظ نہیں!</b><div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="btn small" data-w="go" style="flex:1;background:#fff;color:#c0392b">☁️ گوگل ڈرائیو جوڑیں</button><button type="button" class="btn ghost small" data-w="x">✕</button></div>';
-      w.addEventListener('click', e => { const t = e.target.closest('[data-w]'); if (!t) return; w.remove();
-        if (t.dataset.w === 'go') { try { localStorage.removeItem(GATE_KEY); } catch (x) {} gate(); } });
-      document.body.appendChild(w); setTimeout(() => w.remove(), 20000);
-    }
-    scanN = n;
+  /* 🌆 MA#181 (مالک کا حکم): ڈرانے والی «سکین صفحہ محفوظ نہیں» سرخ تنبیہ ختم — اس کی جگہ شام کی نرم یاد دہانی:
+     آج کوئی کام ہوا (meta.lastChange آج کا) اور اس کے بعد Drive بیک اپ نہیں ہوا تو شام 6 بجے کے بعد ایک بار (دن میں ایک ہی بار)
+     «آج کا کام گوگل ڈرائیو پر محفوظ کر لیں» + «☁️ ابھی محفوظ کریں» (backup(true))۔ خودکار بیک اپ اپنی جگہ ویسا چلتا ہے۔ */
+  const EVE_KEY = 'maktaba-aziz-everem';
+  function eveNeed() {
+    if (gateBlocked() || !clientId() || new Date().getHours() < 18) return false;
+    const today = dayStamp(), ch = meta.lastChange ? new Date(meta.lastChange) : null;
+    if (!ch || dayStamp(ch) !== today) return false;
+    if (meta.lastDrive && new Date(meta.lastDrive) >= ch && !meta.pending) return false;
+    try { if (localStorage.getItem(EVE_KEY) === today) return false; } catch (e) {}
+    return true;
   }
-  setTimeout(() => { scanWarn(); gate(); }, 3500);
-  window.addEventListener('ma-data-changed', () => setTimeout(scanWarn, 800));
+  function eveRem() {
+    if (!eveNeed() || document.getElementById('maEveRem') || document.getElementById('maDriveGate')) return;
+    const acc = document.getElementById('maAccOv'); if (acc && acc.offsetParent !== null) return;
+    try { localStorage.setItem(EVE_KEY, dayStamp()); } catch (e) {}
+    const w = document.createElement('div'); w.id = 'maEveRem'; w.setAttribute('role', 'status');
+    w.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:9998;background:#f0fdf4;border:2px solid #4ade80;color:#14532d;border-radius:16px;padding:10px 12px;direction:rtl;text-align:right;font-size:15px;line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.18)';
+    w.innerHTML = '<b>🌆 آج آپ نے مکتبہ میں کام کیا — ماشاءاللہ!</b><div style="font-size:14px">اپنے ڈیٹا کی حفاظت کے لیے ایک بار گوگل ڈرائیو کا بٹن دبا کر آج کا کام محفوظ کر لیں۔ یہ بہت ضروری ہے۔</div>'
+      + '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn small" data-e="go" style="flex:1">☁️ ابھی محفوظ کریں</button><button type="button" class="btn ghost small" data-e="x">بعد میں</button></div>';
+    w.addEventListener('click', async e => { const t = e.target.closest('[data-e]'); if (!t) return; w.remove();
+      if (t.dataset.e === 'go') { try { await backup(true, 'manual'); } catch (x) {} } });
+    document.body.appendChild(w);
+  }
+  setInterval(eveRem, 10 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(eveRem, 2500); });
+  setTimeout(() => { gate(); setTimeout(eveRem, 1500); }, 3500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(gate, 1500); });
 
   window.MA_DRIVE = { backup, render, pullImgs, missingImgs, gate, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
