@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* 🏠 MA#176 الگ گھر (PBT-PLAN کام 7): نیا پتہ https://pbt-maktaba.pages.dev/ — پل home.js میں؛ صرف maktaba-aziz-* + jsm_* + اکاؤنٹ (maAcc* / maIdV1 — MA#176) اور اپنی IndexedDB */window.PBT_HOME_CFG={app:'MA',name:'میرا مکتبہ',host:'pbt-maktaba.pages.dev',old:'https://pbtcodelabs-pbt.github.io/MA/',path:/^\/MA(\/|$)/i,tag:'maktaba-aziz-home',own:function(k){return k.indexOf('maktaba-aziz-')===0||k.indexOf('jsm_')===0||k.indexOf('maAcc')===0||k==='maIdV1'||k==='pbt_upd_owner';},must:['maAccV1','maIdV1'],dbs:['maktaba-aziz-img','maktaba-aziz-safe'],optDbs:['maktaba-aziz-safe'],driveOk:false,count:function(ls){try{var d=JSON.parse(ls['maktaba-aziz-data-v1']||'null');return d&&d.books?d.books.length+' کتابیں':'';}catch(e){return '';}}};</script>
-<script src="home.js?v=MA179"></script>
+<script src="home.js?v=MA180"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#14463a">
 <meta name="description" content="تفصیلی فہرستِ کتب">
@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/jnn-kasheeda-title3.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=MA179">
+<link rel="stylesheet" href="style.css?v=MA180">
 </head>
 <body data-b-title>
 <div class="wrap">
@@ -34,7 +34,7 @@
       <div class="status">
         <a class="chip chip-btn" id="btnMain" href="./" style="text-decoration:none">🏠 مین</a>
         <span class="chip" id="netChip"><span class="dot"></span><span class="lbl" id="netLbl">آن لائن</span></span>
-        <span class="chip" id="verChip">MA#179</span>
+        <span class="chip" id="verChip">MA#180</span>
         <button type="button" id="maDriveDot" class="mdNo" onclick="window.MA_DRIVE && MA_DRIVE.backup(true)" title="Google Drive Backup" aria-label="Google Drive Backup"><svg viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg><span class="bd">✕</span></button>
         <button class="chip chip-btn" id="btnBackup" type="button" aria-expanded="false" aria-controls="backupBox">بیک اپ</button>
         <button class="chip chip-btn" type="button" data-look>🎨 رنگ و فونٹ</button>
@@ -135,13 +135,13 @@
   </button>
 </nav>
 
-<script src="look.js?v=MA179"></script>
-<script src="app.js?v=MA179"></script>
-<script src="share.js?v=MA179"></script>
-<script src="catalog.js?v=MA179"></script>
-<script src="drive.js?v=MA179"></script>
+<script src="look.js?v=MA180"></script>
+<script src="app.js?v=MA180"></script>
+<script src="share.js?v=MA180"></script>
+<script src="catalog.js?v=MA180"></script>
+<script src="drive.js?v=MA180"></script>
 <style id="ma178css">
-/* ☁️ MA#179 (مالک کا حکم، 16 دسمبر 2026 — مدرسہ / سبزی منڈی / کھاتہ والا): گول گوگل ڈرائیو نشان — آج بیک اپ = سبز ✓؛ نہیں = سرخ ✕ + ہلکی چمک؛ دبائیں تو بیک اپ */
+/* ☁️ MA#180 (مالک کا حکم، 16 دسمبر 2026 — مدرسہ / سبزی منڈی / کھاتہ والا): گول گوگل ڈرائیو نشان — آج بیک اپ = سبز ✓؛ نہیں = سرخ ✕ + ہلکی چمک؛ دبائیں تو بیک اپ */
 #maDriveDot{position:relative;flex:0 0 auto;width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:#fff;border:2.5px solid #d93025;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;vertical-align:middle}
 #maDriveDot svg{width:18px;height:16px;display:block}
 #maDriveDot .bd{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;font:900 8.5px/12px Arial,sans-serif;color:#fff;text-align:center;border:1.5px solid #fff;box-sizing:border-box;background:#d93025}
@@ -163,18 +163,18 @@
   tick(); setInterval(tick, 2500);
 })();
 </script>
-<script src="programs.js?v=MA179"></script>
-<script src="progposter.js?v=MA179"></script>
-<script src="notes.js?v=MA179"></script>
-<script src="cover.js?v=MA179"></script>
-<script src="safe.js?v=MA179"></script>
-<script src="guard.js?v=MA179"></script>
-<script src="promo.js?v=MA179"></script>
-<script src="appshare.js?v=MA179"></script>
-<script src="account.js?v=MA179"></script>
-<script src="license.js?v=MA179"></script>
-<script src="intro.js?v=MA179"></script>
-<script src="brand.js?v=MA179"></script>
+<script src="programs.js?v=MA180"></script>
+<script src="progposter.js?v=MA180"></script>
+<script src="notes.js?v=MA180"></script>
+<script src="cover.js?v=MA180"></script>
+<script src="safe.js?v=MA180"></script>
+<script src="guard.js?v=MA180"></script>
+<script src="promo.js?v=MA180"></script>
+<script src="appshare.js?v=MA180"></script>
+<script src="account.js?v=MA180"></script>
+<script src="license.js?v=MA180"></script>
+<script src="intro.js?v=MA180"></script>
+<script src="brand.js?v=MA180"></script>
 <script>
 // بیک اپ خانہ کھولنا/بند کرنا
 document.getElementById('btnBackup').addEventListener('click', e => {
@@ -207,8 +207,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="update.js?v=MA179"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-ver="MA#179" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
+<script src="update.js?v=MA180"></script>
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-ver="MA#180" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
 <script>
 /* 🔐 PBT-DEVHUB (مالک کا حکم، 16 نومبر 2026): ہیلپ ڈیسک «🔐 سب ڈویلپر پینل» سے سیدھا یہاں کا ڈویلپر پینل (`?devpanel=1`)
    + ایک مشترکہ پاس ورڈ: ہیلپ ڈیسک اسی ویب سائٹ پر `pbt_devpass_v1` = SHA-256('PBTDEV|' + پاس ورڈ) رکھتا ہے — یہ پینل اسے بھی مانتا ہے (`pbtHubPwOk`)۔ */
