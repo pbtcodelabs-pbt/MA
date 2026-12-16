@@ -138,12 +138,12 @@
     if (!id) id = (await (await api(DRIVE + '?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'images', mimeType: 'application/vnd.google-apps.folder', parents: [parent] }) })).json()).id;
     meta.imgFolder = id; meta.imgParent = parent; saveMeta(); return id;
   }
-  async function syncImgs() {
+  async function syncImgs(onp) {
     const N = window.MA_NOTES; if (!N) return;
     meta.imgUp = meta.imgUp || {};
     const todo = N.imgIds().filter(id => !meta.imgUp[id]); if (!todo.length) return;
-    const fid = await imgFolder();
-    for (const id of todo) {
+    const fid = await imgFolder(); let k = 0;
+    for (const id of todo) { k++; try { onp && onp(k, todo.length); } catch (e) {}
       const blob = await N.imgGet(id); if (!blob) continue;
       const bd = 'mkimg' + Date.now();
       const body = new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: `img-${id}.jpg`, parents: [fid], appProperties: { app: 'maktaba-aziz-img', id } })}\r\n--${bd}\r\nContent-Type: image/jpeg\r\n\r\n`, blob, `\r\n--${bd}--`]);
@@ -168,20 +168,55 @@
     saveMeta(); return n;
   }
 
+  /* 📊 MA#183 (مالک کا حکم): ہاتھ سے بیک اپ (گول نشان / کارڈ / شام کی یاد دہانی) پر سامنے صاف پراگرس پٹی 0 → 100٪،
+     پھر خلاصہ: کتنی کتابیں، حوالے / یادداشتیں، سکین صفحات، موضوعات، پروگرام — کس فولڈر میں کس فائل کے نام سے۔ */
+  let pv = null;
+  function pvShow() {
+    if (pv && document.body.contains(pv)) return pv;
+    pv = document.createElement('div'); pv.id = 'maBkProg'; pv.setAttribute('role', 'dialog');
+    pv.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(10,40,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
+    pv.innerHTML = `<div style="background:#fffaf0;border-radius:20px;max-width:420px;width:100%;padding:18px 16px;text-align:center;border-top:7px solid #15803d;line-height:1.9;color:#14532d;box-shadow:0 10px 30px rgba(0,0,0,.35)">
+      <div style="font-size:40px;line-height:1.2">☁️</div><b style="display:block;font-size:19px">گوگل ڈرائیو بیک اپ</b>
+      <div data-p="t" style="font-size:15px;color:#1f2937;min-height:28px">شروع ہو رہا ہے…</div>
+      <div style="height:16px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:8px 0;direction:ltr"><i data-p="b" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#22c55e);transition:width .4s"></i></div>
+      <b data-p="n" style="font:800 20px Arial,sans-serif;direction:ltr;display:block">0%</b><div data-p="s"></div></div>`;
+    pv.addEventListener('click', e => { if (e.target.closest('[data-p="x"]')) { pv.remove(); pv = null; } });
+    document.body.appendChild(pv); return pv;
+  }
+  function pvSet(pct, t) { if (!pv || !document.body.contains(pv)) return; pct = Math.max(0, Math.min(100, Math.round(pct)));
+    pv.querySelector('[data-p="b"]').style.width = pct + '%'; pv.querySelector('[data-p="n"]').textContent = pct + '%'; if (t) pv.querySelector('[data-p="t"]').textContent = t; }
+  function pvDone(html, ok) { if (!pv || !document.body.contains(pv)) return; if (ok) pvSet(100, '✅ بیک اپ مکمل');
+    pv.querySelector('[data-p="s"]').innerHTML = html + '<button type="button" class="btn" data-p="x" style="width:100%;margin-top:10px">ٹھیک ہے</button>'; }
+  const nf = n => Number(n || 0).toLocaleString('en-US');
+  function summary(data, dailyName) {
+    const N = window.MA_NOTES, scans = N ? N.imgIds().length : 0, notes = (data.notes || []).length, topics = (data.topics || []).length, progs = (data.progs || []).length;
+    let pf = ''; try { if (localStorage.getItem(PF_KEY) === dayStamp()) pf = '<div>📱 فون کے <b>Downloads</b> میں بھی آج کی فائل «MERA MAKTABA …json» محفوظ ہے۔</div>'; } catch (e) {}
+    return `<div style="text-align:right;font-size:15px;background:#ecfdf5;border-radius:12px;padding:8px 12px;margin-top:8px;line-height:2">
+      <div>📚 کتابیں: <b>${nf((data.books || []).length)}</b></div><div>📝 حوالے / یادداشتیں: <b>${nf(notes)}</b></div>
+      <div>📷 سکین شدہ صفحات: <b>${nf(scans)}</b></div><div>📁 موضوعات: <b>${nf(topics)}</b> · 📅 پروگرام: <b>${nf(progs)}</b></div>
+      <hr style="border:0;border-top:1px dashed #86efac;margin:6px 0">
+      <div>☁️ گوگل ڈرائیو (${meta.email ? `<span dir="ltr">${meta.email}</span>` : ''}) ← فولڈر <b dir="ltr">«${FOLDER_NAME}»</b></div>
+      <div style="direction:ltr;text-align:left;font:600 13px Arial,sans-serif">📄 ${LATEST_NAME}<br>📄 ${dailyName}<br>🖼️ images/ (${nf(scans)} pages)</div>${pf}</div>`;
+  }
+
   // ---------- بیک اپ ----------
   // slot: 'manual' (دستی/خودکار تبدیلی پر) یا '08' / '14' / '20' (مقررہ اوقات)
   async function backup(interactive, slot = 'manual', slotKey = null) {
-    if (busy) return false;
+    if (busy) { if (interactive && slot === 'manual') { pvShow(); pvSet(50, '⏳ ایک بیک اپ پہلے سے چل رہا ہے — مکمل ہونے دیں…'); const w = setInterval(() => { if (!busy) { clearInterval(w); pvDone(meta.lastDrive && dayStamp(new Date(meta.lastDrive)) === dayStamp() ? summary(host().snapshot(), `maktaba-aziz-${dayStamp()}.json`) : '', true); } }, 1000); } return false; }
     busy = true;
+    const show = interactive && slot === 'manual'; if (show) { pvShow(); pvSet(3, 'تیاری…'); }
     try { if (host().ready) await host().ready(); } catch (e) {}   // پروگراموں کی تصویریں IndexedDB سے آ جائیں
     const data = host().snapshot();
     const n = data.books.length;
     if (!n && (meta.lastBooks || 0) > 0 && !(interactive && confirm(`⚠️ فون میں ابھی کوئی کتاب نہیں — Drive کا پچھلا بیک اپ (${meta.lastBooks} کتب) خالی سے بدل جائے گا۔\n\nریکارڈ غائب ہے تو «Drive سے واپس لائیں» کریں۔ پھر بھی خالی بیک اپ بنانا ہے؟`))) { busy = false; return false; }
     progress = `Drive پر ${n} کتب محفوظ ہو رہی ہیں…`; render();
     try {
+      if (show) pvSet(8, 'گوگل اکاؤنٹ…');
       await getToken(interactive);
       if (!meta.email) await whoAmI();
+      if (show) pvSet(18, `ڈرائیو میں فولڈر «${FOLDER_NAME}»…`);
       await ensureFolder();
+      if (show) pvSet(28, `${nf(n)} کتابیں، حوالے اور یادداشتیں جمع ہو رہی ہیں…`);
       const content = JSON.stringify({ app: 'maktaba-aziz', version: host().version, savedAt: new Date().toISOString(), slot, ...data });
       // تازہ ترین فائل
       let latestId = meta.latestId;
@@ -190,9 +225,11 @@
         const f = await (await api(`${DRIVE}?q=${q}&fields=files(id)`)).json();
         latestId = f.files?.[0]?.id || null;
       }
+      if (show) pvSet(40, 'تازہ ترین فائل بھیجی جا رہی ہے…');
       try { const r = await upload(LATEST_NAME, content, n, latestId, slot); meta.latestId = r.id; }
       catch (e) { if (latestId && /404/.test(e.message)) { const r = await upload(LATEST_NAME, content, n, null, slot); meta.latestId = r.id; } else throw e; }
       const today = dayStamp();
+      if (show) pvSet(55, 'آج کی نقل بھیجی جا رہی ہے…');
       if (slot === 'manual') {
         // دن کی دستی نقل (دن میں ایک فائل، ہر بار تازہ)
         const dailyName = `maktaba-aziz-${today}.json`;
@@ -212,9 +249,13 @@
       meta.lastDrive = new Date().toISOString(); meta.lastBooks = n; meta.pending = false;
       if (window.MA_DIARY) meta.diarySig = window.MA_DIARY.sig();
       saveMeta();
-      try { await syncImgs(); } catch (e) { console.warn('img sync', e); }
+      if (show) pvSet(70, '📷 سکین صفحات…');
+      let imgErr = false;
+      try { await syncImgs(show ? (k, t) => pvSet(70 + 28 * k / t, `📷 سکین صفحات بھیجے جا رہے ہیں: ${nf(k)} / ${nf(t)}`) : null); } catch (e) { imgErr = true; console.warn('img sync', e); }
+      if (show) pvDone(summary(data, `maktaba-aziz-${today}.json`) + (imgErr ? '<div style="color:#b45309;font-size:14px;margin-top:6px">⚠️ کچھ سکین صفحات ابھی نہیں گئے (انٹرنیٹ) — اگلے بیک اپ میں خود چلے جائیں گے۔</div>' : ''), true);
       return n;
     } catch (e) {
+      if (show) { pvSet(0, '⚠️ بیک اپ نہیں ہوا'); pvDone(`<div style="color:#b91c1c;font-size:15px">${/denied|popup|consent|access_denied/i.test(e && e.message || '') ? 'گوگل کی اجازت نہیں ملی — دوبارہ دبائیں اور اپنا جی میل چن کر Continue دبائیں۔' : 'انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔'}</div>`, false); }
       handleErr(e, interactive);
       return false;
     } finally { busy = false; progress = ''; render(); }
@@ -490,7 +531,16 @@
     try { const r = await window.MA_PHONEFILE(); try { localStorage.setItem(PF_KEY, dayStamp()); } catch (e) {}
       setTimeout(() => toast(r && !r.full ? '📱 بیک اپ فائل فون کے Downloads میں محفوظ (سکین صفحات گوگل ڈرائیو میں)' : '📱 بیک اپ فائل فون کے Downloads میں بھی محفوظ ہو گئی'), 2500); return r; } catch (e) { return null; }
   }
-  async function both() { const d = backup(true, 'manual'); phoneFile(); try { return await d; } catch (e) { return false; } }
+  async function both(force) { const d = backup(true, 'manual'); phoneFile(force); try { return await d; } catch (e) { return false; } }
+  /* MA#183 (مالک کا حکم): سبز ✓ (آج بیک اپ ہو چکا) پر دبانے سے بھی کچھ ہو — «آج کا بیک اپ مکمل ہے، دوبارہ لیں؟» → ٹھیک = دوبارہ (ڈرائیو + فون کی فائل) */
+  function dotTap() {
+    const L = meta.lastDrive ? new Date(meta.lastDrive) : null;
+    if (L && dayStamp(L) === dayStamp() && !busy) {
+      if (!confirm(`✅ آج کا گوگل ڈرائیو بیک اپ مکمل ہے (${L.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} بجے)۔\n\nکیا آپ دوبارہ بیک اپ لینا چاہتے ہیں؟ (گوگل ڈرائیو + فون کے Downloads میں فائل)`)) return;
+      return both(true);
+    }
+    return both();
+  }
   const gateBlocked = () => location.hostname === 'pbt-maktaba.pages.dev' && !/; wv\)/.test(navigator.userAgent);
   const bookCount = () => { try { return (host().snapshot().books || []).length; } catch (e) { return 0; } };
   function gateNeed() { return !meta.lastDrive && !!clientId() && !gateBlocked() && bookCount() > 0; }
@@ -547,6 +597,6 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(gate, 1500); });
 
   setInterval(gate, 10 * 60 * 1000);   /* MA#182: ایپ کھلی رہے تب بھی گھنٹے بعد کارڈ دوبارہ */
-  window.MA_DRIVE = { backup, both, phoneFile, render, pullImgs, missingImgs, gate, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
+  window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, pullImgs, missingImgs, gate, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
