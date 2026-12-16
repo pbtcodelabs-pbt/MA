@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA#181'; window.APP_UPD_OLD = V;
+  const V = 'MA#182'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '🌆 شام کو نرم یاد دہانی — آج کا کام گوگل ڈرائیو پر محفوظ کر لیں؛ ڈرانے والی سرخ تنبیہ ختم';
+  const UPDATE_NOTE = '☁️📱 بیک اپ دو جگہ: ایک ٹچ میں گوگل ڈرائیو + فون کے Downloads میں فائل؛ ڈرائیو نہ جڑی ہو تو ہر گھنٹے یاد دہانی؛ گول نشان تیز سرخ چمکتا ہے';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {
