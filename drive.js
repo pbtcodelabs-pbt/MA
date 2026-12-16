@@ -476,6 +476,54 @@
   setTimeout(imgBar, 4000);
   window.addEventListener('ma-data-changed', () => setTimeout(imgBar, 1500));
 
-  window.MA_DRIVE = { backup, render, pullImgs, missingImgs, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
+  /* 🛡️ MA#180 (مالک کا حکم، #699 — «ڈرائیو جوڑے بغیر سکون نہیں»): جب تک کبھی Drive بیک اپ نہ ہوا ہو (meta.lastDrive خالی) اور فون میں کتابیں ہوں —
+     ہر بار کھلنے پر پورے صفحے کا کارڈ: ایک ٹچ میں Drive جوڑیں + پہلا بیک اپ (تصویروں سمیت)؛ «آج بعد میں» = صرف آج کی چھٹی۔
+     نیا سکین صفحہ لگے اور Drive نہ جڑی ہو تو سرخ تنبیہ۔ نئے پتے پر عام براؤزر (جہاں گوگل نے ابھی اجازت نہیں دی) میں کارڈ نہیں۔ */
+  const GATE_KEY = 'maktaba-aziz-drivegate';
+  const gateBlocked = () => location.hostname === 'pbt-maktaba.pages.dev' && !/; wv\)/.test(navigator.userAgent);
+  const bookCount = () => { try { return (host().snapshot().books || []).length; } catch (e) { return 0; } };
+  function gateNeed() { return !meta.lastDrive && !!clientId() && !gateBlocked() && bookCount() > 0; }
+  async function gateGo(o) {
+    const b = o.querySelector('[data-g="go"]'); if (b) { b.disabled = true; b.textContent = '⏳ جوڑ رہے ہیں…'; }
+    let ok = false; try { ok = await backup(true, 'manual'); } catch (e) {}
+    if (meta.lastDrive) { o.remove(); toast('✅ گوگل ڈرائیو جڑ گئی — اب آپ کا ریکارڈ اور سکین صفحات خود محفوظ ہوتے رہیں گے'); return; }
+    if (b) { b.disabled = false; b.textContent = '☁️ دوبارہ کوشش کریں'; }
+  }
+  function gate() {
+    if (!gateNeed() || document.getElementById('maDriveGate')) return;
+    const acc = document.getElementById('maAccOv'); if (acc && acc.offsetParent !== null) { setTimeout(gate, 3000); return; }   /* پہلے لاگ اِن / سائن اپ مکمل ہو */
+    try { if (localStorage.getItem(GATE_KEY) === dayStamp()) return; } catch (e) {}
+    const o = document.createElement('div'); o.id = 'maDriveGate'; o.setAttribute('role', 'dialog');
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,10,15,.78);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
+    o.innerHTML = `<div style="background:#fffaf0;border-radius:20px;max-width:420px;width:100%;padding:20px 18px;text-align:center;border-top:7px solid #c0392b;line-height:2;color:#3b0d14;box-shadow:0 10px 30px rgba(0,0,0,.35)">
+      <div style="font-size:44px;line-height:1.2">⚠️</div>
+      <b style="display:block;font-size:20px">آپ کا مکتبہ صرف اس فون میں ہے!</b>
+      <div style="font-size:15px">${bookCount().toLocaleString('en-US')} کتابیں، حوالے اور سکین صفحات ابھی کہیں محفوظ نہیں۔ فون گم، خراب یا صاف ہوا تو سب ختم ہو جائے گا۔</div>
+      <div style="font-size:15px;background:#fdecea;border-radius:12px;padding:6px 10px;margin:8px 0">صرف ایک بار «گوگل ڈرائیو جوڑیں» دبائیں، اپنا جی میل چنیں اور <b>Continue</b> دبائیں — پھر ہر روز صبح، دوپہر، شام خود بیک اپ ہوگا۔</div>
+      <button type="button" class="btn" data-g="go" style="width:100%;font-size:18px;padding:12px;margin-top:4px">☁️ ابھی گوگل ڈرائیو جوڑیں</button>
+      <button type="button" class="btn ghost small" data-g="x" style="margin-top:8px">آج بعد میں</button></div>`;
+    o.addEventListener('click', e => { const t = e.target.closest('[data-g]'); if (!t) return;
+      if (t.dataset.g === 'go') gateGo(o); else { try { localStorage.setItem(GATE_KEY, dayStamp()); } catch (x) {} o.remove(); } });
+    document.body.appendChild(o);
+  }
+  let scanN = -1;
+  function scanWarn() {
+    if (meta.lastDrive || gateBlocked()) return;
+    let n = 0; try { n = window.MA_NOTES ? window.MA_NOTES.imgIds().length : 0; } catch (e) {}
+    if (scanN >= 0 && n > scanN && !document.getElementById('maScanWarn')) {
+      const w = document.createElement('div'); w.id = 'maScanWarn'; w.setAttribute('role', 'alert');
+      w.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:9998;background:#c0392b;color:#fff;border-radius:14px;padding:10px 12px;direction:rtl;text-align:right;font-size:15px;line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.25)';
+      w.innerHTML = '<b>📷 یہ سکین صفحہ ابھی صرف اس فون میں ہے — محفوظ نہیں!</b><div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="btn small" data-w="go" style="flex:1;background:#fff;color:#c0392b">☁️ گوگل ڈرائیو جوڑیں</button><button type="button" class="btn ghost small" data-w="x">✕</button></div>';
+      w.addEventListener('click', e => { const t = e.target.closest('[data-w]'); if (!t) return; w.remove();
+        if (t.dataset.w === 'go') { try { localStorage.removeItem(GATE_KEY); } catch (x) {} gate(); } });
+      document.body.appendChild(w); setTimeout(() => w.remove(), 20000);
+    }
+    scanN = n;
+  }
+  setTimeout(() => { scanWarn(); gate(); }, 3500);
+  window.addEventListener('ma-data-changed', () => setTimeout(scanWarn, 800));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(gate, 1500); });
+
+  window.MA_DRIVE = { backup, render, pullImgs, missingImgs, gate, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
