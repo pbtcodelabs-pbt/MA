@@ -839,7 +839,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
-  /* 📱 MA#183 (مالک کا حکم — «ڈیٹا ہر بندے کے اپنے موبائل میں دو جگہ: Downloads کی فائل + گوگل ڈرائیو؛ اپنے سرور پر نہیں»):
+  /* 📱 MA#184 (مالک کا حکم — «ڈیٹا ہر بندے کے اپنے موبائل میں دو جگہ: Downloads کی فائل + گوگل ڈرائیو؛ اپنے سرور پر نہیں»):
      Downloads میں بیک اپ فائل (نئی APK میں `a[download]` سیدھا Downloads میں جاتا ہے)۔ سکین صفحات سمیت فائل 40MB سے بڑی ہو تو صرف ریکارڈ
      (تصاویر فون کی اپنی جگہ اور Drive میں) — بہت بڑی فائل فون / APK کو اٹکا دیتی ہے۔ */
   window.MA_PHONEFILE = async () => {
@@ -969,7 +969,7 @@
     sig() { let s = ''; try { s = localStorage.getItem('jsm_diary_data') || ''; } catch (e) {} let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
   };
   window.MA_DRIVE_HOST = {
-    version: 'MA#183',
+    version: 'MA#184',
     toast,
     ready: () => posterReady,
     snapshot: () => ({ books: db.books, cats: db.cats, catNames: db.catNames, loanLog: db.loanLog, progs: db.progs, notes: db.notes, topics: db.topics, lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get() }),
