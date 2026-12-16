@@ -438,6 +438,44 @@
     render();
   }
 
-  window.MA_DRIVE = { backup, render, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
+  /* 📷 MA#179 (ہیلپ ڈیسک #698): حوالوں کی سکین تصویریں فون میں نہ ہوں (نیا گھر / نئی ایپ / فون بدلا) مگر ریکارڈ میں ان کا ذکر ہو —
+     ایک پٹی «N سکین صفحات اس فون میں نہیں» + «☁️ Drive سے واپس لائیں» (وہی پرانا fetchImgs؛ صرف کمی والی تصاویر، کوئی کتاب / حوالہ نہیں بدلتا) */
+  async function missingImgs() {
+    const N = window.MA_NOTES; if (!N || !N.imgIds) return 0; let m = 0;
+    for (const id of N.imgIds()) { try { if (!(await N.imgHas(id))) m++; } catch (e) {} }
+    return m;
+  }
+  async function pullImgs() {
+    if (busy || capActive) return; capActive = true;
+    capStart('سکین صفحات Drive سے واپس آ رہے ہیں…');
+    try {
+      await getToken(true);
+      const n = await fetchImgs(), left = await missingImgs();
+      capEnd(true, n ? `✅ ${n} سکین صفحات واپس آ گئے` + (left ? ` · ${left} ابھی Drive میں نہیں ملے` : '') : (left ? 'Drive کے بیک اپ میں یہ صفحات نہیں ملے' : '✅ سب صفحات موجود ہیں'));
+      try { window.dispatchEvent(new Event('hashchange')); } catch (e) {}
+      setTimeout(imgBar, 1500);
+    } catch (e) { handleErr(e, true); capEnd(false, lastErr || 'صفحات واپس نہیں آ سکے'); }
+    finally { capActive = false; }
+  }
+  async function imgBar() {
+    let b = document.getElementById('maImgBar');
+    const m = await missingImgs();
+    if (!m) { if (b) b.remove(); return; }
+    try { if (sessionStorage.getItem('maImgBarX') === String(m)) return; } catch (e) {}
+    if (!b) {
+      b = document.createElement('div'); b.id = 'maImgBar'; b.setAttribute('role', 'status');
+      b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:9998;background:#fff7ed;border:2px solid #fb923c;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);direction:rtl;text-align:right;font-size:15px;line-height:1.9;color:#7c2d12';
+      b.addEventListener('click', e => { const t = e.target.closest('[data-ib]'); if (!t) return;
+        if (t.dataset.ib === 'go') pullImgs(); else { try { sessionStorage.setItem('maImgBarX', b.dataset.m || ''); } catch (x) {} b.remove(); } });
+      document.body.appendChild(b);
+    }
+    b.dataset.m = String(m);
+    b.innerHTML = `<b>📷 ${m} سکین صفحات اس فون میں نہیں</b><div style="font-size:13px">آپ کا ریکارڈ محفوظ ہے — صفحات Drive کے بیک اپ سے واپس آ جائیں گے۔</div>`
+      + `<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn small" data-ib="go" style="flex:1">☁️ Drive سے واپس لائیں</button><button type="button" class="btn ghost small" data-ib="x">بعد میں</button></div>`;
+  }
+  setTimeout(imgBar, 4000);
+  window.addEventListener('ma-data-changed', () => setTimeout(imgBar, 1500));
+
+  window.MA_DRIVE = { backup, render, pullImgs, missingImgs, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
