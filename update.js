@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA#184'; window.APP_UPD_OLD = V;
+  const V = 'MA#185'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '✅ آج کا بیک اپ ہو چکا ہو تو ڈرائیو نشان دبانے پر پہلے پوچھتا ہے «دوبارہ لیں؟» (ایپ کا اپنا ڈبہ) — ہاں = پورا بیک اپ پراگرس اور آخر میں خلاصہ کے ساتھ';
+  const UPDATE_NOTE = '☁️ جب تک گوگل ڈرائیو نہ جڑے ہر بار ایپ کھلنے پر جوڑنے کا پورا کارڈ (ایک ٹچ = جوڑ + پہلا بیک اپ)؛ نیا سکین صفحہ لگے اور ڈرائیو نہ جڑی ہو تو سرخ تنبیہ';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {
