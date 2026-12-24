@@ -83,6 +83,13 @@
   .maPkg .g4 b{display:block;font:900 17px/1.5 Arial,sans-serif;direction:ltr}
   .maPkg .g4 button{border:2px solid #e9c97a;background:rgba(255,255,255,.1);color:#fff1c1;border-radius:12px;padding:5px;font:inherit;font-size:17px;line-height:1.8;cursor:pointer}
   .maPkg .g4 button.on{background:linear-gradient(180deg,#fff6d5,#f1d27a 40%,#c8962f);color:#0b2e26;border-color:#8a5f16}
+  .maPay .st{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .maPay .st span{border:1.5px dashed rgba(233,201,122,.6);border-radius:10px;font-size:13px;line-height:1.8;color:#d8c99a;padding:1px 3px}
+  .maPay .st .on{background:#16a34a;border:1.5px solid #7be0a0;color:#fff}
+  .maPay .acc{background:#fffdf5;color:#14463a;border:2px solid #e9c97a;border-radius:14px;padding:4px 10px 9px;display:grid;font-size:17px;line-height:2}
+  .maPay .acc b{font:900 25px/1.5 Arial,sans-serif;letter-spacing:1px}
+  .maPay .acc button{border:0;border-radius:10px;background:#14463a;color:#fff;font:inherit;font-size:16px;line-height:1.9;padding:2px 14px;cursor:pointer;justify-self:center}
+  .maPkg .n.big{font-size:16px;color:#fff1c1}
   .maPkg .n{font-size:14px;line-height:1.9;color:#f3e6c2}
   `;
   document.head.appendChild(css);
@@ -365,13 +372,16 @@
       document.body.appendChild(o);
     } catch (e) {}
   }
-  function celebrate(exp, life, days) {
+  function celebrate(exp, life, days, amt) {
+    /* MA#192: مالک نے «پیسے مل گئے» دبایا تو رقم کی تصدیق، «میری طرف سے» دبایا تو تحفہ — گاہک کو پوچھنا نہ پڑے */
+    const got = parseInt(amt, 10) || 0, note = /مفت/.test(amt || '') ? '🎁 یہ پیکج آپ کے لیے تحفہ ہے — کوئی رقم نہیں بھیجنی' : got > 0 ? '💰 آپ کی رقم مل گئی: <bdi>' + rs(got) + '</bdi> — شکریہ' : '';
     try {
       const o0 = document.getElementById('maCele'); if (o0) o0.remove();
       const o = document.createElement('div'); o.id = 'maCele';
       o.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(3,37,30,.86);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
       o.innerHTML = `<div style="background:#fff;color:#14463a;border-radius:22px;max-width:380px;width:100%;padding:22px 18px 18px;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5);font-family:inherit">
         <div style="font-size:54px;line-height:1.2">🎉</div><div style="font-size:24px;line-height:2;color:#0e6b4f;margin:4px 0 8px">مبارک ہو! آپ کا پیکج چالو ہو گیا</div>
+        ${note ? `<div data-note style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:12px;padding:3px 10px;margin-bottom:6px;font-size:18px;line-height:2.1;color:#065f46">${note}</div>` : ''}
         <div style="font-size:17px;line-height:2.1;color:#334155">${life ? '♾️ لائف ٹائم' : `⏳ <b>${days}</b> دن — <b>${esc(dmy(exp))}</b> تک`}<br>🆔 MA ID: <b dir="ltr">${esc(me().id)}</b></div>
         <button type="button" id="maCeleX" style="margin-top:14px;padding:9px 34px;border:0;border-radius:999px;background:#14463a;color:#fff;font:inherit;font-size:18px;cursor:pointer">جزاک اللہ ✅</button></div>`;
       document.body.appendChild(o); o.querySelector('#maCeleX').onclick = () => o.remove();
@@ -390,13 +400,14 @@
         if (L && L.srvGrant) L.srvGrant(exp);
         if (m2.celeExp !== exp) {
           const days = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(iso(new Date()) + 'T00:00:00')) / 864e5) + 1);
-          m2.celeExp = exp; delete m2.want; saveMe(m2);
-          if (!r.refAt) celebrate(exp, !!r.life, days);   // آخری تبدیلی دعوت کا انعام ہو تو invite.js کا اپنا کارڈ
+          m2.celeExp = exp; if (!r.refAt) delete m2.want; saveMe(m2);   // دعوت کے انعام سے اپنی درخواست ختم نہ ہو
+          if (!r.refAt) celebrate(exp, !!r.life, days, String(r.paidAmt || ''));   // آخری تبدیلی دعوت کا انعام ہو تو invite.js کا اپنا کارڈ
         }
       } else if (r && r.ok === false && r.reason === 'revoked') {
         if (L && L.srvRevoke) L.srvRevoke();
         const m2 = me(); if (m2.celeExp) { delete m2.celeExp; saveMe(m2); }
       }
+      if (me().want) await syncWant();
     } catch (e) {}
     busy = false; paintAll();
   }
@@ -412,25 +423,58 @@
   /* MA#191 (مالک کا حکم، 24 دسمبر 2026): صرف یہی تین پیکج؛ ریٹ بدلیں تو سرور (entPkgList) اور promo.js بھی */
   const PKGS = [['3m', '3 مہینے', 1500], ['6m', '6 مہینے', 2800], ['1y', '1 سال', 5000]];
   const rs = n => 'Rs ' + n.toLocaleString('en-US');
-  let selPkg = '1y';
+  let selPkg = '1y', choose = false, payForm = false;   // choose: درخواست کے بعد دوسرا پیکج چننا؛ payForm: «پیسے بھیج دیے» کا خانہ کھلا
+  const wantPkg = () => { const w = me().want; return w && w.pkg ? PKGS.find(x => 'ma-' + x[0] === w.pkg) || null : null; };
   function pkgBoxHtml(msg) {
-    const m = me(), w = m.want && m.want.pkg ? m.want : null;
-    const wl = w ? (PKGS.find(x => 'ma-' + x[0] === w.pkg) || [0, ''])[1] : '';
+    const w = wantPkg();
+    if (w && !choose) return payBoxHtml(w, msg) + INV.card();
     return `<div class="maPkg"><div class="h">📩 پیکج منگوائیں</div>
       <div class="g4">${PKGS.map(x => `<button type="button" data-pk="${x[0]}" class="${selPkg === x[0] ? 'on' : ''}">${x[1]}<b>${rs(x[2])}</b></button>`).join('')}</div>
       <button type="button" class="maa-b ok" data-ma="want">✅ یہ پیکج منگوائیں</button>
-      <div class="n">${msg || (w ? `📨 پچھلی درخواست ${wl ? `(${esc(wl)}) ` : ''}بھیجی جا چکی ہے — منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا۔` : 'درخواست بھیجیں — رقم کی تصدیق کے بعد پیکج منظور ہوتے ہی یہ فون خود چالو ہو جائے گا، کوئی کوڈ نہیں۔')}</div></div>${INV.card()}`;
+      <div class="n">${msg || 'درخواست بھیجتے ہی رقم بھیجنے کا اکاؤنٹ نمبر یہیں آ جائے گا۔ منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا، کوئی کوڈ نہیں۔'}</div></div>${INV.card()}`;
   }
+  /* 💰 MA#192 (مالک کا حکم، 24 دسمبر 2026): درخواست کے بعد حالت + اکاؤنٹ نمبر (سرور سے، `McsStats.PAY`) + اختیاری «پیسے بھیج دیے»۔ سلپ لازمی نہیں — دوبارہ نہ مانگیں */
+  function payBoxHtml(x, msg) {
+    const w = me().want, p = w.pay, paid = w.paid;
+    return `<div class="maPkg maPay"><div class="h">📦 ${x[1]} — <bdi>${rs(x[2])}</bdi></div>
+      <div class="st"><span class="on">✅ درخواست پہنچ گئی</span><span class="${paid ? 'on' : ''}">${paid ? '✅' : '2.'} رقم بھیجنے کی اطلاع</span><span>${paid ? '⏳' : '3.'} پیکج چالو</span></div>
+      ${paid ? '<div class="n big">✅ آپ کی اطلاع پہنچ گئی۔ رقم دیکھتے ہی پیکج خود چالو ہو جائے گا اور آپ کو یہیں پیغام آ جائے گا — دوبارہ پوچھنے کی ضرورت نہیں۔</div>'
+      : (p ? `<div class="acc"><span>${esc(p.co)}</span><b dir="ltr">${esc(mobShow(p.no) || p.no)}</b><span>نام: <bdi>${esc(p.nm)}</bdi></span><button type="button" data-ma="paycopy">📋 نمبر کاپی کریں</button></div>` : '<div class="n">📶 اکاؤنٹ نمبر آ رہا ہے — انٹرنیٹ چالو رکھیں</div>')
+        + (payForm ? `<label class="maa-l"><span>جس نام سے رقم بھیجی (اختیاری)</span><input class="maa-in" id="mpN" maxlength="40" autocomplete="off"></label>
+        <label class="maa-l"><span>ٹرانزیکشن نمبر کے آخری 4 ہندسے (اختیاری)</span><input class="maa-in" style="direction:ltr;text-align:center" id="mpT" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
+        <button type="button" class="maa-b ok" data-ma="paysend">✅ اطلاع بھیج دیں</button>` : '<button type="button" class="maa-b ok" data-ma="payopen">✅ میں نے پیسے بھیج دیے</button>')}
+      ${msg ? `<div class="n big">${msg}</div>` : ''}
+      <button type="button" class="maa-lk" data-ma="other">دوسرا پیکج چنیں</button></div>`;
+  }
+  const drawPkg = (root, t) => { const box = root && root.querySelector('#maPkgSlot'); if (box) { box.innerHTML = pkgBoxHtml(t); wire(root); } };
   async function sendWant(root) {
-    const m = me(), box = root.querySelector('#maPkgSlot'), draw = t => { if (box) { box.innerHTML = pkgBoxHtml(t); wire(root); } };
+    const m = me(), draw = t => drawPkg(root, t);
     if (!m.id || !m.dev) { draw('📶 ابھی آپ کی MA ID نہیں بنی — انٹرنیٹ چالو کر کے ID کی پٹی پر «🔄» دبائیں، پھر دوبارہ'); return; }
     if (INV.ask(() => sendWant(root))) return;   // پہلے پیکج سے پہلے ایک بار: کسی نے دعوت دی تھی؟
     const pkg = 'ma-' + selPkg, sel = PKGS.find(x => x[0] === selPkg);
     try {
       const r = await post('/aioid', { op: 'want', id: m.id, dev: m.dev, pkg, amt: sel[2] });
-      if (r && r.ok) { const m2 = me(); m2.want = { pkg, at: Date.now() }; saveMe(m2); draw('✅ <b>آپ کی درخواست منظوری کے لیے بھیج دی گئی ہے</b><br>📦 ' + esc(sel[1]) + ' — <bdi>' + rs(sel[2]) + '</bdi><br>منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا۔'); check(true); }
+      if (r && r.ok) { const m2 = me(), old = m2.want || {}; m2.want = { pkg, at: Date.now(), pay: r.pay || old.pay || null }; if (old.paid) m2.want.paid = old.paid; saveMe(m2); choose = false; payForm = false; draw(); check(true); }
       else draw('⚠️ نہیں جا سکا — دوبارہ کوشش کریں');
     } catch (e) { draw('📶 انٹرنیٹ نہیں — انٹرنیٹ چالو کر کے دوبارہ دبائیں'); }
+  }
+  async function sendPaid(root) {
+    const m = me(), nm = root.querySelector('#mpN').value.trim(), t4 = digits(root.querySelector('#mpT').value), b = root.querySelector('[data-ma=paysend]');
+    b.disabled = true;
+    try {
+      const r = await post('/aioid', { op: 'paid', id: m.id, dev: m.dev, nm, t4 });
+      if (r && r.ok) { setWant(r); payForm = false; drawPkg(root); return; }
+      if (r && r.reason === 'no_want') { await syncWant(); return; }
+      drawPkg(root, '⚠️ نہیں جا سکا — دوبارہ کوشش کریں');
+    } catch (e) { drawPkg(root, '📶 انٹرنیٹ نہیں — انٹرنیٹ چالو کر کے دوبارہ دبائیں'); }
+  }
+  // درخواست کی حالت سرور سے (مالک نے ہٹا دی ہو تو یہاں سے بھی ہٹے؛ پرانی درخواست کو اکاؤنٹ نمبر ملے)
+  function setWant(r) { const m = me(); if (r.want) m.want = { pkg: r.want.pkg, at: r.want.at, paid: r.want.paid || null, pay: r.pay || null }; else delete m.want; saveMe(m); }
+  async function syncWant() {
+    const m = me(); if (!m.want || !m.id) return;
+    const r = await post('/aioid', { op: 'wantst', id: m.id, dev: m.dev }); if (!r || !r.ok) return;
+    const was = JSON.stringify(m.want); setWant(r);
+    const g = document.getElementById('licOv'); if (g && !choose && !payForm && JSON.stringify(me().want) !== was) drawPkg(g);
   }
   function wire(root) {
     root.querySelectorAll('[data-ma]').forEach(b => {
@@ -442,6 +486,10 @@
         else if (a === 'refresh') { b.disabled = true; b.textContent = '⏳'; last = 0; (me().id ? check(true) : reg()).then(() => { paintAll(); try { window.MA_LIC && window.MA_LIC.refresh && window.MA_LIC.refresh(true); } catch (e) {} }); setTimeout(() => { b.disabled = false; b.textContent = '🔄'; }, 4000); }
         else if (a === 'acct') showSettings();
         else if (a === 'want') sendWant(root);
+        else if (a === 'other') { choose = true; selPkg = (wantPkg() || ['1y'])[0]; drawPkg(root); }
+        else if (a === 'payopen') { payForm = true; drawPkg(root); }
+        else if (a === 'paysend') sendPaid(root);
+        else if (a === 'paycopy') { const n = ((me().want || {}).pay || {}).no || '', ok = () => { b.textContent = '✅ کاپی ہو گیا'; setTimeout(() => { b.textContent = '📋 نمبر کاپی کریں'; }, 1800); }; try { navigator.clipboard.writeText(n).then(ok, () => prompt('Copy', n)); } catch (e) { prompt('Copy', n); } }
       });
     });
     root.querySelectorAll('[data-pk]').forEach(b => { if (b.__w) return; b.__w = 1; b.addEventListener('click', ev => { ev.stopPropagation(); selPkg = b.dataset.pk; const box = root.querySelector('#maPkgSlot'); if (box) { box.innerHTML = pkgBoxHtml(); wire(root); } }); });
