@@ -317,7 +317,6 @@
       <p class="lic-p">${line}</p>
       <div id="maIdSlot"></div>
       <div id="maPkgSlot"></div>
-      <button type="button" class="lic-b lic-share" data-appshare>📲 یہ ایپ دوسروں کو بھیجیں</button>
       ${block ? '' : '<button type="button" class="lic-b g" id="licClose">بند کریں</button>'}
       ${block ? '<button type="button" class="lic-b g lic-big" id="licExit">⏻ ایپ بند کریں</button>' : ''}
       <div class="lic-ver" id="licVer">${(document.getElementById('verChip') || {}).textContent || ''}</div>

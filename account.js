@@ -9,47 +9,8 @@
   const W = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
   const PK = 'maAccV1', IK = 'maIdV1', SK = 'maAccOk', LK = 'maAccLang', OK = 'maAccSort';
 
-  // ---------- ضلعوں کی فہرست: [English, اردو] ----------
-  const DIST = [
-    // پنجاب
-    ['Attock', 'اٹک'], ['Bahawalnagar', 'بہاولنگر'], ['Bahawalpur', 'بہاولپور'], ['Bhakkar', 'بھکر'], ['Chakwal', 'چکوال'], ['Chiniot', 'چنیوٹ'],
-    ['Dera Ghazi Khan', 'ڈیرہ غازی خان'], ['Faisalabad', 'فیصل آباد'], ['Gujranwala', 'گوجرانوالہ'], ['Gujrat', 'گجرات'], ['Hafizabad', 'حافظ آباد'],
-    ['Jhang', 'جھنگ'], ['Jhelum', 'جہلم'], ['Kasur', 'قصور'], ['Khanewal', 'خانیوال'], ['Khushab', 'خوشاب'], ['Kot Addu', 'کوٹ ادو'], ['Lahore', 'لاہور'],
-    ['Layyah', 'لیہ'], ['Lodhran', 'لودھراں'], ['Mandi Bahauddin', 'منڈی بہاؤالدین'], ['Mianwali', 'میانوالی'], ['Multan', 'ملتان'], ['Murree', 'مری'],
-    ['Muzaffargarh', 'مظفرگڑھ'], ['Nankana Sahib', 'ننکانہ صاحب'], ['Narowal', 'نارووال'], ['Okara', 'اوکاڑہ'], ['Pakpattan', 'پاکپتن'],
-    ['Rahim Yar Khan', 'رحیم یار خان'], ['Rajanpur', 'راجن پور'], ['Rawalpindi', 'راولپنڈی'], ['Sahiwal', 'ساہیوال'], ['Sargodha', 'سرگودھا'],
-    ['Sheikhupura', 'شیخوپورہ'], ['Sialkot', 'سیالکوٹ'], ['Talagang', 'تلہ گنگ'], ['Taunsa', 'تونسہ'], ['Toba Tek Singh', 'ٹوبہ ٹیک سنگھ'],
-    ['Vehari', 'وہاڑی'], ['Wazirabad', 'وزیرآباد'],
-    // سندھ
-    ['Badin', 'بدین'], ['Dadu', 'دادو'], ['Ghotki', 'گھوٹکی'], ['Hyderabad', 'حیدرآباد'], ['Jacobabad', 'جیکب آباد'], ['Jamshoro', 'جامشورو'],
-    ['Kashmore', 'کشمور'], ['Keamari', 'کیماڑی'], ['Khairpur', 'خیرپور'], ['Korangi', 'کورنگی'], ['Karachi Central', 'کراچی سینٹرل'], ['Karachi East', 'کراچی ایسٹ'],
-    ['Karachi South', 'کراچی ساؤتھ'], ['Karachi West', 'کراچی ویسٹ'], ['Larkana', 'لاڑکانہ'], ['Malir', 'ملیر'], ['Matiari', 'مٹیاری'], ['Mirpur Khas', 'میرپور خاص'],
-    ['Naushahro Feroze', 'نوشہرو فیروز'], ['Qambar Shahdadkot', 'قمبر شہداد کوٹ'], ['Sanghar', 'سانگھڑ'], ['Shaheed Benazirabad', 'شہید بینظیر آباد'],
-    ['Shikarpur', 'شکارپور'], ['Sujawal', 'سجاول'], ['Sukkur', 'سکھر'], ['Tando Allahyar', 'ٹنڈو اللہ یار'], ['Tando Muhammad Khan', 'ٹنڈو محمد خان'],
-    ['Tharparkar', 'تھرپارکر'], ['Thatta', 'ٹھٹھہ'], ['Umerkot', 'عمرکوٹ'],
-    // خیبر پختونخوا
-    ['Abbottabad', 'ایبٹ آباد'], ['Bajaur', 'باجوڑ'], ['Bannu', 'بنوں'], ['Battagram', 'بٹگرام'], ['Buner', 'بونیر'], ['Charsadda', 'چارسدہ'], ['Chitral', 'چترال'],
-    ['Dera Ismail Khan', 'ڈیرہ اسماعیل خان'], ['Hangu', 'ہنگو'], ['Haripur', 'ہری پور'], ['Karak', 'کرک'], ['Khyber', 'خیبر'], ['Kohat', 'کوہاٹ'],
-    ['Kolai Palas', 'کولئی پالس'], ['Kurram', 'کرم'], ['Lakki Marwat', 'لکی مروت'], ['Lower Dir', 'لوئر دیر'], ['Lower Kohistan', 'لوئر کوہستان'],
-    ['Malakand', 'ملاکنڈ'], ['Mansehra', 'مانسہرہ'], ['Mardan', 'مردان'], ['Mohmand', 'مہمند'], ['North Waziristan', 'شمالی وزیرستان'], ['Nowshera', 'نوشہرہ'],
-    ['Orakzai', 'اورکزئی'], ['Peshawar', 'پشاور'], ['Shangla', 'شانگلہ'], ['South Waziristan', 'جنوبی وزیرستان'], ['Swabi', 'صوابی'], ['Swat', 'سوات'],
-    ['Tank', 'ٹانک'], ['Torghar', 'تورغر'], ['Upper Dir', 'اپر دیر'], ['Upper Kohistan', 'اپر کوہستان'],
-    // بلوچستان
-    ['Awaran', 'آواران'], ['Barkhan', 'بارکھان'], ['Chagai', 'چاغی'], ['Chaman', 'چمن'], ['Dera Bugti', 'ڈیرہ بگٹی'], ['Duki', 'ڈوکی'], ['Gwadar', 'گوادر'],
-    ['Harnai', 'ہرنائی'], ['Jafarabad', 'جعفرآباد'], ['Jhal Magsi', 'جھل مگسی'], ['Kachhi', 'کچھی (بولان)'], ['Kalat', 'قلات'], ['Kech', 'کیچ (تربت)'],
-    ['Kharan', 'خاران'], ['Khuzdar', 'خضدار'], ['Killa Abdullah', 'قلعہ عبداللہ'], ['Killa Saifullah', 'قلعہ سیف اللہ'], ['Kohlu', 'کوہلو'], ['Lasbela', 'لسبیلہ'],
-    ['Lehri', 'لہڑی'], ['Loralai', 'لورالائی'], ['Mastung', 'مستونگ'], ['Musakhel', 'موسیٰ خیل'], ['Nasirabad', 'نصیرآباد'], ['Nushki', 'نوشکی'],
-    ['Panjgur', 'پنجگور'], ['Pishin', 'پشین'], ['Quetta', 'کوئٹہ'], ['Sherani', 'شیرانی'], ['Sibi', 'سبی'], ['Sohbatpur', 'صحبت پور'], ['Surab', 'سوراب'],
-    ['Usta Muhammad', 'اوستہ محمد'], ['Washuk', 'واشک'], ['Zhob', 'ژوب'], ['Ziarat', 'زیارت'],
-    // اسلام آباد
-    ['Islamabad', 'اسلام آباد'],
-    // آزاد کشمیر
-    ['Bagh', 'باغ'], ['Bhimber', 'بھمبر'], ['Haveli', 'حویلی'], ['Hattian Bala', 'ہٹیاں بالا'], ['Kotli', 'کوٹلی'], ['Mirpur', 'میرپور'],
-    ['Muzaffarabad', 'مظفرآباد'], ['Neelum', 'نیلم'], ['Poonch (Rawalakot)', 'پونچھ (راولاکوٹ)'], ['Sudhnoti', 'سدھنوتی'],
-    // گلگت بلتستان
-    ['Astore', 'استور'], ['Diamer', 'دیامر'], ['Ghanche', 'غانچے'], ['Ghizer', 'غذر'], ['Gilgit', 'گلگت'], ['Hunza', 'ہنزہ'], ['Kharmang', 'کھرمنگ'],
-    ['Nagar', 'نگر'], ['Shigar', 'شگر'], ['Skardu', 'سکردو']
-  ];
+  // ضلعوں کی فہرست: invite.js (دعوتی میسج کا فارم بھی وہی لیتا ہے)
+  const INV = window.MA_INV, DIST = INV.DIST;
   const OTHER = ['Other', 'دیگر'];
 
   // ---------- چھوٹے اوزار ----------
@@ -118,7 +79,8 @@
   .maIdCard .s{font-size:12px;color:#9be3b0;font-weight:700}
   .maPkg{border:2px solid #e9c97a;border-radius:14px;padding:8px 10px;background:rgba(0,0,0,.2);display:grid;gap:7px}
   .maPkg .h{font-size:19px;color:#f4de96;line-height:1.9}
-  .maPkg .g4{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .maPkg .g4{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .maPkg .g4 b{display:block;font:900 17px/1.5 Arial,sans-serif;direction:ltr}
   .maPkg .g4 button{border:2px solid #e9c97a;background:rgba(255,255,255,.1);color:#fff1c1;border-radius:12px;padding:5px;font:inherit;font-size:17px;line-height:1.8;cursor:pointer}
   .maPkg .g4 button.on{background:linear-gradient(180deg,#fff6d5,#f1d27a 40%,#c8962f);color:#0b2e26;border-color:#8a5f16}
   .maPkg .n{font-size:14px;line-height:1.9;color:#f3e6c2}
@@ -191,17 +153,23 @@
   function districtWire(en) { if (!en) return ''; if (en === OTHER[0]) return 'Other · دیگر'; const d = DIST.find(x => x[0] === en); return d ? d[0] + ' · ' + d[1] : en; }
 
   // ---------- سائن اپ ----------
-  function showSignup() {
-    show(`<div class="maa-box">${head('نیا اکاؤنٹ', 'پہلی بار اپنی معلومات لکھیں — صرف ایک بار')}
+  /* MA#191 (مالک کا حکم — «مدرسہ جیسا دعوت کا نظام»): P = دعوتی میسج سے آئی معلومات (خانے بھرے، دعوت والی ID بند)؛ ورنہ کوڈ کا اختیاری خانہ */
+  function showSignup(P) {
+    P = P && P.ref ? P : null;
+    show(`<div class="maa-box">${head('نیا اکاؤنٹ', P ? 'اپنی معلومات دیکھ لیں، ضرورت ہو تو درست کریں' : 'پہلی بار اپنی معلومات لکھیں — صرف ایک بار')}
+      ${P ? `<div class="maa-info">🤝 دعوت دینے والے: <b>${esc(P.by || '')}</b><br>🆔 دعوتی ID: <b dir="ltr">MA${esc(P.ref)}</b> 🔒</div>` : '<button type="button" class="maa-b" id="maInv">📨 دعوتی میسج سے سائن اپ کریں</button>'}
       <label class="maa-l"><span>نام</span><input class="maa-in" id="maN" autocomplete="off" placeholder="اپنا نام لکھیں"></label>
       <label class="maa-l"><span>موبائل نمبر</span><input class="maa-in n" id="maM" inputmode="tel" autocomplete="off" placeholder="03XX-XXXXXXX" maxlength="15"></label>
       ${districtHtml}
       <label class="maa-l"><span>پن کوڈ (4 سے 6 ہندسے)</span><input class="maa-in n" id="maP" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••"></label>
       <label class="maa-l"><span>پن دوبارہ لکھیں</span><input class="maa-in n" id="maP2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••"></label>
+      ${P ? '' : `<label class="maa-l"><span>🤝 دعوت کا کوڈ (اگر کسی نے دیا ہو)</span><input class="maa-in n" id="maR" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="12345" value="${esc(INV.pending())}"></label>`}
       <div class="maa-m" id="maMsg"></div>
       <button type="button" class="maa-b ok" id="maGo">✅ سائن اپ کریں</button>
     </div>`);
-    districtBlock(ov, '');
+    if (P) { $(ov, '#maN').value = P.name || ''; $(ov, '#maM').value = P.mob || ''; }
+    else $(ov, '#maInv').onclick = showPaste;
+    districtBlock(ov, (P && P.dist) || '');
     const msg = $(ov, '#maMsg'), bad = (id, t) => { const e = $(ov, id); if (e) { e.classList.add('need'); e.focus(); } msg.className = 'maa-m'; msg.textContent = t; return false; };
     ov.querySelectorAll('.maa-in').forEach(i => i.addEventListener('input', () => i.classList.remove('need')));
     $(ov, '#maGo').onclick = async () => {
@@ -211,12 +179,39 @@
       if (!dis) return bad('#maD', 'اپنا ضلع چنیں');
       if (p1.length < 4 || p1.length > 6) return bad('#maP', 'پن 4 سے 6 ہندسوں کا ہو');
       if (p1 !== p2) return bad('#maP2', 'دونوں پن ایک جیسے نہیں');
+      const rc = P ? P.ref : digits($(ov, '#maR').value);
+      if (rc && rc.length !== 5) return bad('#maR', 'دعوت کا کوڈ 5 ہندسوں کا ہوتا ہے — درست کریں یا خالی چھوڑ دیں');
+      if (rc) { const m1 = me(); m1.refc = rc; saveMe(m1); }
       const b = $(ov, '#maGo'); b.disabled = true;
       const salt = Math.random().toString(36).slice(2, 12);
       jset(PK, { name: name.slice(0, 60), mobile: '0' + mob10(mob), district: dis, salt, ph: await sha(salt + ':' + p1), at: Date.now() });
       sset(SK, '1');
       reg();
       showBioOffer();
+    };
+  }
+  /* دعوتی میسج پیسٹ → سائن اپ کے خانے خود بھر جائیں */
+  function showPaste() {
+    show(`<div class="maa-box">${head('📨 دعوتی میسج سے سائن اپ', 'واٹس ایپ پر آیا ہوا پورا میسج کاپی کر کے یہاں پیسٹ کریں')}
+      <button type="button" class="maa-b" id="maPb">📋 میسج پیسٹ کریں</button>
+      <textarea class="maa-in" id="maT" rows="6" placeholder="یا یہاں انگلی دبا کر رکھیں، پھر Paste"></textarea>
+      <div class="maa-m" id="maMsg"></div>
+      <button type="button" class="maa-b ok" id="maGo">آگے</button>
+      <button type="button" class="maa-lk" id="maBack">واپس عام سائن اپ</button></div>`);
+    const msg = $(ov, '#maMsg'), t = $(ov, '#maT');
+    const go = quiet => {
+      const x = INV.parse(t.value);
+      if (x && x.code) { INV.setPending(x.code); showSignup(); return; }   // عام شیئر والا میسج: صرف کوڈ
+      if (x && x.bad) { msg.textContent = '⚠️ اس میسج میں کچھ بدل گیا ہے — بھیجنے والے سے کہیں وہی میسج دوبارہ بھیج دیں'; return; }
+      if (x) { showSignup(x); return; }
+      if (!quiet) msg.textContent = t.value.trim() ? 'یہ دعوتی میسج نہیں یا ادھورا ہے — پورا میسج کاپی کر کے پیسٹ کریں' : 'پہلے میسج پیسٹ کریں';
+    };
+    t.addEventListener('input', () => go(true));
+    $(ov, '#maGo').onclick = () => go();
+    $(ov, '#maBack').onclick = () => showSignup();
+    $(ov, '#maPb').onclick = () => {
+      const no = () => { msg.textContent = 'اوپر والے ڈبے میں انگلی دبا کر رکھیں، پھر Paste دبائیں'; t.focus(); };
+      try { navigator.clipboard.readText().then(v => { t.value = v || ''; go(); }, no); } catch (e) { no(); }
     };
   }
   async function showBioOffer() {
@@ -295,6 +290,7 @@
     const m0 = me();
     show(`<div class="maa-box">${head('🔐 میرا اکاؤنٹ')}
       <div class="maa-info">👤 نام: <b>${esc(p.name)}</b><br>📱 موبائل: <b dir="ltr">${esc(mobShow(p.mobile))}</b><br>📍 ضلع: <b>${esc(districtLabel(p.district))}</b><br>🆔 MA ID: <b dir="ltr">${esc(m0.id || 'ابھی نہیں بنی')}</b><br>👆 فنگر پرنٹ: <b>${p.bio ? 'آن ہے' : 'بند ہے'}</b></div>
+      <button type="button" class="maa-b" id="maRefL">🤝 میری دعوت سے آنے والے</button>
       <button type="button" class="maa-b" id="maBioT"></button>
       <input class="maa-in n" id="maO" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="پرانا پن">
       <input class="maa-in n" id="maP" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="نیا پن">
@@ -311,6 +307,7 @@
       if (await bioEnable()) showSettings(); else msg.textContent = 'آن نہیں ہو سکا — دوبارہ کوشش کریں';
     };
     $(ov, '#maClose').onclick = () => { hide(); };
+    $(ov, '#maRefL').onclick = () => INV.list();
     $(ov, '#maChg').onclick = async () => {
       msg.className = 'maa-m';
       if (!(await pinOk(digits($(ov, '#maO').value)))) { msg.textContent = 'پرانا پن غلط ہے'; return; }
@@ -343,7 +340,7 @@
     regBusy = true;
     try {
       const r = await post('/aioid', { op: 'reg', app: 'MA', dev: devKey(p.mobile), fp: fpv(), name: p.name.length < 2 ? p.name + ' MA' : p.name, mobile: p.mobile, gmail: '', district: districtWire(p.district) });
-      if (r && r.ok && r.id) { const m2 = me(); m2.id = r.id; m2.at = Date.now(); saveMe(m2); paintAll(); check(true); }
+      if (r && r.ok && r.id) { const m2 = me(); m2.id = r.id; m2.at = Date.now(); saveMe(m2); paintAll(); check(true); INV.tick(true); }
     } catch (e) {}
     regBusy = false;
   }
@@ -394,7 +391,7 @@
         if (m2.celeExp !== exp) {
           const days = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(iso(new Date()) + 'T00:00:00')) / 864e5) + 1);
           m2.celeExp = exp; delete m2.want; saveMe(m2);
-          celebrate(exp, !!r.life, days);
+          if (!r.refAt) celebrate(exp, !!r.life, days);   // آخری تبدیلی دعوت کا انعام ہو تو invite.js کا اپنا کارڈ
         }
       } else if (r && r.ok === false && r.reason === 'revoked') {
         if (L && L.srvRevoke) L.srvRevoke();
@@ -412,23 +409,26 @@
     if (!m.id) return `<div class="maIdCard" title="آئی ڈی انٹرنیٹ سے بنتی ہے"><div class="r"><span class="t">🆔 MA ID</span><span class="t">⏳ بن رہی ہے — انٹرنیٹ چالو رکھیں</span><button type="button" data-ma="refresh">🔄</button></div></div>`;
     return `<div class="maIdCard" dir="rtl"><div class="r"><span class="t">🆔 MA ID</span><b class="i">${esc(m.id)}</b><button type="button" data-ma="copy">📋</button><button type="button" class="o" data-ma="refresh">🔄</button>${withMore ? '<button type="button" class="o" data-ma="acct">🔐</button>' : ''}</div>${st}</div>`;
   }
-  const PKGS = [['1m', '1 مہینہ'], ['3m', '3 مہینے'], ['6m', '6 مہینے'], ['1y', '1 سال']];
+  /* MA#191 (مالک کا حکم، 24 دسمبر 2026): صرف یہی تین پیکج؛ ریٹ بدلیں تو سرور (entPkgList) اور promo.js بھی */
+  const PKGS = [['3m', '3 مہینے', 1500], ['6m', '6 مہینے', 2800], ['1y', '1 سال', 5000]];
+  const rs = n => 'Rs ' + n.toLocaleString('en-US');
   let selPkg = '1y';
   function pkgBoxHtml(msg) {
     const m = me(), w = m.want && m.want.pkg ? m.want : null;
     const wl = w ? (PKGS.find(x => 'ma-' + x[0] === w.pkg) || [0, ''])[1] : '';
     return `<div class="maPkg"><div class="h">📩 پیکج منگوائیں</div>
-      <div class="g4">${PKGS.map(x => `<button type="button" data-pk="${x[0]}" class="${selPkg === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+      <div class="g4">${PKGS.map(x => `<button type="button" data-pk="${x[0]}" class="${selPkg === x[0] ? 'on' : ''}">${x[1]}<b>${rs(x[2])}</b></button>`).join('')}</div>
       <button type="button" class="maa-b ok" data-ma="want">✅ یہ پیکج منگوائیں</button>
-      <div class="n">${msg || (w ? `📨 پچھلی درخواست (${esc(wl)}) بھیجی جا چکی ہے — منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا۔` : 'درخواست بھیجیں — رقم کی تصدیق کے بعد پیکج منظور ہوتے ہی یہ فون خود چالو ہو جائے گا، کوئی کوڈ نہیں۔')}</div></div>`;
+      <div class="n">${msg || (w ? `📨 پچھلی درخواست ${wl ? `(${esc(wl)}) ` : ''}بھیجی جا چکی ہے — منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا۔` : 'درخواست بھیجیں — رقم کی تصدیق کے بعد پیکج منظور ہوتے ہی یہ فون خود چالو ہو جائے گا، کوئی کوڈ نہیں۔')}</div></div>${INV.card()}`;
   }
   async function sendWant(root) {
     const m = me(), box = root.querySelector('#maPkgSlot'), draw = t => { if (box) { box.innerHTML = pkgBoxHtml(t); wire(root); } };
     if (!m.id || !m.dev) { draw('📶 ابھی آپ کی MA ID نہیں بنی — انٹرنیٹ چالو کر کے ID کی پٹی پر «🔄» دبائیں، پھر دوبارہ'); return; }
-    const pkg = 'ma-' + selPkg;
+    if (INV.ask(() => sendWant(root))) return;   // پہلے پیکج سے پہلے ایک بار: کسی نے دعوت دی تھی؟
+    const pkg = 'ma-' + selPkg, sel = PKGS.find(x => x[0] === selPkg);
     try {
-      const r = await post('/aioid', { op: 'want', id: m.id, dev: m.dev, pkg, amt: 0 });
-      if (r && r.ok) { const m2 = me(); m2.want = { pkg, at: Date.now() }; saveMe(m2); draw('✅ <b>آپ کی درخواست منظوری کے لیے بھیج دی گئی ہے</b><br>📦 ' + esc((PKGS.find(x => x[0] === selPkg) || [0, ''])[1]) + '<br>منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا۔'); check(true); }
+      const r = await post('/aioid', { op: 'want', id: m.id, dev: m.dev, pkg, amt: sel[2] });
+      if (r && r.ok) { const m2 = me(); m2.want = { pkg, at: Date.now() }; saveMe(m2); draw('✅ <b>آپ کی درخواست منظوری کے لیے بھیج دی گئی ہے</b><br>📦 ' + esc(sel[1]) + ' — <bdi>' + rs(sel[2]) + '</bdi><br>منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا۔'); check(true); }
       else draw('⚠️ نہیں جا سکا — دوبارہ کوشش کریں');
     } catch (e) { draw('📶 انٹرنیٹ نہیں — انٹرنیٹ چالو کر کے دوبارہ دبائیں'); }
   }
