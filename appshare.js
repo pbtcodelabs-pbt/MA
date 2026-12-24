@@ -111,14 +111,15 @@
 📲 نیچے والا لنک کھولیں اور سبز بٹن «ایک ٹچ میں انسٹال کریں» دبائیں:
 ${LINK}`;
   async function shareApp() {
+    const TXT = window.MA_INV ? window.MA_INV.tag(MSG) : MSG;   // MA#191: اپنا دعوتی کوڈ اور ?ref= والا لنک ساتھ
     // پوسٹر کی تصویر ہر بٹن سے ساتھ (واٹس ایپ، فیس بک، ٹیلی گرام…)، پیغام اور لنک کاپی
     if (window.AppShareKit && window.MA_PROMO && window.MA_PROMO.poster) {
-      window.AppShareKit.open({ title: 'میرا مکتبہ', caption: MSG, file: 'mera-maktaba.png', lang: 'ur', webUrl: LINK, build: () => window.MA_PROMO.poster() });
+      window.AppShareKit.open({ title: 'میرا مکتبہ', caption: TXT, file: 'mera-maktaba.png', lang: 'ur', webUrl: LINK, build: () => window.MA_PROMO.poster() });
       return;
     }
-    try { if (navigator.share) { await navigator.share({ title: 'میرا مکتبہ', text: MSG }); return; } }
+    try { if (navigator.share) { await navigator.share({ title: 'میرا مکتبہ', text: TXT }); return; } }
     catch (e) { if (e && e.name === 'AbortError') return; }
-    location.href = 'https://wa.me/?text=' + encodeURIComponent(MSG);
+    location.href = 'https://wa.me/?text=' + encodeURIComponent(TXT);
   }
   window.MA_APPSHARE = shareApp;
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-appshare]')) { e.preventDefault(); shareApp(); } });

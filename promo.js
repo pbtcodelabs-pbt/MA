@@ -86,17 +86,16 @@ ${LINK}`;
     txt(c, '🎁 ایپ انسٹال کریں — 7 دن فری استعمال کریں', W / 2, y + h * 0.45, 44, '#fff3c4', { max: w - 60 });
     txt(c, 'اس کے بعد خریدنے کا فیصلہ کریں', W / 2, y + h * 0.84, 34, '#ffe9b0', { max: w - 60 });
   }
+  /* MA#191 (مالک کا حکم): ریٹ — account.js کا PKGS اور سرور بھی یہی */
+  const RATES = [['3 مہینے', 'Rs 1,500'], ['6 مہینے', 'Rs 2,800'], ['1 سال', 'Rs 5,000']];
   function priceBox(c, T, y, h) {
-    const x = 90, w = W - 180;
-    card3d(c, x, y, w, h, 24, T);
-    txt(c, 'سالانہ سبسکرپشن', x + w - 28, y + 40, 28, T.ct, { align: 'right' });
-    c.font = `700 36px ${NUM}`; c.textAlign = 'right'; c.direction = 'ltr'; c.fillStyle = '#8a8172';
-    c.fillText('Rs 10,000', x + w - 28, y + 88);
-    const wOld = c.measureText('Rs 10,000').width; c.strokeStyle = '#b3261e'; c.lineWidth = 5; c.beginPath(); c.moveTo(x + w - 28 - wOld, y + 76); c.lineTo(x + w - 28, y + 76); c.stroke();
-    txt(c, 'پہلے 50 خریداروں کو صرف', x + w * 0.47, y + 36, 26, T.ct, { max: 320 });
-    c.font = `900 60px ${NUM}`; c.textAlign = 'center'; c.direction = 'ltr'; c.fillStyle = T.ct; c.fillText('Rs 5,000', x + w * 0.47, y + 94);
-    txt(c, '⏳ یہ پیشکش', x + 110, y + 44, 26, '#a3241a', { thin: true });
-    txt(c, 'محدود مدت کے لیے ہے', x + 110, y + 88, 26, '#a3241a', { thin: true, max: 200 });
+    const x = 70, w = W - 140, g = 18, cw = (w - g * 2) / 3;
+    RATES.forEach(([n, r], i) => {
+      const cx = x + w - cw - i * (cw + g);
+      card3d(c, cx, y, cw, h, 24, T);
+      txt(c, n, cx + cw / 2, y + h * 0.40, 32, T.cm);
+      txt(c, r, cx + cw / 2, y + h * 0.86, 44, T.ct, { font: NUM, dir: 'ltr', max: cw - 30 });
+    });
   }
   function footer(c, T) {
     const y = H - 128, x = 18, w = W - 36, h = 110;
@@ -152,9 +151,8 @@ ${LINK}`;
       txt(c, s, x + 40, y + 55, 26, T.cm, { align: 'left', dir: 'rtl', thin: true });
     });
     if (st.price) {
-      trialBox(c, T, 1000, 96);
-      const y = 1146; txt(c, 'سالانہ سبسکرپشن: عام قیمت 10,000 — پہلے 50 کو صرف 5,000 روپے', W / 2, y, 30, T.tx, { max: W - 120 });
-      txt(c, '⏳ یہ پیشکش محدود مدت کے لیے ہے', W / 2, y + 46, 28, T.gold[1], { max: W - 120 });
+      trialBox(c, T, 996, 92);
+      priceBox(c, T, 1106, 104);
     } else trialBox(c, T, 1060, 140);
     footer(c, T);
   }
@@ -254,7 +252,7 @@ ${LINK}`;
         await render(cv);
         const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
         const file = new File([blob], 'mera-maktaba.jpg', { type: 'image/jpeg' });
-        const text = st.msg;
+        const text = window.MA_INV ? window.MA_INV.tag(st.msg) : st.msg;
         try {
           if (navigator.canShare && navigator.canShare({ files: [file], text })) { await navigator.share({ files: [file], text }); m.textContent = ''; return; }
         } catch (err) { if (err && err.name === 'AbortError') { m.textContent = ''; return; } }

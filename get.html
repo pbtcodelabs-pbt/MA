@@ -67,6 +67,7 @@ body{font-family:"JNN","Noto Nastaliq Urdu",serif;color:#fff1c1;background:radia
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>
     <span>ایک ٹچ میں انسٹال کریں</span>
   </button>
+  <p class="msg" id="refm" hidden></p>
   <p class="msg" id="imsg"></p>
   <div class="steps" id="isteps" hidden></div>
   <p class="or">— یا —</p>
@@ -80,6 +81,12 @@ body{font-family:"JNN","Noto Nastaliq Urdu",serif;color:#fff1c1;background:radia
   <button type="button" class="again" id="again" hidden>فائل نہیں ملی؟ دوبارہ محفوظ کریں</button>
 </main>
 <script>
+// MA#191: دعوت والا لنک (?ref=12345) — کوڈ یاد رہے؛ APK سے لگانے والے کے لیے نظر بھی آئے
+(function () {
+  const q = /[?&]ref=(?:MA)?(\d{5})(?!\d)/i.exec(location.search); if (!q) return;
+  try { localStorage.setItem('maRefV1', JSON.stringify({ c: q[1], at: Date.now() })); } catch (e) {}
+  const p = document.getElementById('refm'); p.hidden = false; p.innerHTML = '🤝 دعوت کا کوڈ: <b dir="ltr">' + q[1] + '</b><br>سائن اپ میں یہی کوڈ لکھیں';
+})();
 (function () {
   const URL_APK = 'app/mera-maktaba-v1-8.apk', NAME = 'mera-maktaba.apk';
   const dl = document.getElementById('dl'), bar = document.getElementById('bar'), fill = document.getElementById('fill'),
