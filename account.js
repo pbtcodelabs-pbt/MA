@@ -88,6 +88,12 @@
   .maPay .st .on{background:#16a34a;border:1.5px solid #7be0a0;color:#fff}
   .maPay .acc{background:#fffdf5;color:#14463a;border:2px solid #e9c97a;border-radius:14px;padding:4px 10px 9px;display:grid;font-size:17px;line-height:2}
   .maPay .acc b{font:900 25px/1.5 Arial,sans-serif;letter-spacing:1px}
+  .maPay .acc .ab{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+  .maPay .acc a{border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-size:16px;line-height:1.9;padding:2px 14px}
+  .maOv{position:fixed;inset:0;z-index:2147483050;background:rgba(3,37,30,.9);display:flex;overflow-y:auto;padding:16px 12px;direction:rtl}
+  .maOv .maPkg{text-align:center;margin:auto;max-width:400px;width:100%;box-sizing:border-box;background:linear-gradient(180deg,#14463a,#08261f)}
+  .maDueB{display:block;width:100%;box-sizing:border-box;margin:6px 0;border:2px solid #e9c97a;border-radius:14px;background:#fff7dc;color:#5b3b00;font:inherit;font-size:17px;line-height:2;padding:2px 8px;cursor:pointer}
+  .maDueB.late{background:#b91c1c;border-color:#fecaca;color:#fff}
   .maPay .acc button{border:0;border-radius:10px;background:#14463a;color:#fff;font:inherit;font-size:16px;line-height:1.9;padding:2px 14px;cursor:pointer;justify-self:center}
   .maPkg .n.big{font-size:16px;color:#fff1c1}
   .maPkg .n{font-size:14px;line-height:1.9;color:#f3e6c2}
@@ -389,7 +395,7 @@
   }
   async function check(force) {
     const m = me(); if (!prof() || !m.id || !m.dev || busy || navigator.onLine === false) return;
-    if (!force && Date.now() - last < (m.want ? 60e3 : 10 * 60e3)) return;
+    if (!force && Date.now() - last < (m.want || m.due ? 60e3 : 10 * 60e3)) return;
     busy = true; last = Date.now();
     try {
       const r = await post('/entclaim', { app: 'MA', kind: 'a', aio: m.id, adev: m.dev, dev: m.dev });
@@ -407,6 +413,7 @@
         if (L && L.srvRevoke) L.srvRevoke();
         const m2 = me(); if (m2.celeExp) { delete m2.celeExp; saveMe(m2); }
       }
+      if (r && r.ok) takeDue(r);
       if (me().want) await syncWant();
     } catch (e) {}
     busy = false; paintAll();
@@ -434,15 +441,54 @@
       <div class="n">${msg || 'درخواست بھیجتے ہی رقم بھیجنے کا اکاؤنٹ نمبر یہیں آ جائے گا۔ منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا، کوئی کوڈ نہیں۔'}</div></div>${INV.card()}`;
   }
   /* 💰 MA#192 (مالک کا حکم، 24 دسمبر 2026): درخواست کے بعد حالت + اکاؤنٹ نمبر (سرور سے، `McsStats.PAY`) + اختیاری «پیسے بھیج دیے»۔ سلپ لازمی نہیں — دوبارہ نہ مانگیں */
+  const PAYF = `<label class="maa-l"><span>جس نام سے رقم بھیجی (اختیاری)</span><input class="maa-in" id="mpN" maxlength="40" autocomplete="off"></label>
+        <label class="maa-l"><span>ٹرانزیکشن نمبر کے آخری 4 ہندسے (اختیاری)</span><input class="maa-in" style="direction:ltr;text-align:center" id="mpT" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
+        <button type="button" class="maa-b ok" data-ma="paysend">✅ اطلاع بھیج دیں</button>`;
+  // اکاؤنٹ کا ڈبہ — درخواست اور ادھار دونوں میں یہی ایک۔ «ایزی پیسہ کھولیں» = Play صفحہ (وہاں «Open»)؛ intent: لنک نہیں — ویب ویو APK میں ایپ کی جگہ ایرر کھلتا ہے
+  const accHtml = p => p ? `<div class="acc"><span>${esc(p.co)}</span><b dir="ltr" data-ma="paycopy" data-no="${esc(p.no)}">${esc(mobShow(p.no) || p.no)}</b><span>نام: <bdi>${esc(p.nm)}</bdi></span><div class="ab"><button type="button" data-ma="paycopy" data-no="${esc(p.no)}">📋 نمبر کاپی کریں</button>${/Android/i.test(navigator.userAgent) ? '<a href="https://play.google.com/store/apps/details?id=pk.com.telenor.phoenix" target="_blank" rel="noopener">📱 ایزی پیسہ کھولیں</a>' : ''}</div></div>` : '<div class="n">📶 اکاؤنٹ نمبر آ رہا ہے — انٹرنیٹ چالو رکھیں</div>';
+  /* ⏳ MA#193 (مالک کا حکم، 24 دسمبر 2026): ادھار پیکج — ہوم پر پٹی ہر وقت؛ بڑی یاد دہانی وعدے کے دن سے، دن میں صرف ایک بار؛ «پیسے بھیج دیے» کے بعد مالک کی تصدیق تک بند۔ رقم باقی ہونے سے ایپ کبھی بند نہیں ہوتی */
+  const late = d => !!d.by && d.by <= iso(new Date());
+  const dueLine = () => { const d = me().due; return !d ? '' : `<button type="button" class="maDueB${late(d) && !d.paid ? ' late' : ''}" data-ma="due">${d.paid ? '✅ رقم کی اطلاع پہنچ گئی' : '⏳ باقی رقم'} <bdi>${rs(d.amt)}</bdi>${d.by && !d.paid ? ' — وعدہ ' + dmy(d.by) : ''}</button>`; };
+  function over(id, html) {
+    const o0 = document.getElementById(id); if (o0) o0.remove();
+    const o = document.createElement('div'); o.id = id; o.className = 'maOv'; o.innerHTML = html; document.body.appendChild(o); wire(o); return o;
+  }
+  function showDue(form, msg) {
+    const d = me().due; if (!d) { const o = document.getElementById('maDue'); if (o) o.remove(); return; }
+    over('maDue', `<div class="maPkg maPay"><div class="h">⏳ باقی رقم — <bdi>${rs(d.amt)}</bdi></div>
+      ${d.paid ? '<div class="n big">✅ آپ کی اطلاع پہنچ گئی۔ رقم دیکھتے ہی آپ کو یہیں شکریہ کا پیغام آ جائے گا۔</div>'
+      : `<div class="n big">آپ کا پیکج چالو ہے۔${!d.by ? '' : late(d) ? `<br>آپ نے <b>${dmy(d.by)}</b> کو رقم بھیجنے کا کہا تھا، براہِ کرم آج بھیج دیں۔` : `<br>رقم بھیجنے کی تاریخ: <b>${dmy(d.by)}</b>`}</div>${accHtml(d.pay)}${form ? PAYF.replace('paysend', 'duesend') : '<button type="button" class="maa-b ok" data-ma="dueopen">✅ میں نے پیسے بھیج دیے</button>'}`}
+      ${msg ? `<div class="n big">${msg}</div>` : ''}<button type="button" class="maa-lk" data-ma="dueclose">${d.paid ? 'بند کریں' : 'بعد میں'}</button></div>`);
+  }
+  async function sendDue() {
+    const o = document.getElementById('maDue'), m = me(), nm = o.querySelector('#mpN').value.trim(), t4 = digits(o.querySelector('#mpT').value);
+    o.querySelector('[data-ma=duesend]').disabled = true;
+    try {
+      const r = await post('/aioid', { op: 'paid', due: 1, id: m.id, dev: m.dev, nm, t4 });
+      if (r && (r.ok || r.reason === 'no_due')) { const m2 = me(); if (r.due) m2.due = r.due; else delete m2.due; saveMe(m2); showDue(); paintAll(); if (!r.ok) check(true); return; }
+      showDue(false, '⚠️ نہیں جا سکا — دوبارہ کوشش کریں');
+    } catch (e) { showDue(false, '📶 انٹرنیٹ نہیں — انٹرنیٹ چالو کر کے دوبارہ دبائیں'); }
+  }
+  // سرور کا جواب: باقی رقم تازہ، رقم مل گئی تو شکریہ (ایک ہی بار)
+  function takeDue(r) {
+    const m = me(); if (r.due) m.due = r.due; else delete m.due;
+    const t = r.thx && r.thx.at !== m.thxAt ? r.thx : null; if (t) m.thxAt = t.at; saveMe(m);
+    if (!r.due || r.due.paid || t) { const o = document.getElementById('maDue'); if (o && !(r.due && r.due.paid)) o.remove(); }
+    if (t) over('maThx', `<div class="maPkg maPay"><div class="h">🌹 شکریہ!</div><div class="n big">آپ کی رقم <b><bdi>${rs(t.amt)}</bdi></b> ہمارے ایزی پیسہ اکاؤنٹ میں مل گئی ہے۔${t.left > 0 ? `<br>باقی رقم: <b><bdi>${rs(t.left)}</bdi></b>` : '<br>آپ کا حساب صاف ہے، مہربانی۔'}</div><button type="button" class="maa-b ok" data-ma="thxclose">جزاک اللہ ✅</button></div>`);
+  }
+  function dueTick() {
+    const m = me(), d = m.due, day = iso(new Date());
+    if (!d || d.paid || !late(d) || m.dueDay === day || sget(SK) !== '1' || document.visibilityState !== 'visible') return;
+    if (['maDue', 'maThx', 'maCele', 'maWel', 'licOv'].some(i => document.getElementById(i))) return;
+    m.dueDay = day; saveMe(m); showDue();
+  }
   function payBoxHtml(x, msg) {
     const w = me().want, p = w.pay, paid = w.paid;
     return `<div class="maPkg maPay"><div class="h">📦 ${x[1]} — <bdi>${rs(x[2])}</bdi></div>
       <div class="st"><span class="on">✅ درخواست پہنچ گئی</span><span class="${paid ? 'on' : ''}">${paid ? '✅' : '2.'} رقم بھیجنے کی اطلاع</span><span>${paid ? '⏳' : '3.'} پیکج چالو</span></div>
       ${paid ? '<div class="n big">✅ آپ کی اطلاع پہنچ گئی۔ رقم دیکھتے ہی پیکج خود چالو ہو جائے گا اور آپ کو یہیں پیغام آ جائے گا — دوبارہ پوچھنے کی ضرورت نہیں۔</div>'
-      : (p ? `<div class="acc"><span>${esc(p.co)}</span><b dir="ltr">${esc(mobShow(p.no) || p.no)}</b><span>نام: <bdi>${esc(p.nm)}</bdi></span><button type="button" data-ma="paycopy">📋 نمبر کاپی کریں</button></div>` : '<div class="n">📶 اکاؤنٹ نمبر آ رہا ہے — انٹرنیٹ چالو رکھیں</div>')
-        + (payForm ? `<label class="maa-l"><span>جس نام سے رقم بھیجی (اختیاری)</span><input class="maa-in" id="mpN" maxlength="40" autocomplete="off"></label>
-        <label class="maa-l"><span>ٹرانزیکشن نمبر کے آخری 4 ہندسے (اختیاری)</span><input class="maa-in" style="direction:ltr;text-align:center" id="mpT" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
-        <button type="button" class="maa-b ok" data-ma="paysend">✅ اطلاع بھیج دیں</button>` : '<button type="button" class="maa-b ok" data-ma="payopen">✅ میں نے پیسے بھیج دیے</button>')}
+      : accHtml(p)
+        + (payForm ? PAYF : '<button type="button" class="maa-b ok" data-ma="payopen">✅ میں نے پیسے بھیج دیے</button>')}
       ${msg ? `<div class="n big">${msg}</div>` : ''}
       <button type="button" class="maa-lk" data-ma="other">دوسرا پیکج چنیں</button></div>`;
   }
@@ -489,7 +535,11 @@
         else if (a === 'other') { choose = true; selPkg = (wantPkg() || ['1y'])[0]; drawPkg(root); }
         else if (a === 'payopen') { payForm = true; drawPkg(root); }
         else if (a === 'paysend') sendPaid(root);
-        else if (a === 'paycopy') { const n = ((me().want || {}).pay || {}).no || '', ok = () => { b.textContent = '✅ کاپی ہو گیا'; setTimeout(() => { b.textContent = '📋 نمبر کاپی کریں'; }, 1800); }; try { navigator.clipboard.writeText(n).then(ok, () => prompt('Copy', n)); } catch (e) { prompt('Copy', n); } }
+        else if (a === 'due') showDue();
+        else if (a === 'dueopen') showDue(true);
+        else if (a === 'duesend') sendDue();
+        else if (a === 'dueclose' || a === 'thxclose') b.closest('.maOv').remove();
+        else if (a === 'paycopy') { const n = b.dataset.no || '', c = b.closest('.acc').querySelector('button'), ok = () => { c.textContent = '✅ کاپی ہو گیا'; setTimeout(() => { c.textContent = '📋 نمبر کاپی کریں'; }, 1800); }; try { navigator.clipboard.writeText(n).then(ok, () => prompt('Copy', n)); } catch (e) { prompt('Copy', n); } }
       });
     });
     root.querySelectorAll('[data-pk]').forEach(b => { if (b.__w) return; b.__w = 1; b.addEventListener('click', ev => { ev.stopPropagation(); selPkg = b.dataset.pk; const box = root.querySelector('#maPkgSlot'); if (box) { box.innerHTML = pkgBoxHtml(); wire(root); } }); });
@@ -507,7 +557,7 @@
       let c = document.getElementById('maIdHome');
       if (!prof()) { if (c) c.remove(); return; }
       if (!c) { c = document.createElement('div'); c.id = 'maIdHome'; slot.appendChild(c); }
-      const h = idCardHtml(true); if (c.__h !== h) { c.__h = h; c.innerHTML = h; wire(c); }
+      const h = dueLine() + idCardHtml(true); if (c.__h !== h) { c.__h = h; c.innerHTML = h; wire(c); }
     } catch (e) {}
   }
   function paintAll() {
@@ -523,7 +573,7 @@
     else if (sget(SK) !== '1') { showLock(); }
     paintAll();
     setTimeout(() => { reg(); check(true); paintAll(); }, 2500);
-    setInterval(() => { reg(); check(false); paintAll(); }, 30e3);
+    setInterval(() => { reg(); check(false); paintAll(); }, 30e3); setInterval(dueTick, 4e3);   // گیٹ / مبارکباد بند ہوتے ہی یاد دہانی
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg(); check(false); paintAll(); } });
     window.addEventListener('online', () => { reg(); check(true); });
   }
