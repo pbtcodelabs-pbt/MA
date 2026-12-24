@@ -578,19 +578,6 @@
       if (t.dataset.g === 'go') gateGo(o); else { try { sessionStorage.setItem(GATE_KEY, String(Date.now())); } catch (x) {} o.remove(); } });
     document.body.appendChild(o);
   }
-  /* 🔴 MA#185 (#699، مالک کا حکم): نیا سکین صفحہ لگے اور گوگل ڈرائیو جڑی نہ ہو تو سرخ تنبیہ (ایک ٹچ «☁️ ابھی جوڑیں» = جوڑ + پہلا بیک اپ)۔
-     ڈرائیو جڑی ہو (meta.lastDrive) تو کچھ نہیں دکھتا۔ نوٹس.js سے window.MA_DRIVE.scanWarn() بلایا جاتا ہے۔ */
-  function scanWarn() {
-    if (meta.lastDrive || !clientId() || gateBlocked()) return;
-    if (document.getElementById('maScanWarn') || document.getElementById('maDriveGate')) return;
-    const w = document.createElement('div'); w.id = 'maScanWarn'; w.setAttribute('role', 'alert');
-    w.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:10000;background:#fef2f2;border:2px solid #dc2626;color:#7f1d1d;border-radius:16px;padding:10px 12px;direction:rtl;text-align:right;font-size:15px;line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.28)';
-    w.innerHTML = '<b style="color:#b91c1c">🔴 یہ سکین صفحہ ابھی صرف اس فون میں ہے — گوگل ڈرائیو جڑی نہیں!</b><div style="font-size:14px">فون خراب ہو، گم ہو یا ڈیٹا صاف ہو جائے تو یہ صفحہ واپس نہیں آئے گا۔ ایک بار گوگل ڈرائیو جوڑ لیں۔</div>'
-      + '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn small" data-w="go" style="flex:1;background:#dc2626">☁️ ابھی جوڑیں</button><button type="button" class="btn ghost small" data-w="x">ٹھیک ہے</button></div>';
-    w.addEventListener('click', async e => { const t = e.target.closest('[data-w]'); if (!t) return; w.remove();
-      if (t.dataset.w === 'go') { try { await both(); } catch (x) {} } });
-    document.body.appendChild(w);
-  }
   /* 🌆 MA#181 (مالک کا حکم): ڈرانے والی «سکین صفحہ محفوظ نہیں» سرخ تنبیہ ختم — اس کی جگہ شام کی نرم یاد دہانی:
      آج کوئی کام ہوا (meta.lastChange آج کا) اور اس کے بعد Drive بیک اپ نہیں ہوا تو شام 6 بجے کے بعد ایک بار (دن میں ایک ہی بار)
      «آج کا کام گوگل ڈرائیو پر محفوظ کر لیں» + «☁️ ابھی محفوظ کریں» (backup(true))۔ خودکار بیک اپ اپنی جگہ ویسا چلتا ہے۔ */
@@ -621,6 +608,6 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(gate, 1500); });
 
   setInterval(gate, 10 * 60 * 1000);   /* MA#182: ایپ کھلی رہے تب بھی گھنٹے بعد کارڈ دوبارہ */
-  window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, pullImgs, missingImgs, gate, scanWarn, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
+  window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, pullImgs, missingImgs, gate, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();

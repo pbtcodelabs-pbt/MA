@@ -397,7 +397,6 @@
       else notes().push(Object.assign({ id: H().newId(), book: b.id, vol: v, text, page: pg, img: imgId, ts: Date.now() }, xv));
       if (old) await imgDel(old);
       H().save(); saved = true;
-      if (fresh) { try { window.MA_DRIVE && window.MA_DRIVE.scanWarn && window.MA_DRIVE.scanWarn(); } catch (x) {} }   /* MA#185 (#699): ڈرائیو نہ جڑی ہو تو سرخ تنبیہ */
       if (n) { close(); toast('تبدیلی محفوظ ہو گئی'); if (/^#\/topics/.test(location.hash)) topicsRoute(); return; }
       volOf[b.id] = v; saveVol();
       toast(`حوالہ محفوظ — کل ${num(countOf(b.id))} — اگلا لکھیں`);
@@ -425,7 +424,6 @@
         await imgPut(id, blob);
         if (n.img) await imgDel(n.img);
         n.img = id; n.upd = Date.now(); H().save(); close(); toast('تصویر لگ گئی'); refresh();
-        try { window.MA_DRIVE && window.MA_DRIVE.scanWarn && window.MA_DRIVE.scanWarn(); } catch (x) {}   /* MA#185 (#699) */
         openForm(b, n);   // گھمانا / صاف کرنا ہو تو یہیں
       } catch (e) { toast('تصویر محفوظ نہیں ہو سکی'); }
       finally { URL.revokeObjectURL(u); }
@@ -946,7 +944,6 @@
       }
       if (!closed) close();
       toast(`فولڈر میں ${num(done)} سکین صفحات محفوظ ہو گئے`);
-      try { window.MA_DRIVE && window.MA_DRIVE.scanWarn && window.MA_DRIVE.scanWarn(); } catch (x) {}
     });
   }
   function pickBook(cb) {
