@@ -221,15 +221,15 @@
   }
   async function showBioOffer() {
     const can = await bioSupported();
-    if (!can) { hide(); paintAll(); return; }
+    if (!can) { hide(); paintAll(); welcome(); return; }
     show(`<div class="maa-box">${head('👆 فنگر پرنٹ', 'اگلی بار پن کی جگہ فون کے فنگر پرنٹ سے ایپ کھولیں۔ فنگر پرنٹ فون سے باہر کہیں نہیں جاتا؛ پن ساتھ چلتا رہے گا۔')}
       <div class="maa-m" id="maMsg"></div>
       <button type="button" class="maa-b ok" id="maBio">👆 فنگر پرنٹ آن کریں</button>
       <button type="button" class="maa-b g" id="maSkip">بعد میں</button></div>`);
-    $(ov, '#maSkip').onclick = () => { hide(); paintAll(); };
+    $(ov, '#maSkip').onclick = () => { hide(); paintAll(); welcome(); };
     $(ov, '#maBio').onclick = async () => {
       const m = $(ov, '#maMsg'); m.className = 'maa-m'; m.textContent = 'فون کا فنگر پرنٹ / سکرین لاک استعمال کریں…';
-      if (await bioEnable()) { m.className = 'maa-m ok'; m.textContent = '✅ فنگر پرنٹ آن ہو گیا'; setTimeout(() => { hide(); paintAll(); }, 900); }
+      if (await bioEnable()) { m.className = 'maa-m ok'; m.textContent = '✅ فنگر پرنٹ آن ہو گیا'; setTimeout(() => { hide(); paintAll(); welcome(); }, 900); }
       else m.textContent = 'آن نہیں ہو سکا — فون میں فنگر پرنٹ / سکرین لاک لگا ہو، یا «بعد میں» دبائیں';
     };
   }
@@ -350,6 +350,24 @@
 
   // ---------- سرور: پیکج چالو ہوا؟ ----------
   let last = 0, busy = false;
+  /* MA#186 (مالک کا حکم — «چاروں ایپس میں خوش آمدید والا میسج»): سائن اپ مکمل ہوتے ہی ایک بار؛ ID انٹرنیٹ سے ذرا دیر میں بنے تو کارڈ میں خود آ جاتی ہے */
+  function welcome() {
+    try {
+      const p = prof(); if (!p || document.getElementById('maWel')) return;
+      const o = document.createElement('div'); o.id = 'maWel';
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483050;background:rgba(3,37,30,.86);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;overflow:auto';
+      o.innerHTML = `<div style="background:#fff;color:#14463a;border:3px solid #e9c97a;border-radius:22px;max-width:380px;width:100%;margin:auto;padding:18px;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5);font-family:inherit">
+        <div style="font-size:50px;line-height:1.2">🎉</div><div style="font-size:27px;line-height:2;color:#0e6b4f">خوش آمدید!</div>
+        <div style="font-size:20px;line-height:2;color:#8a5f16">${esc(p.name)}</div>
+        <div style="font-size:17px;line-height:2.1;color:#334155">«میرا مکتبہ» میں آپ کا اکاؤنٹ بن گیا۔<br>اب اپنی کتابیں، حوالے اور پروگرام ایک ہی جگہ سنبھالیں۔</div>
+        <div style="margin:8px 0;background:#ecfdf5;border-radius:12px;padding:4px 8px;font-size:16px;line-height:2">🆔 MA ID: <b dir="ltr" data-id style="font:900 20px Arial,sans-serif"></b></div>
+        <button type="button" style="margin-top:8px;width:100%;padding:8px;border:0;border-radius:999px;background:#14463a;color:#fff;font:inherit;font-size:19px;line-height:1.8;cursor:pointer">✅ شروع کریں</button></div>`;
+      const t = o.querySelector('[data-id]'), put = () => { t.textContent = me().id || (navigator.onLine === false ? '📶 —' : '⏳'); };
+      put(); const iv = setInterval(() => { put(); if (me().id || !o.isConnected) clearInterval(iv); }, 700);
+      o.querySelector('button').onclick = () => o.remove();
+      document.body.appendChild(o);
+    } catch (e) {}
+  }
   function celebrate(exp, life, days) {
     try {
       const o0 = document.getElementById('maCele'); if (o0) o0.remove();
