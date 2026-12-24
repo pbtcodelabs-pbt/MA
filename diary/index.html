@@ -18,7 +18,7 @@
     const s = JSON.parse(localStorage.getItem('maktaba-aziz-lic') || 'null') || {};
     const tr = s.trial || localStorage.getItem('maktaba-aziz-trial') || '';
     let ok = !!(s.exp && s.exp >= t) && !s.blk && !(s.chk && (new Date(t) - new Date(s.chk)) / 864e5 > 15);
-    if (!ok && !s.blk && tr && !s.exp) { const e = new Date(tr + 'T00:00:00'); e.setDate(e.getDate() + 2); ok = t <= iso(e); }
+    if (!ok && !s.blk && tr && !s.exp) { const e = new Date(tr + 'T00:00:00'); e.setDate(e.getDate() + 6); ok = t <= iso(e); }
     if (!ok) location.replace('../maktaba.html?next=diary');
   } catch (e) {}
 })();

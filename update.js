@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA#189'; window.APP_UPD_OLD = V;
+  const V = 'MA#190'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '📷 سکین صفحہ ڈالنے پر لال تنبیہ والی پٹی ختم — شام کی نرم یاد دہانی اور گوگل ڈرائیو کا کارڈ پہلے کی طرح';
+  const UPDATE_NOTE = '🎁 مفت ٹرائل اب 7 دن؛ ایکٹیویشن کوڈ کی ضرورت ختم — پیکج چنیں، درخواست بھیجیں، منظوری پر ایپ خود چالو (پہلے سے چالو گاہک اپنی تاریخ تک ویسے ہی)';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {

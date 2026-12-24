@@ -19,13 +19,14 @@
 *میرا مکتبہ* — ڈیجیٹل لائبریری، ڈیجیٹل ڈائری اور مصروفیات، تینوں ایک ایپ میں۔
 علمائے کرام، طلبائے کرام اور کتاب سے محبت کرنے والوں کے لیے۔
 
-🎁 3 دن فری استعمال کریں۔
+🎁 7 دن فری استعمال کریں۔
 📲 نیچے والا لنک کھولیں اور سبز بٹن «ایک ٹچ میں انسٹال کریں» دبائیں:
 ${LINK}`;
 
   let st = { design: 3, theme: 'green', bold: true, border: 'gold', price: true, msg: DEF_MSG };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   if (!st.msg || /ایپ انسٹال کریں، 3 دن فری استعمال کریں، اس کے بعد خریدنے کا فیصلہ کریں/.test(st.msg)) st.msg = DEF_MSG;   // پرانا عام پیغام نئے سے بدل دیں
+  st.msg = st.msg.replace(/3 دن فری استعمال کریں/g, '7 دن فری استعمال کریں');   // MA#190: فون میں محفوظ پرانا پیغام بھی
   const saveSt = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 
   // ---------- کینوس کے اوزار ----------
@@ -82,7 +83,7 @@ ${LINK}`;
     c.fillStyle = '#6e140d'; rr(c, x, y + 8, w, h, 28); c.fill(); c.restore();
     c.fillStyle = lg(c, y, y + h, ['#d4473a', '#a3241a', '#7a1810']); rr(c, x, y, w, h, 28); c.fill();
     c.strokeStyle = '#f1d27a'; c.lineWidth = 4; rr(c, x + 2, y + 2, w - 4, h - 4, 26); c.stroke();
-    txt(c, '🎁 ایپ انسٹال کریں — 3 دن فری استعمال کریں', W / 2, y + h * 0.45, 44, '#fff3c4', { max: w - 60 });
+    txt(c, '🎁 ایپ انسٹال کریں — 7 دن فری استعمال کریں', W / 2, y + h * 0.45, 44, '#fff3c4', { max: w - 60 });
     txt(c, 'اس کے بعد خریدنے کا فیصلہ کریں', W / 2, y + h * 0.84, 34, '#ffe9b0', { max: w - 60 });
   }
   function priceBox(c, T, y, h) {
@@ -182,7 +183,7 @@ ${LINK}`;
     c.fillStyle = lg(c, gy, gy + gh, ['#3fe07a', '#16a34a', '#0f7a36']); rr(c, gx, gy, gw, gh, 30); c.fill();
     c.strokeStyle = '#d9ffe6'; c.lineWidth = 4; rr(c, gx + 2, gy + 2, gw - 4, gh - 4, 28); c.stroke();
     txt(c, '📲 لنک کھولیں — ایک ٹچ میں انسٹال کریں', W / 2, gy + 56, 44, '#ffffff', { max: gw - 50 });
-    txt(c, '🎁 3 دن فری استعمال کریں، پھر فیصلہ کریں', W / 2, gy + 106, 34, '#eaffef', { max: gw - 50 });
+    txt(c, '🎁 7 دن فری استعمال کریں، پھر فیصلہ کریں', W / 2, gy + 106, 34, '#eaffef', { max: gw - 50 });
     footer(c, T);
   }
 
