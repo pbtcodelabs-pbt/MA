@@ -27,9 +27,9 @@
 
   // ---------- ڈیٹا ----------
   const KEY = 'maktaba-aziz-data-v1';
-  let db = { books: [], cats: [], catNames: {}, loanLog: [], progs: [], notes: [], topics: [] };
+  let db = { books: [], cats: [], catNames: {}, loanLog: [], progs: [], notes: [], topics: [], articles: [], artTopics: [] };
   function normDb(d) {
-    const o = { books: [], cats: [], catNames: {}, loanLog: [], progs: [], notes: [], topics: [] };
+    const o = { books: [], cats: [], catNames: {}, loanLog: [], progs: [], notes: [], topics: [], articles: [], artTopics: [] };
     if (d && Array.isArray(d.cats)) o.cats = d.cats.filter(c => c && c.id && c.name);
     if (d && d.catNames && typeof d.catNames === 'object') o.catNames = d.catNames;
     if (d && Array.isArray(d.loanLog)) o.loanLog = d.loanLog;
@@ -38,6 +38,15 @@
     if (d && Array.isArray(d.books)) o.books = d.books.filter(b => b && b.name && ids.has(b.cat));
     if (d && Array.isArray(d.topics)) o.topics = d.topics.filter(t => t && t.id && t.name);   // 📁 موضوعات (ہیلپ ڈیسک #98)
     if (d && Array.isArray(d.notes)) { const bk = new Set(o.books.map(b => b.id)); o.notes = d.notes.filter(n => n && n.id && bk.has(n.book) && n.text); }
+    // ✍️ میرے مضامین (MA#188)
+    if (d && Array.isArray(d.artTopics)) o.artTopics = d.artTopics.filter(t => t && t.id && t.name);
+    if (d && Array.isArray(d.articles)) o.articles = d.articles.filter(a => a && a.id && a.title && typeof a.body === 'string');
+    return o;
+  }
+  // پرانا بیک اپ (جس میں مضامین تھے ہی نہیں) واپس لائیں تو فون کے مضامین نہ مٹیں
+  function restoreDb(d) {
+    const o = normDb(d);
+    if (!d || !Array.isArray(d.articles)) { o.articles = db.articles || []; o.artTopics = db.artTopics || []; }
     return o;
   }
   try {
@@ -55,7 +64,7 @@
   }));
   const pTx = (mode, fn) => pStore().then(d => new Promise((res, rej) => { const t = d.transaction('img', mode), q = fn(t.objectStore('img')); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); }));
   const pSaved = {};
-  const posterReady = (async () => {
+  const postersReady = (async () => {
     try {
       await pStore();
       // ختم ہو چکے پروگرام (تاریخ کو 3 دن گزر گئے) کا اشتہار خود ہٹائیں — پروگرام کا ریکارڈ رہتا ہے، صرف تصویر جاتی ہے
@@ -75,7 +84,31 @@
       if (refs.length && typeof route === 'function') try { route(); } catch (e) {}
     } catch (e) { console.warn(e); }
   })();
+  // ✍️ مضامین کا لمبا متن بھی IndexedDB میں (art_<id>)؛ جب تک وہاں پکا نہ ہو جائے، ڈیٹا کے اندر ہی رہتا ہے
+  const ART = PIMG + 'art_', aSaved = {};
+  const artIn = a => typeof a.body === 'string' && a.body.length > 200 && !a.body.startsWith(ART) && aSaved[a.id] !== a.body;
+  async function artPut(a) {
+    if (!artIn(a)) return;
+    const v = a.body;
+    try { await pTx('readwrite', st => st.put(v, 'art_' + a.id)); aSaved[a.id] = v; } catch (e) { console.warn(e); }
+  }
+  const artDel = id => { delete aSaved[id]; return pTx('readwrite', st => st.delete('art_' + id)).catch(() => {}); };
+  let artT = 0;
+  function artSoon() {
+    if (!(db.articles || []).some(artIn)) return;
+    clearTimeout(artT); artT = setTimeout(async () => { for (const a of (db.articles || []).slice()) await artPut(a); try { localStorage.setItem(KEY, dbJson()); } catch (e) {} }, 300);
+  }
+  const artsReady = (async () => {
+    let n = 0;
+    for (const a of (db.articles || []).filter(x => x.body.startsWith(ART))) {
+      try { const v = await pTx('readonly', st => st.get('art_' + a.id)); if (typeof v === 'string' && a.body.startsWith(ART)) { a.body = v; aSaved[a.id] = v; n++; } } catch (e) {}
+    }
+    if (n && /^#\/mazameen(\/v\/|\/e\/|$)/.test(location.hash) && typeof route === 'function') try { route(); } catch (e) {}
+    artSoon();
+  })();
+  const posterReady = Promise.all([postersReady, artsReady]);
   const dbJson = () => JSON.stringify(db, function (k, v) {
+    if (k === 'body' && this && this.id && typeof v === 'string' && v.length > 200 && aSaved[this.id] === v) return ART + this.id;
     if (k !== 'poster' || !pOk || typeof v !== 'string' || !v.startsWith('data:') || !this || !this.id) return v;
     const key = 'pp_' + this.id;
     const sig = v.length + v.slice(-24);
@@ -84,8 +117,8 @@
   });
   function save() {
     try { window.dispatchEvent(new Event('ma-data-changed')); } catch (e) {}
-    try { localStorage.setItem(KEY, dbJson()); }
-    catch (e) { alert('⚠️ ڈیٹا محفوظ نہیں ہو سکا — فون میں اس ویب سائٹ کی جگہ بھر گئی ہے۔\nپہلے «بیک اپ» بنا لیں، پھر غیر ضروری پروگراموں کے اشتہار کی تصویریں ہٹائیں۔'); }
+    try { localStorage.setItem(KEY, dbJson()); artSoon(); return true; }
+    catch (e) { alert('⚠️ ڈیٹا محفوظ نہیں ہو سکا — فون میں اس ویب سائٹ کی جگہ بھر گئی ہے۔\nپہلے «بیک اپ» بنا لیں، پھر غیر ضروری پروگراموں کے اشتہار کی تصویریں ہٹائیں۔'); return false; }
   }
   const booksOf = cat => db.books.filter(b => b.cat === cat);
   const loaned = () => db.books.filter(b => b.loan);
@@ -212,6 +245,7 @@
           <span class="actions"><button class="btn gold small" id="btnSumPrice2" type="button">${showGrandPrice ? money(sum(db.books, 'price')) : 'کل قیمت'}</button>${sizeCtl()}</span>
         </div>
         <div class="panel-b">
+          <button class="ma-cat-btn" type="button" onclick="location.hash='#/mazameen'">✍️ میرے مضامین${(db.articles || []).length ? ` (${num(db.articles.length)})` : ''}</button>
           ${total ? '<button class="ma-cat-btn" type="button" onclick="window.MA_CATALOG && MA_CATALOG.open()">📄 PDF کتابچہ — پورا مکتبہ / فن / کتاب</button>' : ''}
           <div class="shelf">
             ${cats().map((c, i) => `<a class="bk" href="#/c/${c.id}">${book3d(esc(c.name), PAL[i % PAL.length])}${pill(booksOf(c.id).length, booksOf(c.id).filter(b => b.loan).length)}</a>`).join('')}
@@ -753,7 +787,7 @@
     const nHits = (db.notes || []).filter(n => { const hay = norm(n.text + ' ' + (n.page || '')); return words.every(w => hay.includes(w)); }).slice(0, 60);
     const bookOf = id => db.books.find(x => x.id === id);
     const notesHtml = nHits.length ? `<section class="panel"><div class="panel-h"><h2>📝 ضروری یادداشتوں میں</h2><span class="crumb">${num(nHits.length)} ملیں</span></div><div class="panel-b"><div class="results">${nHits.map(n => { const b = bookOf(n.book); if (!b) return ''; return `<a class="result" href="#/c/${b.cat}/b/${b.id}/notes"><span class="r-ico" style="font-size:28px;display:grid;place-items:center">${n.img ? '📎' : '📝'}</span><span class="r-txt"><b>${esc(n.text)}</b><span>${esc(b.name)}${(+b.parts || 1) > 1 ? ' · جلد ' + num(n.vol || 1) : ''}${n.page ? ' · صفحہ ' + num(n.page) : ''}</span></span></a>`; }).join('')}</div></div></section>` : '';
-    view.innerHTML = notesHtml + `
+    view.innerHTML = notesHtml + (window.MA_MAZ ? window.MA_MAZ.searchHtml(words) : '') + `
       <section class="panel">
         <div class="panel-h"><h2>تلاش: «${esc(q)}»</h2><span class="crumb">${num(hits.length)} کتب ملیں</span></div>
         <div class="panel-b">
@@ -796,6 +830,8 @@
       if (window.MA_PROG) window.MA_PROG.route(parts.slice(1)); else view.innerHTML = '';
     } else if (parts[0] === 'topics' && window.MA_NOTES && window.MA_NOTES.topicsRoute) {
       renderBar(null); window.MA_NOTES.topicsRoute();
+    } else if (parts[0] === 'mazameen' && window.MA_MAZ) {
+      renderBar(null); window.MA_MAZ.route();
     } else if (parts[0] === 'loans') {
       renderBar(null); pageLoans();
     } else if (parts[0] === 'newcat') {
@@ -854,7 +890,7 @@
   };
   // بیک اپ فائل واٹس ایپ وغیرہ پر بھیجنا
   $('btnShareFile').addEventListener('click', async () => {
-    const json = JSON.stringify(Object.assign({}, db, { brand: undefined, notes: undefined }), null, 1);
+    const json = JSON.stringify(Object.assign({}, db, { brand: undefined, notes: undefined, articles: undefined, artTopics: undefined }), null, 1);
     const fname = fileName();
     try {
       const file = new File([json], fname, { type: 'application/json' });
@@ -915,7 +951,7 @@
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.books)) throw new Error('bad');
       if (db.books.length && !confirm(`اس سے آپ کی موجودہ ${num(db.books.length)} کتب ہٹ کر فائل والی کتب آ جائیں گی۔\nاگر صرف نئی کتب شامل کرنی ہیں تو «کتب شامل کریں» والا بٹن استعمال کریں۔\n\nکیا پھر بھی بدلنا ہے؟`)) { e.target.value = ''; return; }
-      db = normDb(d);
+      db = restoreDb(d);
       if (d.lic && window.MA_LIC) window.MA_LIC.import(d.lic);
       if (d.brand && window.MA_BRAND) window.MA_BRAND.set(d.brand);
       if (d.diary) window.MA_DIARY.set(d.diary);
@@ -969,15 +1005,15 @@
     sig() { let s = ''; try { s = localStorage.getItem('jsm_diary_data') || ''; } catch (e) {} let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
   };
   window.MA_DRIVE_HOST = {
-    version: 'MA#186',
+    version: 'MA#188',
     toast,
     ready: () => posterReady,
-    snapshot: () => ({ books: db.books, cats: db.cats, catNames: db.catNames, loanLog: db.loanLog, progs: db.progs, notes: db.notes, topics: db.topics, lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get() }),
-    replace: d => { db = normDb(d); save(); route(); if (d && d.lic && window.MA_LIC) window.MA_LIC.import(d.lic); if (d && d.brand && window.MA_BRAND) window.MA_BRAND.set(d.brand); if (d && d.diary) window.MA_DIARY.set(d.diary); if (d && d.imgs && window.MA_NOTES) window.MA_NOTES.importImgs(d.imgs); }
+    snapshot: () => ({ books: db.books, cats: db.cats, catNames: db.catNames, loanLog: db.loanLog, progs: db.progs, notes: db.notes, topics: db.topics, articles: db.articles, artTopics: db.artTopics, lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get() }),
+    replace: d => { db = restoreDb(d); save(); route(); if (d && d.lic && window.MA_LIC) window.MA_LIC.import(d.lic); if (d && d.brand && window.MA_BRAND) window.MA_BRAND.set(d.brand); if (d && d.diary) window.MA_DIARY.set(d.diary); if (d && d.imgs && window.MA_NOTES) window.MA_NOTES.importImgs(d.imgs); }
   };
   // میرے پروگرام (programs.js) کے لیے
   window.MA_APP = {
-    db: () => db, save, toast, view, openSheet, capRow, esc, num, newId, todayIso, dmy, waNum, route,
+    db: () => db, save, artPut, artDel, norm, toast, view, openSheet, capRow, esc, num, newId, todayIso, dmy, waNum, route,
     icons: { I_USER, I_PHONE, I_HOME, I_CAL, I_NOTE, IC_MIC }
   };
   document.addEventListener('click', e => {

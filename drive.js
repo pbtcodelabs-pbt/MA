@@ -194,6 +194,7 @@
     return `<div style="text-align:right;font-size:15px;background:#ecfdf5;border-radius:12px;padding:8px 12px;margin-top:8px;line-height:2">
       <div>📚 کتابیں: <b>${nf((data.books || []).length)}</b></div><div>📝 حوالے / یادداشتیں: <b>${nf(notes)}</b></div>
       <div>📷 سکین شدہ صفحات: <b>${nf(scans)}</b></div><div>📁 موضوعات: <b>${nf(topics)}</b> · 📅 پروگرام: <b>${nf(progs)}</b></div>
+      ${(data.articles || []).length ? `<div>✍️ مضامین: <b>${nf(data.articles.length)}</b></div>` : ''}
       <hr style="border:0;border-top:1px dashed #86efac;margin:6px 0">
       <div>☁️ گوگل ڈرائیو (${meta.email ? `<span dir="ltr">${meta.email}</span>` : ''}) ← فولڈر <b dir="ltr">«${FOLDER_NAME}»</b></div>
       <div style="direction:ltr;text-align:left;font:600 13px Arial,sans-serif">📄 ${LATEST_NAME}<br>📄 ${dailyName}<br>🖼️ images/ (${nf(scans)} pages)</div>${pf}</div>`;

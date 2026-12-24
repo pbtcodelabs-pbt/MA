@@ -193,6 +193,13 @@
   .tp-pk label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;border:1px solid #eadfc4;border-radius:10px;padding:6px 8px;background:#fff;font-size:16px;line-height:1.7}
   .tp-pk label input{width:20px;height:20px;accent-color:#14463a;margin-top:6px}
   .tp-pk small{display:block;color:#8a5f16;font-size:13px}
+  /* MA#187 (#895): فولڈر میں کئی سکین صفحات ایک ساتھ */
+  .sc-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sc-it{position:relative;display:grid;gap:4px;border:1.5px solid var(--gilt);border-radius:12px;padding:6px;background:#fffdf6}
+  .sc-it img{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:8px}
+  .sc-it label{display:grid;gap:2px;font-size:13px;color:var(--muted);text-align:center}
+  .sc-it input{width:100%;box-sizing:border-box;text-align:center;min-width:0}
+  .sc-it button{position:absolute;top:2px;left:2px;width:30px;height:30px;border:0;border-radius:50%;background:var(--danger);color:#fff;font-size:15px;line-height:1;cursor:pointer}
   `;
   document.head.appendChild(css);
 
@@ -261,6 +268,7 @@
             <button class="btn nt-add" type="button" data-a="add">＋ نیا حوالہ لکھیں</button>
             <button class="btn ghost" type="button" data-a="send">${I_SHARE} بھیجیں / PDF</button>
             <button class="btn ghost" type="button" data-a="blank">🖨️ خالی صفحہ</button>
+            <a class="btn ghost" href="#/topics" style="grid-column:1 / -1;text-decoration:none">📁 موضوعات کے فولڈر</a>
           </div>
           ${(f.vol || f.when !== 'all' || f.tp) ? `<p class="nt-fnote">دکھائے جا رہے ہیں: ${num(list.length)} حوالے — ${esc(fDesc(b, f))}</p>` : ''}
           <div class="nt-sheet${V > 1 ? ' mv' : ''}"${XC.length ? ` style="--ntc:28px minmax(0,1fr) ${XC.map(c => c.w + 'px').join(' ')}${V > 1 ? ' 32px' : ''} 42px 36px"` : ''}>
@@ -723,6 +731,7 @@
           <div class="nt-book"><b>${esc(t.name)}</b><small>${num(L.length)} حوالے · ${num(new Set(L.map(n => n.book)).size)} کتب · ${num(L.filter(n => n.img).length)} تصاویر</small></div>
           <div class="nt-acts">
             <button class="btn nt-add" type="button" data-a="pick">＋ پہلے سے لکھے حوالے اس میں جوڑیں</button>
+            <button class="btn nt-add" type="button" data-a="scan">📷 سکین صفحات اس فولڈر میں ڈالیں</button>
             <button class="btn" type="button" data-a="write">✍️ نیا حوالہ لکھیں</button>
             <a class="btn nt-add" href="#/topics/${t.id}/g" style="text-decoration:none">🖼️ سب حوالے دیکھیں / چن کر بھیجیں</a>
             <button class="btn" type="button" data-a="send">${I_SHARE} بھیجیں / PDF</button>
@@ -740,6 +749,7 @@
       const k = a.dataset.a;
       if (k === 'pick') pickNotes(t);
       else if (k === 'write') pickBook(bk2 => { presetTopic = t.id; openForm(bk2, null, volOf[bk2.id] || 1); presetTopic = ''; });
+      else if (k === 'scan') pickBook(bk2 => openScans(t, bk2));   // MA#187 (#895)
       else if (k === 'send') openSend(pseudo, { list: topicNotes(t.id), imgs: true });
       else if (k === 'ren') { newTopic(t); topicPage(t); }
       else if (k === 'del') { if (!confirm(`«${t.name}» فولڈر حذف کریں؟\nحوالے اپنی کتابوں میں رہیں گے، صرف فولڈر ہٹے گا۔`)) return; const d = H().db(); d.topics = topics().filter(x => x.id !== t.id); notes().forEach(x => { if (inTopic(x, t.id)) x.topics = x.topics.filter(y => y !== t.id); }); H().save(); toast('فولڈر حذف ہو گیا'); location.hash = '#/topics'; }
@@ -859,6 +869,85 @@
       });
       H().save(); close(); toast(`فولڈر میں ${num(topicNotes(t.id).length)} حوالے`); topicPage(t);
     };
+  }
+  // ===== MA#187 (ہیلپ ڈیسک #895): موضوع کے فولڈر میں ایک ہی بار میں کئی سکین صفحات — ہر صفحہ اسی کتاب کا ایک حوالہ بنتا ہے (بیک اپ، PDF اور شیئرنگ پہلے کی طرح) =====
+  function openScans(t, b) {
+    const V = vols(b), items = [];   // { blob, url, page, own } — own: صفحہ نمبر خود لکھا
+    let busy = false, closed = false;
+    const { wrap, close } = H().openSheet('سکین صفحات ڈالیں', `
+      <form class="sheet-b nt-form" id="scForm" novalidate>
+        <p class="hint center" style="margin:0">📁 ${esc(t.name)} · 📖 ${esc(b.name)}</p>
+        <div class="nt-att"><div class="row">
+          <button type="button" class="btn" data-p="cam">📷 کیمرے سے سکین</button>
+          <button type="button" class="btn ghost" data-p="gal">🖼️ گیلری سے (کئی ایک ساتھ)</button></div></div>
+        <input type="file" id="scCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="scGal" accept="image/*" multiple hidden>
+        <div class="sc-list" id="scList"></div>
+        ${V > 1 ? `<div class="nt-f2"><label>جلد نمبر <small>(1 سے ${num(V)})</small><input id="scVol" inputmode="numeric" autocomplete="off" dir="ltr" value="${volOf[b.id] || 1}"></label></div>` : ''}
+        <label class="nt-lb">حوالہ / عبارت <small>(سب صفحات پر یہی لکھا جائے گا، بعد میں بدل سکتے ہیں)</small>
+          <textarea id="scText">${esc(t.name)}</textarea></label>
+        <p class="nt-err" id="scErr" role="alert"></p>
+        <button class="btn save" type="submit" id="scOk" disabled>💾 محفوظ کریں</button>
+      </form>`, () => { closed = true; items.forEach(x => URL.revokeObjectURL(x.url)); });
+    const err = $(wrap, '#scErr'), ok = $(wrap, '#scOk'), list = $(wrap, '#scList');
+    const latin = s => String(s || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+    const nextPg = p => /^\d+$/.test(latin(p)) ? String(+latin(p) + 1) : '';
+    const fill = () => { items.forEach((x, i) => { if (i && !x.own) x.page = nextPg(items[i - 1].page); }); };
+    const btnTxt = () => { ok.disabled = busy || !items.length; ok.textContent = busy ? 'تیار ہو رہا ہے…' : items.length ? `💾 ${num(items.length)} صفحات محفوظ کریں` : '💾 محفوظ کریں'; };
+    const draw = () => {
+      fill();
+      list.innerHTML = items.map((x, i) => `<div class="sc-it"><img src="${x.url}" alt="صفحہ ${i + 1}"><label>صفحہ نمبر<input data-pg="${i}" inputmode="numeric" autocomplete="off" dir="ltr" value="${esc(x.page)}"></label><button type="button" data-rm="${i}" aria-label="یہ صفحہ ہٹائیں">✕</button></div>`).join('');
+      btnTxt();
+    };
+    const add = async files => {
+      if (busy || !files.length) return;
+      busy = true; err.textContent = ''; btnTxt(); let bad = 0;
+      for (const f of files) {
+        const u = URL.createObjectURL(f);
+        try { const blob = await processImage(u, 0, true); if (!blob) throw 0; if (closed) return; items.push({ blob, url: URL.createObjectURL(blob), page: '', own: false }); }
+        catch (e) { bad++; }
+        finally { URL.revokeObjectURL(u); }
+        if (closed) return;
+        draw();
+      }
+      busy = false; btnTxt();
+      if (bad) err.textContent = `${num(bad)} تصاویر نہیں کھل سکیں`;
+    };
+    ['#scCam', '#scGal'].forEach(s => { $(wrap, s).onchange = e => { const L = [...e.target.files]; e.target.value = ''; add(L); }; });
+    wrap.addEventListener('click', e => {
+      const p = e.target.closest('[data-p]')?.dataset.p, rm = e.target.closest('[data-rm]');
+      if (p === 'cam') $(wrap, '#scCam').click();
+      if (p === 'gal') $(wrap, '#scGal').click();
+      if (rm && !busy) { const [x] = items.splice(+rm.dataset.rm, 1); if (x) URL.revokeObjectURL(x.url); draw(); }
+    });
+    // پہلے صفحے کا نمبر لکھیں تو اگلے صفحات کے نمبر خود بھر جاتے ہیں
+    list.addEventListener('input', e => {
+      const i = e.target.dataset.pg; if (i === undefined) return;
+      items[+i].page = e.target.value.trim(); items[+i].own = !!items[+i].page; fill();
+      list.querySelectorAll('[data-pg]').forEach(x => { if (x !== e.target) x.value = items[+x.dataset.pg].page; });
+    });
+    $(wrap, '#scForm').addEventListener('submit', async e => {
+      e.preventDefault(); if (busy || !items.length) return;
+      const text = $(wrap, '#scText').value.trim() || t.name, v = V > 1 ? parseInt(latin($(wrap, '#scVol').value), 10) : 1;
+      if (V > 1 && !(v >= 1 && v <= V)) { err.textContent = `جلد نمبر 1 سے ${V} تک لکھیں`; $(wrap, '#scVol').focus(); return; }
+      busy = true; btnTxt(); err.textContent = '';
+      const L = items.slice(), now = Date.now(); let done = 0;
+      for (const x of L) {
+        const id = H().newId();
+        try { await imgPut(id, x.blob); } catch (_) { break; }
+        notes().push({ id: H().newId(), book: b.id, vol: v, text, page: latin(x.page), img: id, ts: now + done, tord: now + done, topics: [t.id] });
+        done++;
+      }
+      busy = false;
+      if (done) { H().save(); volOf[b.id] = v; saveVol(); if (location.hash === '#/topics/' + t.id) topicPage(t); }
+      if (done < L.length) {
+        if (!closed) { items.splice(0, done).forEach(x => URL.revokeObjectURL(x.url)); draw(); err.textContent = `${num(done)} صفحات محفوظ ہوئے، باقی نہیں ہو سکے — فون میں جگہ دیکھیں`; }
+        return;
+      }
+      if (!closed) close();
+      toast(`فولڈر میں ${num(done)} سکین صفحات محفوظ ہو گئے`);
+      try { window.MA_DRIVE && window.MA_DRIVE.scanWarn && window.MA_DRIVE.scanWarn(); } catch (x) {}
+    });
   }
   function pickBook(cb) {
     const { wrap, close } = H().openSheet('کس کتاب کا حوالہ؟', `
