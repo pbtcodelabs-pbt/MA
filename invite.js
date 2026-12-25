@@ -1,6 +1,6 @@
 /* میرا مکتبہ — 🤝 دعوت کا نظام (MA#191، مالک کا حکم، 24 دسمبر 2026: «ایک مہینہ فری والا نظام جو مدرسہ میں ہے وہ یہاں بھی»)
    اپنا کوڈ = MA ID کے 5 ہندسے۔ نئے بندے کا پہلا پیکج لگتے ہی سرور (AIO worker mdRef*) بلانے والے کو خود 30 دن دیتا ہے؛ نئے کو کچھ نہیں، کوئی حد نہیں۔
-   «ایپ شیئر» (پوسٹر + لنک + کوڈ) سب کے لیے؛ «دعوتی میسج» صرف وہ بنائے جس کا پیکج چل رہا ہو۔ ہوم اور maktaba.html دونوں میں چلتی ہے۔
+   «ایپ شیئر» (پوسٹر + لنک + کوڈ) سب کے لیے؛ «دعوتی میسج» اور 30 دن صرف ممبر کو — جس نے کم از کم ایک پیکج لیا ہو، چل رہا ہو یا ختم (MA#194، مالک کا پکا حکم: صرف سائن اپ پر کبھی نہیں؛ سرور REF_SUB)۔ ہوم اور maktaba.html دونوں میں چلتی ہے۔
    کلیدیں: maIdV1 (account.js — refc / refst / refn)، maRefV1 (لنک سے آیا کوڈ)، maRefMeV1 (سرور کی آخری گنتی) */
 (function () {
   'use strict';
@@ -64,7 +64,8 @@
   const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   // پرانے کوڈ والے گاہک کی آخری تاریخ — سرور انعام کے دن اسی سے آگے جوڑے
   const exp0 = () => { const s = lic(); return s.exp && s.code !== 'SRV' ? new Date(s.exp + 'T23:59:00').getTime() || 0 : 0; };
-  const subOk = () => { const s = lic(), r = jget(KM) || {}; return !s.blk && (!!r.sub || !!(s.exp && s.exp >= today())); };
+  const subOk = () => { const s = lic(), r = jget(KM) || {}; return !s.blk && (!!r.sub || !!(s.exp && s.exp >= today())); };   // r.sub = سرور کا فیصلہ (پیکج ختم ہو تب بھی ممبر)
+  const ended = () => { const s = lic(); return !!s.exp && s.exp < today(); };
   async function post(b) { const r = await fetch(W + '/aioid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); return r.json(); }
 
   /* ---------- لنک (?ref=) سے آیا کوڈ ---------- */
@@ -139,7 +140,7 @@
   function form() {
     if (!me().id) { toast(prof().name ? '📶 پہلے آپ کی MA ID بننی ضروری ہے — انٹرنیٹ چالو کر کے «مکتبہ» کھولیں' : 'پہلے «مکتبہ» کھول کر سائن اپ کریں'); return; }
     if (!subOk()) {
-      const o = sheet(X + '<h3>🔒 ابھی بند ہے</h3><div class="tx">«دعوتی میسج بنائیں» آپ کا اپنا پیکج لگتے ہی خود کھل جائے گا۔<br>تب تک «ایپ شیئر کریں» سے لنک بھیجیں — آپ کا دعوتی کوڈ اس میں بھی ہوتا ہے۔</div><button type="button" class="b" data-r="pk">📦 پیکج دیکھیں</button><button type="button" class="b w" data-r="sh">📲 ایپ شیئر کریں</button>');
+      const o = sheet(X + '<h3>🔒 ابھی بند ہے</h3><div class="tx">«دعوتی میسج بنائیں» آپ کا پہلا پیکج لگتے ہی ہمیشہ کے لیے کھل جائے گا۔ پھر ہر دوست کے پہلے پیکج پر آپ کو ' + DAYS + ' دن مفت۔<br>تب تک «ایپ شیئر کریں» سے لنک بھیجیں — آپ کا دعوتی کوڈ اس میں بھی ہوتا ہے۔</div><button type="button" class="b" data-r="pk">📦 پیکج دیکھیں</button><button type="button" class="b w" data-r="sh">📲 ایپ شیئر کریں</button>');
       o.querySelector('[data-r=pk]').onclick = () => { o.remove(); if (window.MA_LIC && window.MA_LIC.gate) window.MA_LIC.gate(); else location.href = 'maktaba.html?buy=1'; };
       o.querySelector('[data-r=sh]').onclick = () => { o.remove(); window.MA_APPSHARE && window.MA_APPSHARE(); };
       return;
@@ -226,8 +227,12 @@
     };
     return true;
   }
-  const card = () => '<button type="button" class="maInvC" data-appshare><b>🎁 دوستوں کو دعوت دیں، ' + DAYS + ' دن مفت پائیں!</b>ان کا پہلا پیکج لگتے ہی آپ کی سبسکرپشن میں ' + DAYS + ' دن خود بخود جڑ جائیں گے</button>';
+  const card = () => !subOk() ? '<button type="button" class="maInvC" data-appshare><b>🤝 دوستوں کو ایپ کا لنک بھیجیں</b>' + DAYS + ' دن مفت والا انعام پیکج لینے والے ممبر کو ملتا ہے۔ پہلے اپنا پہلا پیکج لیں، پھر ہر دوست کے پہلے پیکج پر آپ کو ' + DAYS + ' دن مفت</button>'
+    : ended() ? '<button type="button" class="maInvC" data-mainvite><b>🎁 ابھی پیسے نہیں؟ کوئی بات نہیں</b>ایک دوست کو دعوت دیں۔ وہ پہلا پیکج لے تو آپ کی ایپ ' + DAYS + ' دن کے لیے مفت کھل جائے گی<b>📨 دعوتی میسج بنائیں</b></button>'
+    : '<button type="button" class="maInvC" data-appshare><b>🎁 دوستوں کو دعوت دیں، ' + DAYS + ' دن مفت پائیں!</b>ان کا پہلا پیکج لگتے ہی آپ کی سبسکرپشن میں ' + DAYS + ' دن خود بخود جڑ جائیں گے</button>';
   function paint() {   // ہوم کی ایک چھوٹی سطر — صرف کوئی آیا ہو تب
+    const sm = document.querySelector('.share-me.inv small'); if (sm) sm.textContent = subOk() ? 'دوست کے پہلے پیکج پر ' + DAYS + ' دن مفت' : 'پیکج لینے والے ممبر کے لیے';
+    document.querySelectorAll('.maInvC').forEach(c => { const h = card(); if (c.__h !== h) { const d = document.createElement('div'); d.innerHTML = h; d.firstChild.__h = h; c.replaceWith(d.firstChild); } });   // سرور کا جواب آتے ہی کارڈ تازہ
     const el = document.getElementById('maRefLine'), r = jget(KM); if (!el) return;
     const n = r && r.list ? r.list.length : 0; el.hidden = !n; if (n) el.textContent = '🤝 آپ کی دعوت سے ' + n + ' دوست آئے' + (r.days ? ' — ' + r.days + ' دن مفت ملے' : '');
     el.onclick = () => list();
