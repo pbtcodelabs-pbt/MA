@@ -168,9 +168,10 @@
   // ---------- سائن اپ ----------
   /* MA#191 (مالک کا حکم — «مدرسہ جیسا دعوت کا نظام»): P = دعوتی میسج سے آئی معلومات (خانے بھرے، دعوت والی ID بند)؛ ورنہ کوڈ کا اختیاری خانہ */
   function showSignup(P) {
+    if (me().mv) return mvWait();
     P = P && P.ref ? P : null;
     show(`<div class="maa-box">${head('نیا اکاؤنٹ', P ? 'اپنی معلومات دیکھ لیں، ضرورت ہو تو درست کریں' : 'پہلی بار اپنی معلومات لکھیں — صرف ایک بار')}
-      ${P ? `<div class="maa-info">🤝 دعوت دینے والے: <b>${esc(P.by || '')}</b><br>🆔 دعوتی ID: <b dir="ltr">MA${esc(P.ref)}</b> 🔒</div>` : '<button type="button" class="maa-b" id="maInv">📨 دعوتی میسج سے سائن اپ کریں</button>'}
+      ${P ? `<div class="maa-info">🤝 دعوت دینے والے: <b>${esc(P.by || '')}</b><br>🆔 دعوتی ID: <b dir="ltr">MA${esc(P.ref)}</b> 🔒</div>` : '<button type="button" class="maa-b" id="maMv">🔄 نیا موبائل؟ پرانا اکاؤنٹ واپس لائیں</button><button type="button" class="maa-b" id="maInv">📨 دعوتی میسج سے سائن اپ کریں</button>'}
       <label class="maa-l"><span>نام</span><input class="maa-in" id="maN" autocomplete="off" placeholder="اپنا نام لکھیں"></label>
       <label class="maa-l"><span>موبائل نمبر</span><input class="maa-in n" id="maM" inputmode="tel" autocomplete="off" placeholder="03XX-XXXXXXX" maxlength="15"></label>
       ${districtHtml}
@@ -181,7 +182,7 @@
       <button type="button" class="maa-b ok" id="maGo">✅ سائن اپ کریں</button>
     </div>`);
     if (P) { $(ov, '#maN').value = P.name || ''; $(ov, '#maM').value = P.mob || ''; }
-    else $(ov, '#maInv').onclick = showPaste;
+    else { $(ov, '#maInv').onclick = showPaste; $(ov, '#maMv').onclick = () => mvForm(); }
     districtBlock(ov, (P && P.dist) || '');
     const msg = $(ov, '#maMsg'), bad = (id, t) => { const e = $(ov, id); if (e) { e.classList.add('need'); e.focus(); } msg.className = 'maa-m'; msg.textContent = t; return false; };
     ov.querySelectorAll('.maa-in').forEach(i => i.addEventListener('input', () => i.classList.remove('need')));
@@ -196,12 +197,93 @@
       if (rc && rc.length !== 5) return bad('#maR', 'دعوت کا کوڈ 5 ہندسوں کا ہوتا ہے — درست کریں یا خالی چھوڑ دیں');
       if (rc) { const m1 = me(); m1.refc = rc; saveMe(m1); }
       const b = $(ov, '#maGo'); b.disabled = true;
+      /* MA#195: ایک موبائل نمبر = ایک MA ID — پہلے سے ہو تو نیا اکاؤنٹ نہیں، پرانا واپس */
+      try { const h = await post('/aioid', { op: 'mvhas', app: 'MA', mobile: mob10(mob), dev: 'mvhas-check' }); if (h && h.used) { mvForm(mob); return; } } catch (e) {}
       const salt = Math.random().toString(36).slice(2, 12);
       jset(PK, { name: name.slice(0, 60), mobile: '0' + mob10(mob), district: dis, salt, ph: await sha(salt + ':' + p1), at: Date.now() });
       sset(SK, '1');
       reg();
       showBioOffer();
     };
+  }
+  /* ———— 🔄 MA#195 (مالک کا حکم، 25 دسمبر 2026 — «موبائل بدلے، کھو جائے یا ٹوٹ جائے تو باقی دن سارے واپس») ———— نمونہ مدرسہ MD#227 / MD#275:
+     پرانا موبائل نمبر + MA ID (یاد نہ ہو تو خالی) → سرور `mvreq` → نئے فون پر 4 ہندسوں کا تصدیقی نمبر → مالک ہیلپ ڈیسک «📲 نیا موبائل» میں منظور → `mvst` → وہی ID، نام، باقی دن۔
+     وہی فون (ایپ دوبارہ لگائی) ہو تو سرور `same` کہتا ہے، منظوری نہیں۔ صرف ID + نمبر پر خود نہ کھولیں — دعوتی میسج میں ID لکھی ہوتی ہے، کوئی بھی دوست پیکج لے جاتا */
+  let mvT = 0;
+  function mvForm(mob) {
+    const own = prof(), has = !!mob; mob = mob || (own && own.mobile) || '';
+    show(`<div class="maa-box">${has ? head('☝️ اس نمبر پر اکاؤنٹ پہلے سے ہے', 'ایک موبائل نمبر پر ایک ہی اکاؤنٹ بنتا ہے۔ اپنا پرانا اکاؤنٹ یہیں لے آئیں، باقی دن بھی ساتھ آئیں گے') : head('🔄 پرانا اکاؤنٹ واپس لائیں', 'پیکج کے جتنے دن باقی ہیں، سب اسی موبائل پر آ جائیں گے')}
+      <label class="maa-l"><span>سائن اپ والا موبائل نمبر</span><input class="maa-in n" id="maM" inputmode="tel" autocomplete="off" placeholder="03XX-XXXXXXX" maxlength="15" value="${esc(mob)}"></label>
+      <label class="maa-l"><span>MA ID (یاد نہ ہو تو خالی چھوڑ دیں)</span><input class="maa-in n" id="maI" inputmode="numeric" autocomplete="off" placeholder="12345" maxlength="7" value="${esc((/\d{5}/.exec(me().id || '') || [''])[0])}"></label>
+      <div class="maa-m" id="maMsg"></div>
+      <button type="button" class="maa-b ok" id="maGo">🔄 اکاؤنٹ واپس لائیں</button>
+      <button type="button" class="maa-lk" id="maBack">${own ? (me().dup ? '✏️ نمبر غلط ہے؟ درست کریں' : 'بند کریں') : 'واپس — نیا اکاؤنٹ'}</button></div>`);
+    const msg = $(ov, '#maMsg'), go = $(ov, '#maGo');
+    $(ov, '#maBack').onclick = () => { if (own) hide(); else showSignup(); };
+    if (own && me().dup) $(ov, '#maBack').onclick = () => { const m = me(); delete m.dup; saveMe(m); try { localStorage.removeItem(PK); } catch (e) {} showSignup(); };   // نمبر غلط لکھا تھا: دوبارہ سائن اپ
+    go.onclick = async () => {
+      const mb = $(ov, '#maM').value, i = digits($(ov, '#maI').value);
+      if (!mobOk(mb)) { msg.textContent = 'موبائل نمبر درست لکھیں — مثلاً 0300-1234567'; return; }
+      if (i && i.length !== 5) { msg.textContent = 'MA ID کے 5 ہندسے لکھیں، یا خالی چھوڑ دیں'; return; }
+      if (navigator.onLine === false) { msg.textContent = '📶 انٹرنیٹ چالو کر کے دوبارہ دبائیں'; return; }
+      go.disabled = true; msg.textContent = '⏳';
+      let r = null; try { r = await post('/aioid', { op: 'mvreq', app: 'MA', mobile: mob10(mb), aio: i ? 'MA' + i : '', dev: devKey(mob10(mb)), fp: fpv(), name: 'نیا موبائل' }); } catch (e) {}
+      go.disabled = false;
+      if (r && r.ok) { const m = me(); m.mv = { mob: '0' + mob10(mb), c: r.code || '' }; saveMe(m); if (r.same) { mvPoll(); return; } mvWait(); return; }
+      const w = r && r.reason;
+      msg.textContent = w === 'no_match' ? 'اس نمبر پر کوئی اکاؤنٹ نہیں ملا — وہی نمبر لکھیں جس سے سائن اپ کیا تھا' : w === 'bad_id' ? 'یہ ID اس نمبر کی نہیں — ID درست کریں یا خالی چھوڑ دیں' : w === 'wait' ? 'بہت بار کوشش ہو گئی — ایک گھنٹے بعد دوبارہ' : '⚠️ جواب نہیں ملا — دوبارہ دبائیں';
+    };
+  }
+  function mvWait() {
+    const v = me().mv || {};
+    show(`<div class="maa-box">${head('✅ درخواست پہنچ گئی', 'منظوری ملتے ہی یہ صفحہ خود کھل جائے گا')}
+      <div class="maa-info" style="text-align:center">📱 <b dir="ltr">${esc(mobShow(v.mob))}</b>${v.c ? `<br>آپ کا تصدیقی نمبر<br><b dir="ltr" style="font:900 38px/1.4 Arial,sans-serif;letter-spacing:8px">${esc(v.c)}</b><br>ہماری طرف سے کال یا میسج آئے تو یہ نمبر بتا دیں` : ''}</div>
+      <div class="maa-m" id="maMsg"></div>
+      <button type="button" class="maa-b ok" id="maGo">🔄 ابھی دیکھیں</button>
+      <button type="button" class="maa-lk" id="maHd">💬 جلدی ہے؟ ہیلپ ڈیسک کو لکھیں</button>
+      <button type="button" class="maa-lk" id="maBack">درخواست چھوڑیں</button></div>`);
+    $(ov, '#maGo').onclick = () => mvPoll(true);
+    $(ov, '#maHd').onclick = () => { const t = '🔄 نیا موبائل — پرانا اکاؤنٹ واپس چاہیے۔ نمبر: ' + (v.mob || '') + (v.c ? ' · تصدیقی نمبر: ' + v.c : ''); try { window.PBTHelp.open({ app: 'MA', phone: v.mob || '', lang: 'ur', text: t }); } catch (e) { $(ov, '#maMsg').textContent = 'ہیلپ ڈیسک کے لیے انٹرنیٹ چالو کریں'; } };
+    $(ov, '#maBack').onclick = () => { clearTimeout(mvT); const m = me(); delete m.mv; saveMe(m); if (prof()) hide(); else showSignup(); };
+    mvPoll();
+  }
+  async function mvPoll(tap) {
+    clearTimeout(mvT); const m = me(); if (!m.mv) return;
+    let r = null; try { r = await post('/aioid', { op: 'mvst', app: 'MA', dev: m.dev }); } catch (e) {}
+    if (!me().mv) return;
+    if (r && r.ok && r.id) { mvDone(r); return; }
+    const g = $(ov, '#maMsg');
+    if (g) g.textContent = r && r.reason === 'none' ? 'یہ درخواست منظور نہیں ہوئی — «درخواست چھوڑیں» دبا کر دوبارہ بھیجیں' : tap ? (r ? 'ابھی منظوری نہیں ملی — یہ صفحہ کھلا رکھیں' : '📶 انٹرنیٹ چالو رکھیں') : '';
+    mvT = setTimeout(mvPoll, 8000);
+  }
+  /* ID، نام، ضلع، باقی دن اس فون پر؛ پن نیا (پرانا پن کہیں محفوظ نہیں ہوتا) */
+  function mvDone(r) {
+    const m = me(), old = prof(); m.id = r.id; m.at = r.at || Date.now(); m.mvNew = 1; ['mv', 'dup', 'out', 'celeExp', 'refc'].forEach(k => delete m[k]); saveMe(m);
+    try { if (r.at && !localStorage.getItem('maktaba-aziz-trial')) localStorage.setItem('maktaba-aziz-trial', iso(new Date(r.at))); } catch (e) {}   // نیا فون = نیا ٹرائل نہیں
+    const P = { name: r.name || (old && old.name) || 'MA', mobile: '0' + mob10(r.mobile), district: String(r.district || '').split(' · ')[0] };
+    if (old) { Object.assign(old, P); jset(PK, old); hide(); paintAll(); check(true); return; }
+    show(`<div class="maa-box">${head('✅ ' + esc(P.name), 'آپ کا اکاؤنٹ مل گیا۔ اب اس موبائل کے لیے نیا پن بنائیں')}
+      <div class="maa-info" style="text-align:center">🆔 MA ID: <b dir="ltr">${esc(r.id)}</b></div>
+      <input class="maa-in n" id="maP" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="نیا پن">
+      <input class="maa-in n" id="maP2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="نیا پن دوبارہ">
+      <div class="maa-m" id="maMsg"></div>
+      <button type="button" class="maa-b ok" id="maGo">✅ ایپ کھولیں</button></div>`);
+    $(ov, '#maGo').onclick = async () => {
+      const a = digits($(ov, '#maP').value), b = digits($(ov, '#maP2').value), g = $(ov, '#maMsg');
+      if (a.length < 4 || a.length > 6) { g.textContent = 'پن 4 سے 6 ہندسوں کا ہو'; return; }
+      if (a !== b) { g.textContent = 'دونوں پن ایک جیسے نہیں'; return; }
+      const salt = Math.random().toString(36).slice(2, 12);
+      jset(PK, Object.assign(P, { salt, ph: await sha(salt + ':' + a), at: Date.now() })); sset(SK, '1');
+      hide(); paintAll(); await check(true);
+    };
+  }
+  function mvCard(days, life) {
+    const o = document.createElement('div'); o.id = 'maMvOk'; o.className = 'maOv';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(3,37,30,.86);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+    o.innerHTML = `<div style="background:#fff;color:#14463a;border-radius:22px;max-width:380px;width:100%;padding:20px 18px;text-align:center;font-family:inherit;line-height:2.1;font-size:17px"><div style="font-size:24px;color:#0e6b4f">✅ آپ کا اکاؤنٹ واپس آ گیا</div>
+      🆔 MA ID: <b dir="ltr">${esc(me().id)}</b><br>${life ? '♾️ لائف ٹائم پیکج' : days > 0 ? `⏳ پیکج کے <b>${days}</b> دن باقی — سب محفوظ` : 'اس اکاؤنٹ پر ابھی کوئی پیکج نہیں چل رہا'}<br><span style="font-size:15px;color:#475569">📚 کتابیں واپس لانے کے لیے ایپ میں «بیک اپ» سے اپنی پرانی فائل لگائیں</span>
+      <button type="button" style="display:block;margin:10px auto 0;padding:7px 34px;border:0;border-radius:999px;background:#14463a;color:#fff;font:inherit;font-size:18px;cursor:pointer">ٹھیک ہے</button></div>`;
+    o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o);
   }
   /* دعوتی میسج پیسٹ → سائن اپ کے خانے خود بھر جائیں */
   function showPaste() {
@@ -349,11 +431,12 @@
   async function post(path, body) { const r = await fetch(W + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); }
   let regBusy = false;
   async function reg() {
-    const p = prof(), m = me(); if (!p || m.id || regBusy || navigator.onLine === false) return;
+    const p = prof(), m = me(); if (!p || m.id || m.mv || m.dup || regBusy || navigator.onLine === false) return;
     regBusy = true;
     try {
       const r = await post('/aioid', { op: 'reg', app: 'MA', dev: devKey(p.mobile), fp: fpv(), name: p.name.length < 2 ? p.name + ' MA' : p.name, mobile: p.mobile, gmail: '', district: districtWire(p.district) });
       if (r && r.ok && r.id) { const m2 = me(); m2.id = r.id; m2.at = Date.now(); saveMe(m2); paintAll(); check(true); INV.tick(true); }
+      else if (r && r.reason === 'mobile_used') { const m2 = me(); m2.dup = 1; saveMe(m2); const s = window.MA_LIC && window.MA_LIC.status(); if (!s || s.mode !== 'paid') { const w = document.getElementById('maWel'); if (w) w.remove(); mvForm(p.mobile); } paintAll(); }   // سائن اپ آف لائن ہوا تھا
     } catch (e) {}
     regBusy = false;
   }
@@ -379,8 +462,8 @@
     } catch (e) {}
   }
   function celebrate(exp, life, days, amt) {
-    /* MA#192: مالک نے «پیسے مل گئے» دبایا تو رقم کی تصدیق، «میری طرف سے» دبایا تو تحفہ — گاہک کو پوچھنا نہ پڑے */
-    const got = parseInt(amt, 10) || 0, note = /مفت/.test(amt || '') ? '🎁 یہ پیکج آپ کے لیے تحفہ ہے — کوئی رقم نہیں بھیجنی' : got > 0 ? '💰 آپ کی رقم مل گئی: <bdi>' + rs(got) + '</bdi> — شکریہ' : '';
+    /* MA#192: مالک نے «پیسے مل گئے» دبایا تو رقم کی تصدیق — گاہک کو پوچھنا نہ پڑے */
+    const got = parseInt(amt, 10) || 0, note = got > 0 ? '💰 آپ کی رقم مل گئی: <bdi>' + rs(got) + '</bdi> — شکریہ' : '';
     try {
       const o0 = document.getElementById('maCele'); if (o0) o0.remove();
       const o = document.createElement('div'); o.id = 'maCele';
@@ -400,6 +483,9 @@
     try {
       const r = await post('/entclaim', { app: 'MA', kind: 'a', aio: m.id, adev: m.dev, dev: m.dev });
       const L = window.MA_LIC;
+      if (r && r.reason === 'moved') { const m2 = me(); if (!m2.out) { m2.out = 1; saveMe(m2); } if (L && L.srvRevoke) L.srvRevoke(true); }   // ID نئے موبائل پر چلی گئی — یہ فون بند
+      else if (r && (r.ok || r.reason === 'revoked') && me().out) { const m2 = me(); delete m2.out; saveMe(m2); }
+      if (r && me().mvNew && r.reason !== 'moved') { const m2 = me(); delete m2.mvNew; if (r.ok && r.active) m2.celeExp = r.life ? '2099-12-31' : iso(new Date(r.exp)); saveMe(m2); mvCard(r.ok && r.active ? Math.max(0, Math.round((new Date(iso(new Date(r.exp)) + 'T00:00:00') - new Date(iso(new Date()) + 'T00:00:00')) / 864e5) + 1) : 0, !!(r.ok && r.life)); }
       if (r && r.ok && r.active) {
         const exp = r.life ? '2099-12-31' : iso(new Date(r.exp));
         const m2 = me();
@@ -424,6 +510,7 @@
     const m = me(), p = prof(); if (!p) return '';
     let st = '';
     try { const s = window.MA_LIC && window.MA_LIC.status(); if (s && s.mode === 'paid') st = `<div class="s">✅ پیکج چالو — ${s.left} دن باقی</div>`; } catch (e) {}
+    if (!m.id && m.dup) return '<div class="maIdCard"><div class="r"><span class="t">اس نمبر پر MA ID پہلے سے ہے</span><button type="button" data-ma="mv">🔄 یہاں لائیں</button></div></div>';
     if (!m.id) return `<div class="maIdCard" title="آئی ڈی انٹرنیٹ سے بنتی ہے"><div class="r"><span class="t">🆔 MA ID</span><span class="t">⏳ بن رہی ہے — انٹرنیٹ چالو رکھیں</span><button type="button" data-ma="refresh">🔄</button></div></div>`;
     return `<div class="maIdCard" dir="rtl"><div class="r"><span class="t">🆔 MA ID</span><b class="i">${esc(m.id)}</b><button type="button" data-ma="copy">📋</button><button type="button" class="o" data-ma="refresh">🔄</button>${withMore ? '<button type="button" class="o" data-ma="acct">🔐</button>' : ''}</div>${st}</div>`;
   }
@@ -433,6 +520,7 @@
   let selPkg = '1y', choose = false, payForm = false;   // choose: درخواست کے بعد دوسرا پیکج چننا؛ payForm: «پیسے بھیج دیے» کا خانہ کھلا
   const wantPkg = () => { const w = me().want; return w && w.pkg ? PKGS.find(x => 'ma-' + x[0] === w.pkg) || null : null; };
   function pkgBoxHtml(msg) {
+    if (me().out) return `<div class="maPkg"><div class="h">📲 آپ کا اکاؤنٹ نئے موبائل پر چل رہا ہے</div><div class="n">ایک پیکج ایک ہی موبائل پر چلتا ہے۔ اس موبائل کا ریکارڈ محفوظ ہے۔</div><button type="button" class="maa-b ok" data-ma="mv">🔄 اسی موبائل پر واپس لائیں</button></div>`;
     const w = wantPkg();
     if (w && !choose) return payBoxHtml(w, msg) + INV.card();
     return `<div class="maPkg"><div class="h">📩 پیکج منگوائیں</div>
@@ -531,6 +619,7 @@
         if (a === 'copy') { const id = me().id || ''; const done = () => { const t = b.textContent; b.textContent = '✅'; setTimeout(() => { b.textContent = t; }, 1500); }; try { navigator.clipboard.writeText(id).then(done, () => prompt('Copy', id)); } catch (e) { prompt('Copy', id); } }
         else if (a === 'refresh') { b.disabled = true; b.textContent = '⏳'; last = 0; (me().id ? check(true) : reg()).then(() => { paintAll(); try { window.MA_LIC && window.MA_LIC.refresh && window.MA_LIC.refresh(true); } catch (e) {} }); setTimeout(() => { b.disabled = false; b.textContent = '🔄'; }, 4000); }
         else if (a === 'acct') showSettings();
+        else if (a === 'mv') { if (me().mv) mvWait(); else mvForm(); }
         else if (a === 'want') sendWant(root);
         else if (a === 'other') { choose = true; selPkg = (wantPkg() || ['1y'])[0]; drawPkg(root); }
         else if (a === 'payopen') { payForm = true; drawPkg(root); }
@@ -565,12 +654,13 @@
     const g = document.getElementById('licOv'); if (g) { const a = g.querySelector('#maIdSlot'); if (a) { const h = idCardHtml(false); if (a.__h !== h) { a.__h = h; a.innerHTML = h; wire(a); } } }
   }
 
-  window.MA_ACC = { mount, settings: showSettings, profile: prof, id: () => me().id || '', check: () => check(true) };
+  window.MA_ACC = { mount, settings: showSettings, profile: prof, id: () => me().id || '', out: () => !!me().out, check: () => check(true) };
 
   // ---------- شروع ----------
   function start() {
     if (!prof()) { showSignup(); }
     else if (sget(SK) !== '1') { showLock(); }
+    else if (me().mv) mvWait();
     paintAll();
     setTimeout(() => { reg(); check(true); paintAll(); }, 2500);
     setInterval(() => { reg(); check(false); paintAll(); }, 30e3); setInterval(dueTick, 4e3);   // گیٹ / مبارکباد بند ہوتے ہی یاد دہانی

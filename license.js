@@ -105,8 +105,10 @@
     return ch;
   }
   // ہیلپ ڈیسک سے معطل: صرف وہ پیکج بند جو سرور سے آیا تھا
-  function srvRevoke() {
+  // all: ID نئے موبائل پر چلی گئی (MA#195) — پرانے کوڈ اور ٹرائل سمیت یہ فون بند؛ ریکارڈ ویسا ہی
+  function srvRevoke(all) {
     const s = ensure();
+    if (all) { if (s.exp && s.exp < today()) return false; s.exp = addDays(today(), -1); s.code = 'SRV'; save(s); refresh(true); return true; }
     if (s.code === 'SRV' && s.exp && s.exp >= today()) { s.exp = addDays(today(), -1); save(s); refresh(true); return true; }
     return false;
   }
@@ -311,9 +313,10 @@
     else if (st.mode === 'trial') line = `فری ٹرائل کے ${num(st.left)} دن باقی ہیں۔ ابھی پیکج لے لیں تو ٹرائل کے بعد بھی ایپ بغیر رکے چلتی رہے گی۔`;
     else if (st.trialUsed) line = `آپ کا ${num(CFG.TRIAL_DAYS)} دن کا فری ٹرائل ختم ہو گیا۔ آپ کا سارا ریکارڈ محفوظ ہے — پیکج چالو ہوتے ہی سب واپس مل جائے گا۔`;
     else line = 'ایپ چلانے کے لیے نیچے سے پیکج منگوائیں۔';
+    let out = false; try { out = window.MA_ACC.out(); } catch (e) {} if (out) line = 'نیچے والا بٹن دبا کر اکاؤنٹ اس موبائل پر واپس لا سکتے ہیں۔';
     show(`<div class="lic-box">${block ? emblem(true) : ''}
       <div class="${block ? 'lic-fade' : ''}" style="display:grid;gap:10px">
-      <p class="lic-k" id="licTitle">${block ? 'سبسکرپشن درکار ہے' : 'سبسکرپشن'}</p>
+      <p class="lic-k" id="licTitle">${out ? 'یہ موبائل بند ہے' : block ? 'سبسکرپشن درکار ہے' : 'سبسکرپشن'}</p>
       <p class="lic-p">${line}</p>
       <div id="maIdSlot"></div>
       <div id="maPkgSlot"></div>

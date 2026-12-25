@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA#194'; window.APP_UPD_OLD = V;
+  const V = 'MA#195'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '🎁 جس نے ایک بار بھی پیکج لیا، وہ پیکج ختم ہونے کے بعد بھی دوست کو دعوت دے سکتا ہے۔ دوست کے پہلے پیکج پر 30 دن مفت';
+  const UPDATE_NOTE = '🔄 موبائل بدلے، کھو جائے یا ٹوٹ جائے؟ نئے موبائل پر «پرانا اکاؤنٹ واپس لائیں» دبائیں — وہی ID اور پیکج کے سارے باقی دن واپس';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {
