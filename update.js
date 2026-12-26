@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA#196'; window.APP_UPD_OLD = V;
+  const V = 'MA#197'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '🛡️ بیک اپ اور مضبوط: فون میں 7 دن کی کاپیاں، ہر بحالی سے پہلے خود کاپی، اور سب سے بھرا ہوا بیک اپ کبھی نہیں مٹتا';
+  const UPDATE_NOTE = '☁️ گوگل ڈرائیو کا نشان اب ہوم پر بھی: رات 9 بجے کے بعد بیک اپ باقی ہو تو سرخ، سب محفوظ ہو تو سبز۔ ایپ خود یاد دلائے گی';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {

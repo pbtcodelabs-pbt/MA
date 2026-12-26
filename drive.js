@@ -221,6 +221,7 @@
     busy = true;
     const show = interactive && slot === 'manual'; if (show) { pvShow(); pvSet(3, 'تیاری…'); }
     try { if (host().ready) await host().ready(); } catch (e) {}   // پروگراموں کی تصویریں IndexedDB سے آ جائیں
+    window.dispatchEvent(new Event('pbt-bk-snap'));
     const data = host().snapshot();
     const n = data.books.length;
     if (!n && (meta.lastBooks || 0) > 0 && !(interactive && confirm(`⚠️ فون میں ابھی کوئی کتاب نہیں — Drive کا پچھلا بیک اپ (${meta.lastBooks} کتب) خالی سے بدل جائے گا۔\n\nریکارڈ غائب ہے تو «Drive سے واپس لائیں» کریں۔ پھر بھی خالی بیک اپ بنانا ہے؟`))) { busy = false; return false; }
@@ -285,13 +286,13 @@
     for (const f of files) await api(`${DRIVE}/${f.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
   }
 
-  // ---------- مقررہ اوقات: صبح 8، دوپہر 2، رات 8 ----------
-  const SLOTS = [8, 14, 20];
+  // ---------- مقررہ اوقات: صبح 8، دوپہر 2، رات 9 ----------
+  const SLOTS = [8, 14, 21];   /* MA#197 (مالک کا حکم): رات 8 کی جگہ 9 — عشاء کے بعد والے کام کے ساتھ */
   function dueSlot() {
     const now = new Date();
     // آج کا سب سے آخری گزرا ہوا وقت؛ نہ ہو تو کل رات 8
     let d = new Date(now), h = [...SLOTS].reverse().find(x => now.getHours() >= x);
-    if (h === undefined) { d = new Date(now.getTime() - 864e5); h = 20; }
+    if (h === undefined) { d = new Date(now.getTime() - 864e5); h = 21; }
     const key = `${dayStamp(d)}-${pad(h)}`;
     return key === meta.lastSlot ? null : { key, slot: pad(h) };
   }
@@ -317,7 +318,7 @@
     const m = f.name.match(/^maktaba-aziz-(\d{4})-(\d\d)-(\d\d)(?:-(\d\d)00)?\.json$/);
     if (!m) return f.name;
     const d = `${m[3]}/${m[2]}/${m[1]}`;
-    const t = { '08': 'صبح 8 بجے', '14': 'دوپہر 2 بجے', '20': 'رات 8 بجے' }[m[4]];
+    const t = { '08': 'صبح 8 بجے', '14': 'دوپہر 2 بجے', '20': 'رات 8 بجے', '21': 'رات 9 بجے' }[m[4]];
     return t ? `<bdi dir="ltr">${d}</bdi> · ${t}` : `<bdi dir="ltr">${d}</bdi> · دستی`;
   }
 
@@ -553,10 +554,6 @@
   setTimeout(imgBar, 4000);
   window.addEventListener('ma-data-changed', () => setTimeout(imgBar, 1500));
 
-  /* 🛡️ MA#180 (مالک کا حکم، #699 — «ڈرائیو جوڑے بغیر سکون نہیں»): جب تک کبھی Drive بیک اپ نہ ہوا ہو (meta.lastDrive خالی) اور فون میں کتابیں ہوں —
-     ہر بار کھلنے پر پورے صفحے کا کارڈ: ایک ٹچ میں Drive جوڑیں + پہلا بیک اپ (تصویروں سمیت)؛ «آج بعد میں» = صرف آج کی چھٹی۔
-     نئے پتے پر عام براؤزر (جہاں گوگل نے ابھی اجازت نہیں دی) میں کارڈ نہیں۔ */
-  const GATE_KEY = 'maktaba-aziz-drivegate';
   /* 📱 MA#182 (مالک کا حکم — «دو جگہ: موبائل کے Downloads میں فائل + گوگل ڈرائیو؛ اپنے سرور پر کسی کا ڈیٹا نہیں»):
      بیک اپ کا ہر بٹن (کارڈ، شام کی یاد دہانی، اوپر کا گول نشان) ایک ٹچ میں دونوں — Drive (گوگل کی کھڑکی اسی ٹچ میں کھلے، اس لیے پہلے)
      اور دن میں ایک بار Downloads میں بیک اپ فائل (`MA_PHONEFILE`، app.js)۔ */
@@ -569,11 +566,11 @@
   }
   async function both(force) { const d = backup(true, 'manual'); phoneFile(force); try { return await d; } catch (e) { return false; } }
   /* MA#183 (مالک کا حکم): سبز ✓ (آج بیک اپ ہو چکا) پر دبانے سے بھی کچھ ہو — «آج کا بیک اپ مکمل ہے، دوبارہ لیں؟» → ٹھیک = دوبارہ (ڈرائیو + فون کی فائل) */
-  window.pbtAskAgain = window.pbtAskAgain || function(msg, ok, en){   /* «آج کا بیک اپ مکمل ہے — دوبارہ لیں؟» ایپ کا اپنا ڈبہ (فون کا confirm نہیں — «ہاں» کا ٹچ گوگل کی کھڑکی کھلنے دیتا ہے) */
+  window.pbtAskAgain = window.pbtAskAgain || function(msg, ok, en, yes){   /* «آج کا بیک اپ مکمل ہے — دوبارہ لیں؟» ایپ کا اپنا ڈبہ (فون کا confirm نہیں — «ہاں» کا ٹچ گوگل کی کھڑکی کھلنے دیتا ہے) */
     var o = document.createElement('div'); o.setAttribute('role', 'dialog');
     o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(10,40,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;direction:' + (en ? 'ltr' : 'rtl');
-    o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:16px;text-align:center;border-top:6px solid #15803d;line-height:1.9;color:#14532d;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)"><div style="font-size:36px;line-height:1.2">✅</div><div data-m style="white-space:pre-line"></div>'
-      + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-a="y" style="flex:1;border:0;border-radius:12px;padding:10px;background:#15803d;color:#fff;font:inherit;font-weight:800;cursor:pointer">' + (en ? '☁️ Yes, back up again' : '☁️ ہاں، دوبارہ بیک اپ لیں') + '</button>'
+    o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:16px;text-align:center;border-top:6px solid #15803d;line-height:1.9;color:#14532d;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)"><div style="font-size:36px;line-height:1.2">' + (yes ? '☁️' : '✅') + '</div><div data-m style="white-space:pre-line"></div>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-a="y" style="flex:1;border:0;border-radius:12px;padding:10px;background:#15803d;color:#fff;font:inherit;font-weight:800;cursor:pointer">' + (en ? '☁️ Yes, back up again' : (yes || '☁️ ہاں، دوبارہ بیک اپ لیں')) + '</button>'
       + '<button type="button" data-a="n" style="border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;background:#f1f5f9;color:#334155;font:inherit;font-weight:700;cursor:pointer">' + (en ? 'No' : 'نہیں') + '</button></div></div>';
     o.querySelector('[data-m]').textContent = msg;
     o.addEventListener('click', function(e){ var b = e.target.closest('[data-a]'); if(!b && e.target !== o) return; o.remove(); if(b && b.dataset.a === 'y') ok(); });
@@ -582,67 +579,25 @@
   
   function dotTap() {
     const L = meta.lastDrive ? new Date(meta.lastDrive) : null;
-    if (L && dayStamp(L) === dayStamp() && !busy) {
+    if (L && dayStamp(L) === dayStamp() && !busy && !(window.PBTBk && /due|work/.test(PBTBk.state()))) {
       window.pbtAskAgain(`آج کا گوگل ڈرائیو بیک اپ مکمل ہے (${L.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} بجے)۔\n\nکیا آپ دوبارہ بیک اپ لینا چاہتے ہیں؟ (گوگل ڈرائیو + فون کے Downloads میں فائل)`, () => both(true)); return;
     }
     return both();
   }
   const gateBlocked = () => location.hostname === 'pbt-maktaba.pages.dev' && !/; wv\)/.test(navigator.userAgent);
   const bookCount = () => { try { return (host().snapshot().books || []).length; } catch (e) { return 0; } };
-  function gateNeed() { return !meta.lastDrive && !!clientId() && !gateBlocked() && bookCount() > 0; }
-  async function gateGo(o) {
-    const b = o.querySelector('[data-g="go"]'); if (b) { b.disabled = true; b.textContent = '⏳ جوڑ رہے ہیں…'; }
-    let ok = false; try { ok = await both(); } catch (e) {}
-    if (meta.lastDrive) { o.remove(); toast('✅ گوگل ڈرائیو جڑ گئی — اب آپ کا ریکارڈ اور سکین صفحات خود محفوظ ہوتے رہیں گے'); return; }
-    if (b) { b.disabled = false; b.textContent = '☁️ دوبارہ کوشش کریں'; }
-  }
-  function gate() {
-    if (!gateNeed() || document.getElementById('maDriveGate')) return;
-    const acc = document.getElementById('maAccOv'); if (acc && acc.offsetParent !== null) { setTimeout(gate, 3000); return; }   /* پہلے لاگ اِن / سائن اپ مکمل ہو */
-    try { const g = sessionStorage.getItem(GATE_KEY) || ''; if (+g && Date.now() - +g < 60 * 60e3) return; } catch (e) {}   /* MA#185 (#699، مالک کا حکم): «بعد میں» صرف اسی کھلی ایپ کے لیے (sessionStorage) — ایپ دوبارہ کھلے تو جب تک ڈرائیو نہ جڑے کارڈ پھر آئے؛ پہلے: MA#182: «بعد میں» = صرف ایک گھنٹہ (مالک: «جب تک ڈرائیو نہ جڑے بار بار پیغام») */
-    const o = document.createElement('div'); o.id = 'maDriveGate'; o.setAttribute('role', 'dialog');
-    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,10,15,.78);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
-    o.innerHTML = `<div style="background:#fffaf0;border-radius:20px;max-width:420px;width:100%;padding:20px 18px;text-align:center;border-top:7px solid #15803d;line-height:2;color:#3b0d14;box-shadow:0 10px 30px rgba(0,0,0,.35)">
-      <div style="font-size:44px;line-height:1.2">☁️</div>
-      <b style="display:block;font-size:20px">اپنے مکتبہ کو محفوظ کر لیں</b>
-      <div style="font-size:15px">${bookCount().toLocaleString('en-US')} کتابیں، حوالے اور سکین صفحات — ان دو جگہ محفوظ ہونے چاہییں: ایک فائل آپ کے فون کے <b>Downloads</b> میں اور ایک نقل آپ کی اپنی <b>گوگل ڈرائیو</b> میں — تاکہ فون بدلنے یا خراب ہونے پر بھی سب واپس آ جائے۔</div>
-      <div style="font-size:15px;background:#ecfdf5;border-radius:12px;padding:6px 10px;margin:8px 0">صرف ایک بار «گوگل ڈرائیو جوڑیں» دبائیں، اپنا جی میل چنیں اور <b>Continue</b> دبائیں — پھر ہر روز صبح، دوپہر، شام خود بیک اپ ہوگا۔</div>
-      <button type="button" class="btn" data-g="go" style="width:100%;font-size:18px;padding:12px;margin-top:4px">☁️ ابھی گوگل ڈرائیو جوڑیں</button>
-      <button type="button" class="btn ghost small" data-g="x" style="margin-top:8px">ایک گھنٹے بعد</button></div>`;
-    o.addEventListener('click', e => { const t = e.target.closest('[data-g]'); if (!t) return;
-      if (t.dataset.g === 'go') gateGo(o); else { try { sessionStorage.setItem(GATE_KEY, String(Date.now())); } catch (x) {} o.remove(); } });
-    document.body.appendChild(o);
-  }
-  /* 🌆 MA#181 (مالک کا حکم): ڈرانے والی «سکین صفحہ محفوظ نہیں» سرخ تنبیہ ختم — اس کی جگہ شام کی نرم یاد دہانی:
-     آج کوئی کام ہوا (meta.lastChange آج کا) اور اس کے بعد Drive بیک اپ نہیں ہوا تو شام 6 بجے کے بعد ایک بار (دن میں ایک ہی بار)
-     «آج کا کام گوگل ڈرائیو پر محفوظ کر لیں» + «☁️ ابھی محفوظ کریں» (backup(true))۔ خودکار بیک اپ اپنی جگہ ویسا چلتا ہے۔ */
-  const EVE_KEY = 'maktaba-aziz-everem';
-  function eveNeed() {
-    if (gateBlocked() || !clientId() || new Date().getHours() < 18) return false;
-    const today = dayStamp(), ch = meta.lastChange ? new Date(meta.lastChange) : null;
-    if (!ch || dayStamp(ch) !== today) return false;
-    if (meta.lastDrive && new Date(meta.lastDrive) >= ch && !meta.pending) return false;
-    try { if (localStorage.getItem(EVE_KEY) === today) return false; } catch (e) {}
-    return true;
-  }
-  function eveRem() {
-    if (!eveNeed() || document.getElementById('maEveRem') || document.getElementById('maDriveGate')) return;
-    const acc = document.getElementById('maAccOv'); if (acc && acc.offsetParent !== null) return;
-    try { localStorage.setItem(EVE_KEY, dayStamp()); } catch (e) {}
-    const w = document.createElement('div'); w.id = 'maEveRem'; w.setAttribute('role', 'status');
-    w.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:9998;background:#f0fdf4;border:2px solid #4ade80;color:#14532d;border-radius:16px;padding:10px 12px;direction:rtl;text-align:right;font-size:15px;line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.18)';
-    w.innerHTML = '<b>🌆 آج آپ نے مکتبہ میں کام کیا — ماشاءاللہ!</b><div style="font-size:14px">اپنے ڈیٹا کی حفاظت کے لیے ایک بار گوگل ڈرائیو کا بٹن دبا کر آج کا کام محفوظ کر لیں۔ یہ بہت ضروری ہے۔</div>'
-      + '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn small" data-e="go" style="flex:1">☁️ ابھی محفوظ کریں</button><button type="button" class="btn ghost small" data-e="x">بعد میں</button></div>';
-    w.addEventListener('click', async e => { const t = e.target.closest('[data-e]'); if (!t) return; w.remove();
-      if (t.dataset.e === 'go') { try { await both(); } catch (x) {} } });
-    document.body.appendChild(w);
-  }
-  setInterval(eveRem, 10 * 60 * 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(eveRem, 2500); });
-  setTimeout(() => { gate(); setTimeout(eveRem, 1500); }, 3500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(gate, 1500); });
-
-  setInterval(gate, 10 * 60 * 1000);   /* MA#182: ایپ کھلی رہے تب بھی گھنٹے بعد کارڈ دوبارہ */
-  window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, pullImgs, missingImgs, gate, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
+  /* ☁️ MA#197 (مالک کا حکم): یاد دہانیاں سب ایپس کی ایک ہی فائل help/bk.js میں — یہاں صرف ایپ کی معلومات؛ اپنا الگ کارڈ / پٹی دوبارہ نہ لگائیں */
+  window.PBT_BK = {
+    k: 'maktaba-aziz-bkr', what: 'کتابیں', count: bookCount, last: () => meta.lastDrive || '',
+    data: () => ['maktaba-aziz-data-v1', 'jsm_diary_data', 'maktaba-aziz-brand'].map(k => localStorage.getItem(k)),
+    on: () => !!clientId() && !gateBlocked(),
+    ready: () => { const v = i => { const e = $(i); return !!(e && e.getClientRects().length); }; return !busy && !capActive && !v('maAccOv') && !v('licOv') && !v('maBkProg') && !v('sheet'); },
+    go: () => both(), restore: () => { const b = $('backupBox'), m = document.querySelector('.bx-more'); if (b) b.hidden = false; if (m) m.open = true; openRestore(); $('driveRestore').scrollIntoView({ block: 'center' }); }
+  };
+  /* ہوم سے «بیک اپ» دبا کر آئے: گوگل کی کھڑکی اسی صفحے کے ٹچ پر کھلتی ہے، اس لیے کارڈ فوراً */
+  (() => { const m = location.search.match(/[?&]bk=(1|restore)/); if (!m) return; history.replaceState(null, '', location.pathname + location.hash);
+    if (m[1] === 'restore') { setTimeout(() => window.PBT_BK.restore(), 900); return; }
+    setTimeout(() => window.pbtAskAgain('گوگل ڈرائیو پر آپ کا سارا ریکارڈ محفوظ ہوگا۔', () => both(), false, '☁️ بیک اپ شروع کریں'), 700); })();
+  window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, pullImgs, missingImgs, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
