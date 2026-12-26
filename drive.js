@@ -195,9 +195,23 @@
       <div>📚 کتابیں: <b>${nf((data.books || []).length)}</b></div><div>📝 حوالے / یادداشتیں: <b>${nf(notes)}</b></div>
       <div>📷 سکین شدہ صفحات: <b>${nf(scans)}</b></div><div>📁 موضوعات: <b>${nf(topics)}</b> · 📅 پروگرام: <b>${nf(progs)}</b></div>
       ${(data.articles || []).length ? `<div>✍️ مضامین: <b>${nf(data.articles.length)}</b></div>` : ''}
+      ${meta.big && meta.big.day === dayStamp() ? `<div style="color:#b45309">📌 Drive میں ${nf(meta.big.n)} کتابوں کا پرانا بیک اپ بھی ہے — وہ الگ محفوظ رکھ لیا۔ واپس لانا ہو تو «📱 فون میں بیک اپ» ← «ری اسٹور» دبائیں۔</div>` : ''}
       <hr style="border:0;border-top:1px dashed #86efac;margin:6px 0">
       <div>☁️ گوگل ڈرائیو (${meta.email ? `<span dir="ltr">${meta.email}</span>` : ''}) ← فولڈر <b dir="ltr">«${FOLDER_NAME}»</b></div>
       <div style="direction:ltr;text-align:left;font:600 13px Arial,sans-serif">📄 ${LATEST_NAME}<br>📄 ${dailyName}<br>🖼️ images/ (${nf(scans)} pages)</div>${pf}</div>`;
+  }
+
+  /* 🛡️ MA#196: Drive کے «تازہ ترین» میں اس فون سے کہیں زیادہ کتابیں ہوں (نیا فون / ریکارڈ مٹ گیا) تو اس کے اوپر نہیں لکھتے —
+     اس کا نام بدل کر الگ رکھ لیتے ہیں اور نئی «تازہ ترین» فائل بنتی ہے؛ یوں پرانا بھرا ریکارڈ کبھی نہیں مٹتا */
+  async function keepBig(id, n) {
+    if (!id) return id;
+    let f; try { f = await (await api(`${DRIVE}/${id}?fields=id,name,modifiedTime,appProperties,trashed`)).json(); } catch (e) { if (/^http 404/.test(e.message)) return null; throw e; }
+    if (f.trashed || f.name !== LATEST_NAME) return null;   // کسی دوسرے فون نے اسے الگ رکھ لیا — اپنی نئی «تازہ ترین» بنے
+    const old = Number(f.appProperties?.books) || 0;
+    if (old < 4 || n >= old * 0.7) return id;
+    await api(`${DRIVE}/${id}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: `maktaba-aziz-${dayStamp(new Date(f.modifiedTime))}-bhara.json` }) });
+    meta.latestId = null; meta.big = { n: old, day: dayStamp() }; saveMeta();
+    return null;
   }
 
   // ---------- بیک اپ ----------
@@ -226,6 +240,7 @@
         const f = await (await api(`${DRIVE}?q=${q}&fields=files(id)`)).json();
         latestId = f.files?.[0]?.id || null;
       }
+      latestId = await keepBig(latestId, n);
       if (show) pvSet(40, 'تازہ ترین فائل بھیجی جا رہی ہے…');
       try { const r = await upload(LATEST_NAME, content, n, latestId, slot); meta.latestId = r.id; }
       catch (e) { if (latestId && /404/.test(e.message)) { const r = await upload(LATEST_NAME, content, n, null, slot); meta.latestId = r.id; } else throw e; }
@@ -264,7 +279,9 @@
 
   async function cleanupOld() {
     const cutoff = dayStamp(new Date(Date.now() - KEEP_DAILY * 864e5));
-    const files = (await listFiles()).filter(f => /^maktaba-aziz-\d{4}-\d\d-\d\d/.test(f.name) && f.name.slice(13, 23) < cutoff);
+    const every = (await listFiles()).filter(f => /\.json$/.test(f.name)), bk = f => Number(f.appProperties?.books) || 0;
+    const best = every.reduce((m, f) => !m || bk(f) > bk(m) || (bk(f) === bk(m) && Number(f.size || 0) > Number(m.size || 0)) ? f : m, null);   // 🛡️ MA#196: سب سے بھرا بیک اپ کبھی نہیں مٹتا
+    const files = every.filter(f => f !== best && /^maktaba-aziz-\d{4}-\d\d-\d\d/.test(f.name) && f.name.slice(13, 23) < cutoff);
     for (const f of files) await api(`${DRIVE}/${f.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
   }
 
@@ -295,6 +312,8 @@
 
   function slotLabel(f) {
     if (f.name === LATEST_NAME) return 'تازہ ترین بیک اپ';
+    const g = f.name.match(/^maktaba-aziz-(\d{4})-(\d\d)-(\d\d)-bhara\.json$/);
+    if (g) return `📌 <bdi dir="ltr">${g[3]}/${g[2]}/${g[1]}</bdi> · بھرا ہوا پرانا بیک اپ`;
     const m = f.name.match(/^maktaba-aziz-(\d{4})-(\d\d)-(\d\d)(?:-(\d\d)00)?\.json$/);
     if (!m) return f.name;
     const d = `${m[3]}/${m[2]}/${m[1]}`;
@@ -324,20 +343,23 @@
   async function openRestore() {
     const box = $('driveRestore');
     box.hidden = false;
-    box.innerHTML = `<p class="dr-wait"><span class="spin"></span>فائلیں آ رہی ہیں…</p>`;
+    /* 🛡️ MA#196: فون کے اندر کی کاپیاں پہلے (نیٹ نہ ہو تب بھی)، پھر Drive والی */
+    const copies = window.MA_COPY ? (await window.MA_COPY.list()).filter((c, i) => i < 5 || c.best) : [];
+    const mine = copies.map(c => `<button type="button" class="dr-file" data-id="p:${c.id}" data-n="${c.n}"><span class="dr-n" dir="ltr">${c.n}<small>کتب</small></span><span class="dr-t"><b>📱 فون کی کاپی · <bdi dir="ltr">${when(new Date(c.at).toISOString())}</bdi>${c.kind === 'pre' ? ' · بحالی سے پہلے' : c.best ? ' · 📌 سب سے بھری' : ''}</b></span></button>`).join('');
+    box.innerHTML = mine + `<p class="dr-wait"><span class="spin"></span>Drive سے فائلیں آ رہی ہیں…</p>`;
     try {
       await getToken(true);
       if (!meta.email) await whoAmI();
       const files = (await listFiles()).filter(f => /\.json$/.test(f.name));
-      if (!files.length) { box.innerHTML = `<p class="dr-wait">کوئی بیک اپ نہیں ملا</p>`; return; }
+      if (!files.length) { box.innerHTML = mine + `<p class="dr-wait">Drive پر کوئی بیک اپ نہیں ملا</p>`; return; }
       files.sort((a, b) => (b.name === LATEST_NAME) - (a.name === LATEST_NAME) || b.modifiedTime.localeCompare(a.modifiedTime));
-      box.innerHTML = files.slice(0, 120).map(f => {
+      box.innerHTML = mine + files.slice(0, 120).map(f => {
         const n = f.appProperties?.books ?? '?';
         const lbl = f.name === LATEST_NAME ? `تازہ ترین · <bdi dir="ltr">${when(f.modifiedTime)}</bdi>` : slotLabel(f);
         return `<button type="button" class="dr-file" data-id="${f.id}" data-n="${n}">
           <span class="dr-n" dir="ltr">${n}<small>کتب</small></span><span class="dr-t"><b>${lbl}</b></span></button>`;
       }).join('');
-    } catch (e) { box.hidden = true; handleErr(e, true); }
+    } catch (e) { if (mine) box.innerHTML = mine + `<p class="dr-wait">Drive کی فائلیں ابھی نہیں آ سکیں</p>`; else box.hidden = true; handleErr(e, true); }
   }
 
   function askRestore(btn) {
@@ -349,11 +371,24 @@
   }
   async function restoreFile(id) {
     closeBox(); capActive = true;
+    if (id.startsWith('p:')) {   // 📱 فون کی کاپی
+      capStart('فون کی کاپی سے ری اسٹور ہو رہا ہے…');
+      try {
+        const c = await window.MA_COPY.get(id.slice(2)); if (!c || !c.data) throw new Error('bad');
+        await window.MA_COPY.add('pre');
+        host().replace(c.data);
+        capEnd(true, `ری اسٹور مکمل — ${c.n} کتب واپس آ گئیں`);
+        setTimeout(() => location.reload(), 1800);
+      } catch (e) { capEnd(false, 'ری اسٹور نہیں ہو سکا'); }
+      finally { capActive = false; }
+      return;
+    }
     capStart('Drive سے ری اسٹور ہو رہا ہے…');
     try {
       await getToken(true);
       const j = await (await api(`${DRIVE}/${id}?alt=media`)).json();
       if (!j || !Array.isArray(j.books)) throw new Error('bad');
+      if (window.MA_COPY) await window.MA_COPY.add('pre');   // 🛡️ MA#196
       host().replace(j);
       meta.lastDrive = new Date().toISOString(); meta.pending = false; meta.lastBooks = j.books.length; saveMeta(); render();
       let ni = 0; try { capStart('یادداشتوں کی تصاویر واپس آ رہی ہیں…'); ni = await fetchImgs(); } catch (e) { console.warn(e); }

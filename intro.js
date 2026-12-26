@@ -30,7 +30,7 @@
 (function () {
   'use strict';
   var APK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk', WEB = 'https://pbt-maktaba.pages.dev/';
-  var Y = '<span class="pbthd-sos" style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fde047,#facc15);color:#111;border-radius:999px;padding:2px 9px;font:800 12px/1.35 Arial,sans-serif;box-shadow:0 2px 0 #ca8a04;white-space:nowrap;vertical-align:middle;direction:ltr">? Help Desk</span>';
+  var Y = '<span class="pbthd-sos" style="display:inline-block;background:#101b5c;color:#fff;border-radius:9px;padding:5px 8px;font:800 11px/1.2 Arial,sans-serif;white-space:nowrap;direction:ltr">PBT HELP</span>';
   function hd() { try { if (typeof window.openHelpDesk === 'function') window.openHelpDesk(); else window.open('https://pbtcodelabs-pbt.github.io/help/?app=MA#/app/MA', '_blank'); } catch (e) {} }
   function share() {
     var t = '📚 میرا مکتبہ — کتب خانہ، ڈائری اور مصروفیات ایک ایپ میں\n\n📲 موبائل ایپ ڈاؤن لوڈ کریں (انسٹال کرتے وقت «Install anyway» دبائیں):\n' + APK + '\n\n🌐 کمپیوٹر / Chrome:\n' + WEB;
