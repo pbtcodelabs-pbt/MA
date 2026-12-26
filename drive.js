@@ -257,7 +257,7 @@
           cleanupOld().catch(() => {});
         }
       } else {
-        // مقررہ وقت کی الگ نقل: صبح 8، دوپہر 2، رات 8
+        // مقررہ وقت کی الگ نقل: دن 12، رات 9
         const key = slotKey || `${today}-${slot}`;
         await upload(`maktaba-aziz-${key}00.json`, content, n, null, slot);
         meta.lastSlot = key;
@@ -286,11 +286,11 @@
     for (const f of files) await api(`${DRIVE}/${f.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
   }
 
-  // ---------- مقررہ اوقات: صبح 8، دوپہر 2، رات 9 ----------
-  const SLOTS = [8, 14, 21];   /* MA#197 (مالک کا حکم): رات 8 کی جگہ 9 — عشاء کے بعد والے کام کے ساتھ */
+  // ---------- مقررہ اوقات: دن 12، رات 9 ----------
+  const SLOTS = [12, 21];   /* MA#198 (مالک کا حکم، 26 دسمبر 2026): سب ایپس کا ایک ہی وقت — پہلے صبح 8، دوپہر 2، رات 9 */
   function dueSlot() {
     const now = new Date();
-    // آج کا سب سے آخری گزرا ہوا وقت؛ نہ ہو تو کل رات 8
+    // آج کا سب سے آخری گزرا ہوا وقت؛ نہ ہو تو کل رات 9
     let d = new Date(now), h = [...SLOTS].reverse().find(x => now.getHours() >= x);
     if (h === undefined) { d = new Date(now.getTime() - 864e5); h = 21; }
     const key = `${dayStamp(d)}-${pad(h)}`;
@@ -318,7 +318,7 @@
     const m = f.name.match(/^maktaba-aziz-(\d{4})-(\d\d)-(\d\d)(?:-(\d\d)00)?\.json$/);
     if (!m) return f.name;
     const d = `${m[3]}/${m[2]}/${m[1]}`;
-    const t = { '08': 'صبح 8 بجے', '14': 'دوپہر 2 بجے', '20': 'رات 8 بجے', '21': 'رات 9 بجے' }[m[4]];
+    const t = { '08': 'صبح 8 بجے', '12': 'دن 12 بجے', '14': 'دوپہر 2 بجے', '20': 'رات 8 بجے', '21': 'رات 9 بجے' }[m[4]];
     return t ? `<bdi dir="ltr">${d}</bdi> · ${t}` : `<bdi dir="ltr">${d}</bdi> · دستی`;
   }
 
