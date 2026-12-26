@@ -74,3 +74,55 @@
   window.addEventListener('pagehide', () => write(false));
   window.MA_SAFE = { write: () => write(true) };
 })();
+
+/* 🛡️ MA#196 (مالک کا حکم — «کلاؤڈ بیک اپ مضبوط کرو»؛ SM#389 والا انداز):
+   MA_EXTRA — سیٹنگیں جو پہلے بیک اپ فائل میں نہیں تھیں؛ بحالی میں صرف کمی پوری ہوتی ہے (فون والی چیز نہیں بدلتی)۔
+     لائسنس، اکاؤنٹ، ڈرائیو کی اجازت اور گیٹ ہب والی چابیاں جان بوجھ کر نہیں۔
+   MA_COPY — فون کے اندر پورے ریکارڈ کی روزانہ کاپی (7 دن + سب سے بھری کبھی نہیں مٹتی) اور ہر بحالی سے پہلے کی کاپی (3)؛
+     خالی ریکارڈ کی کاپی نہیں بنتی؛ آج کی کاپی اچانک 70٪ سے چھوٹی ہو تو پہلے والی «b» میں رہتی ہے۔ بیک اپ ← «ری اسٹور» کی فہرست میں سب سے اوپر نظر آتی ہیں۔ */
+(function () {
+  const P = 'maktaba-aziz-', XK = ['look', 'catstyle', 'catcols', 'head-fonts', 'share-style', 'pdf-cols', 'remind', 'mz-author', 'ticker-days', 'pposter-style', 'pposter-size', 'prog-cols', 'tpg'].map(k => P + k), XP = P + 'mz-draft-';
+  const okX = k => XK.indexOf(k) > -1 || k.indexOf(XP) === 0;
+  window.MA_EXTRA = {
+    pack() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && okX(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; },
+    fill(o) { if (!o || typeof o !== 'object') return 0; let n = 0; Object.keys(o).forEach(k => { try { if (okX(k) && typeof o[k] === 'string' && localStorage.getItem(k) === null) { localStorage.setItem(k, o[k]); n++; } } catch (e) {} }); return n; }
+  };
+  if (!window.indexedDB) return;
+  const DB = 'maktaba-aziz-copies', ST = 'c', KEEP = 7, KEEP_PRE = 3;
+  let dbp = null, chain = Promise.resolve();
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => { dbp = null; rej(r.error); }; }));
+  const tx = (mode, fn) => open().then(d => new Promise((res, rej) => { const t = d.transaction(ST, mode), q = fn(t.objectStore(ST)); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); }));
+  const all = () => tx('readonly', s => s.getAll()).then(a => a || []);
+  const len = a => Array.isArray(a) ? a.length : 0;
+  const recOf = d => len(d.books) + len(d.notes) + len(d.progs) + len(d.articles) + len(d.topics);
+  const day = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+  async function grab() {
+    const h = window.MA_DRIVE_HOST; if (!h) return null;
+    try { if (h.ready) await h.ready(); } catch (e) {}
+    const d = Object.assign({}, h.snapshot()); delete d.lic;
+    // اشتہار کی تصویریں فون میں پہلے سے الگ محفوظ ہیں — کاپی میں صرف ان کا حوالہ
+    d.progs = (d.progs || []).map(p => p && typeof p.poster === 'string' && p.poster.startsWith('data:') ? Object.assign({}, p, { poster: 'idb:pp_' + p.id }) : p);
+    return JSON.parse(JSON.stringify(d));
+  }
+  async function add(kind) {
+    const d = await grab(); if (!d) return false;
+    const rec = recOf(d); if (!rec) return false;
+    const js = JSON.stringify(d), sig = js.length + ':' + rec, at = Date.now(), id = kind === 'pre' ? 'x' + at : 'd' + day();
+    if (kind !== 'pre') {
+      const old = await tx('readonly', s => s.get(id));
+      if (old && old.sig === sig) return true;
+      if (old && old.rec >= 4 && rec < old.rec * 0.7) { const b = await tx('readonly', s => s.get(id + 'b')); if (!b || b.rec < old.rec) await tx('readwrite', s => s.put(Object.assign({}, old, { id: id + 'b' }))); }
+    }
+    await tx('readwrite', s => s.put({ id, at, kind, sig, rec, n: len(d.books), data: d }));
+    const a = (await all()).sort((x, y) => y.at - x.at), best = a.reduce((m, x) => !m || x.rec > m.rec ? x : m, null);
+    const drop = a.filter(x => x.kind !== 'pre').slice(KEEP).concat(a.filter(x => x.kind === 'pre').slice(KEEP_PRE)).filter(x => x !== best);
+    if (drop.length) await tx('readwrite', s => { drop.forEach(x => s.delete(x.id)); });
+    return true;
+  }
+  // ایک وقت میں ایک ہی کاپی
+  const queue = kind => (chain = chain.catch(() => {}).then(() => add(kind)));
+  window.MA_COPY = { add: k => queue(k).catch(() => false), list: () => all().then(a => { const best = a.reduce((m, x) => !m || x.rec > m.rec ? x : m, null); return a.sort((x, y) => y.at - x.at).map(x => ({ id: x.id, at: x.at, kind: x.kind, n: x.n, rec: x.rec, best: x === best })); }).catch(() => []), get: id => tx('readonly', s => s.get(id)) };
+  const daily = () => window.MA_COPY.add('daily');
+  setTimeout(daily, 8000); setInterval(daily, 10 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') daily(); });
+})();

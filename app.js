@@ -868,7 +868,7 @@
   $('btnExport').addEventListener('click', async () => {
     await posterReady;
     let imgs; try { imgs = window.MA_NOTES ? await window.MA_NOTES.exportImgs() : undefined; } catch (e) {}
-    const blob = new Blob([JSON.stringify(Object.assign({}, db, { lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get(), imgs }), null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(Object.assign({}, db, { lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get(), extra: window.MA_EXTRA ? window.MA_EXTRA.pack() : undefined, imgs }), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = fileName();
@@ -880,7 +880,7 @@
      (تصاویر فون کی اپنی جگہ اور Drive میں) — بہت بڑی فائل فون / APK کو اٹکا دیتی ہے۔ */
   window.MA_PHONEFILE = async () => {
     await posterReady;
-    const base = { lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY ? window.MA_DIARY.get() : undefined };
+    const base = { lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY ? window.MA_DIARY.get() : undefined, extra: window.MA_EXTRA ? window.MA_EXTRA.pack() : undefined };
     let imgs; try { imgs = window.MA_NOTES ? await window.MA_NOTES.exportImgs() : undefined; } catch (e) {}
     let blob = new Blob([JSON.stringify(Object.assign({}, db, base, { imgs }))], { type: 'application/json' }), full = true;
     if (imgs && blob.size > 40 * 1024 * 1024) { blob = new Blob([JSON.stringify(Object.assign({}, db, base))], { type: 'application/json' }); full = false; }
@@ -951,11 +951,13 @@
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.books)) throw new Error('bad');
       if (db.books.length && !confirm(`اس سے آپ کی موجودہ ${num(db.books.length)} کتب ہٹ کر فائل والی کتب آ جائیں گی۔\nاگر صرف نئی کتب شامل کرنی ہیں تو «کتب شامل کریں» والا بٹن استعمال کریں۔\n\nکیا پھر بھی بدلنا ہے؟`)) { e.target.value = ''; return; }
+      if (window.MA_COPY) await window.MA_COPY.add('pre');   // 🛡️ MA#196: پہلے موجودہ ریکارڈ کی کاپی
       db = restoreDb(d);
       if (d.lic && window.MA_LIC) window.MA_LIC.import(d.lic);
       if (d.brand && window.MA_BRAND) window.MA_BRAND.set(d.brand);
       if (d.diary) window.MA_DIARY.set(d.diary);
       if (d.imgs && window.MA_NOTES) window.MA_NOTES.importImgs(d.imgs);
+      if (window.MA_EXTRA) window.MA_EXTRA.fill(d.extra);
       save(); route(); toast(`بیک اپ سے ${num(db.books.length)} کتب واپس آ گئیں`);
     } catch (err) {
       toast('یہ فائل درست بیک اپ نہیں ہے۔');
@@ -1005,11 +1007,11 @@
     sig() { let s = ''; try { s = localStorage.getItem('jsm_diary_data') || ''; } catch (e) {} let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
   };
   window.MA_DRIVE_HOST = {
-    version: 'MA#195',
+    version: 'MA#196',
     toast,
     ready: () => posterReady,
-    snapshot: () => ({ books: db.books, cats: db.cats, catNames: db.catNames, loanLog: db.loanLog, progs: db.progs, notes: db.notes, topics: db.topics, articles: db.articles, artTopics: db.artTopics, lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get() }),
-    replace: d => { db = restoreDb(d); save(); route(); if (d && d.lic && window.MA_LIC) window.MA_LIC.import(d.lic); if (d && d.brand && window.MA_BRAND) window.MA_BRAND.set(d.brand); if (d && d.diary) window.MA_DIARY.set(d.diary); if (d && d.imgs && window.MA_NOTES) window.MA_NOTES.importImgs(d.imgs); }
+    snapshot: () => ({ books: db.books, cats: db.cats, catNames: db.catNames, loanLog: db.loanLog, progs: db.progs, notes: db.notes, topics: db.topics, articles: db.articles, artTopics: db.artTopics, lic: window.MA_LIC ? window.MA_LIC.export() : undefined, brand: window.MA_BRAND ? window.MA_BRAND.get() : undefined, diary: window.MA_DIARY.get(), extra: window.MA_EXTRA ? window.MA_EXTRA.pack() : undefined }),
+    replace: d => { db = restoreDb(d); save(); route(); if (d && d.lic && window.MA_LIC) window.MA_LIC.import(d.lic); if (d && d.brand && window.MA_BRAND) window.MA_BRAND.set(d.brand); if (d && d.diary) window.MA_DIARY.set(d.diary); if (d && d.imgs && window.MA_NOTES) window.MA_NOTES.importImgs(d.imgs); if (d && window.MA_EXTRA) window.MA_EXTRA.fill(d.extra); }
   };
   // میرے پروگرام (programs.js) کے لیے
   window.MA_APP = {
