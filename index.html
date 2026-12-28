@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* 🏠 MA#176 الگ گھر (PBT-PLAN کام 7): نیا پتہ https://pbt-maktaba.pages.dev/ — پل home.js میں؛ صرف maktaba-aziz-* + jsm_* + اکاؤنٹ (maAcc* / maIdV1 — MA#176) اور اپنی IndexedDB */window.PBT_HOME_CFG={app:'MA',name:'میرا مکتبہ',host:'pbt-maktaba.pages.dev',old:'https://pbtcodelabs-pbt.github.io/MA/',path:/^\/MA(\/|$)/i,tag:'maktaba-aziz-home',own:function(k){return k.indexOf('maktaba-aziz-')===0||k.indexOf('jsm_')===0||k.indexOf('maAcc')===0||k==='maIdV1'||k==='pbt_upd_owner';},must:['maAccV1','maIdV1'],dbs:['maktaba-aziz-img','maktaba-aziz-safe'],optDbs:['maktaba-aziz-safe'],driveOk:false,count:function(ls){try{var d=JSON.parse(ls['maktaba-aziz-data-v1']||'null');return d&&d.books?d.books.length+' کتابیں':'';}catch(e){return '';}}};</script>
-<script src="home.js?v=MA198"></script>
+<script src="home.js?v=MA199"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f3a30">
 <meta name="description" content="میرا مکتبہ — علمائے کرام، طلبائے کرام اور کتاب سے محبت کرنے والوں کے لیے ڈیجیٹل لائبریری، ڈیجیٹل ڈائری اور مصروفیات، تینوں ایک ایپ میں">
@@ -197,41 +197,7 @@ button.chip{cursor:pointer}
 .tk-win::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 14%,rgba(255,255,255,.06) 50%,rgba(0,0,0,0) 86%,rgba(0,0,0,.55)),linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.25))}
 @media (prefers-reduced-motion:reduce){.tk-run{animation:none}.tk-win{overflow-x:auto}}
 
-/* MA1710SA122: ڈیولپر سے رابطہ */
-.dev{width:100%;margin-top:14px;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:18px;
-  background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.18));border:1.5px solid rgba(232,196,103,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.dev-t{flex:1;min-width:0;display:grid;justify-items:start;line-height:1.5}
-.dev-t b{font-weight:400;font-size:16px;color:#f1d27a;line-height:1.7}
-.dev-t span{font:700 15px/1.3 Arial,Roboto,sans-serif;color:#fff1c1;letter-spacing:.5px}
-.dev-t small{font-size:13px;line-height:1.7;color:#e6d6aa}
-.dev-i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;text-decoration:none;
-  box-shadow:0 0 0 2px #e8c467,0 4px 0 rgba(0,0,0,.35),0 8px 12px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.4)}
-.dev-i svg{width:26px;height:26px}
-.dev-i.wa{background:radial-gradient(circle at 40% 30%,#4be083,#1faa53)}
-.dev-i.ph{background:var(--gold-tex)}
-.dev-i:active{transform:translateY(3px)}
 .foot{padding-top:10px !important}
-
-/* رابطہ: ابھرا ہوا 3D */
-.dev{margin-top:16px !important;padding:10px 14px !important;border:0 !important;border-radius:20px !important;
-  background:linear-gradient(180deg,#ffffff 0%,#fbf4e2 38%,#efe0bb 100%) !important;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.95),inset 0 -6px 12px rgba(160,120,40,.25),0 0 0 2.5px #c8962f,0 8px 0 0 #8a5f16,0 8px 0 2.5px #6e4a10,0 18px 24px rgba(0,0,0,.5) !important}
-.dev-t b{color:#14463a !important;font-size:19px !important;-webkit-text-stroke:.5px #14463a}
-.dev-t span{color:#0b2e26 !important;font-size:17px !important}
-.dev-i{width:54px !important;height:54px !important;border:0;
-  box-shadow:0 0 0 2.5px #fff3c4,0 0 0 4.5px #b8862b,0 6px 0 #6e4a10,0 12px 16px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 8px rgba(0,0,0,.25) !important}
-.dev-i svg{width:30px !important;height:30px !important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.35))}
-.dev-i:active{transform:translateY(5px);box-shadow:0 0 0 2.5px #fff3c4,0 0 0 4.5px #b8862b,0 1px 0 #6e4a10,0 4px 6px rgba(0,0,0,.4) !important}
-
-/* رابطے کے بٹن: چھوٹے اور باہر کو ابھرے ہوئے */
-.dev-i{position:relative;width:44px !important;height:44px !important;
-  box-shadow:0 0 0 2px #b8862b,0 5px 0 #6e4a10,0 9px 12px rgba(0,0,0,.45) !important;transform:translateY(-3px)}
-.dev-i::before{content:"";position:absolute;left:12%;right:12%;top:6%;height:44%;border-radius:50% 50% 45% 45%;
-  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
-.dev-i.wa{background:radial-gradient(circle at 50% 30%,#6ef09b 0%,#2fc765 45%,#178a43 100%) !important}
-.dev-i.ph{background:radial-gradient(circle at 50% 30%,#fff6d0 0%,#f1d27a 40%,#b8862b 100%) !important}
-.dev-i svg{position:relative;width:24px !important;height:24px !important}
-.dev-i:active{transform:translateY(2px) !important;box-shadow:0 0 0 2px #b8862b,0 1px 0 #6e4a10,0 3px 5px rgba(0,0,0,.4) !important}
 
 .share-app{margin-top:16px;width:100%;border:0;border-radius:99px;padding:6px 16px;font-family:var(--f);font-size:19px;line-height:1.9;color:#0b2e26;cursor:pointer;
   background:var(--gold-tex);box-shadow:0 0 0 2px #fff3c4,0 5px 0 #8a5f16,0 10px 14px rgba(0,0,0,.4)}
@@ -253,7 +219,6 @@ button.chip{cursor:pointer}
 .sub-pill.bad{background:linear-gradient(180deg,#e2574a,#a3241a);color:#fff3c4;box-shadow:0 0 0 1.5px #f1d27a,0 3px 0 #5a0f08}
 .crest{width:min(27vw,104px) !important}
 .doors{gap:13px !important}
-.dev{margin-top:13px !important}
 .title{line-height:1.6 !important}
 
 /* MA1710SA122: سب کچھ ایک اسکرین میں، نیچے آدھا انچ خالی جگہ */
@@ -269,11 +234,6 @@ button.chip{cursor:pointer}
 .txt small{font-size:13px !important;line-height:1.6 !important}
 .go{width:32px !important;height:32px !important}
 .go svg{width:15px !important;height:15px !important}
-.dev{margin-top:12px !important;padding:6px 12px !important}
-.dev-t b{font-size:16px !important}
-.dev-t span{font-size:15px !important}
-.dev-i{width:40px !important;height:40px !important}
-.dev-i svg{width:22px !important;height:22px !important}
 .foot{padding-top:10px !important;margin-top:auto !important}
 .chip{padding:1px 10px !important;font-size:11px !important}
 .share-ic{width:34px !important;height:34px !important}
@@ -291,8 +251,6 @@ button.chip{cursor:pointer}
   .ico svg{width:26px !important;height:26px !important}
   .txt b{font-size:21px !important;line-height:1.5 !important}
   .txt small{font-size:12px !important;line-height:1.5 !important}
-  .dev{margin-top:10px !important;padding:4px 10px !important}
-  .dev-i{width:36px !important;height:36px !important}
   .tk-it{font-size:13.5px !important}
   .sub-pill{font-size:12.5px !important;margin-bottom:2px !important}
 }
@@ -393,14 +351,10 @@ button.chip{cursor:pointer}
   </nav>
 
   <button type="button" data-maintro style="display:block;margin:10px auto 0;background:linear-gradient(#f5dc8c,#d9a93a);color:#2a1d05;border:0;border-radius:99px;padding:8px 22px 12px;font:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 0 #8a6416;cursor:pointer">🎬 تعارفی ویڈیو — میرا مکتبہ کیا کر سکتا ہے؟</button><!-- MA2611TH165 -->
-  <div class="dev" onclick="openHelpDesk()" style="cursor:pointer" role="button"><!-- MA511TH153 (ہیلپ ڈیسک #31، مالک کا حکم): واٹس ایپ / فون کی جگہ Help Desk -->
-    <div class="dev-t"><b>مسائل و تجاویز</b><small>اپنا مسئلہ یا مشورہ یہاں بتائیں</small></div>
-    <span><span class="pbthd-sos" style="display:inline-block;background:#101b5c;color:#fff;border-radius:9px;padding:5px 8px;font:800 11px/1.2 Arial,sans-serif;white-space:nowrap;direction:ltr">PBT HELP</span></span>
-  </div>
   <footer class="foot">
     <button type="button" class="share-ic" id="shareApp" aria-label="ایپ شیئر کریں" title="ایپ شیئر کریں"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="#0b2e26" stroke-width="2.2" fill="none"/><circle cx="18" cy="5" r="3.2" fill="#0b2e26"/><circle cx="6" cy="12" r="3.2" fill="#0b2e26"/><circle cx="18" cy="19" r="3.2" fill="#0b2e26"/></svg></button>
     <span class="chip" id="netChip"><span class="dot"></span><span class="lbl" id="netLbl">آن لائن</span></span>
-    <span class="chip" id="homeVer">MA#198</span>
+    <span class="chip" id="homeVer">MA#199</span>
     <button type="button" class="chip link" data-b-edit data-b-filled><span class="lbl">✎ نام اور لوگو بدلیں</span></button>
     <button type="button" class="chip link" data-look><span class="lbl">🎨 رنگ و فونٹ</span></button>
     <button type="button" class="chip link" data-exit><span class="lbl">⏻ ایپ بند</span></button>
@@ -436,8 +390,8 @@ button.chip{cursor:pointer}
   paint(); window.addEventListener('pbt-bk', paint); setInterval(paint, 5000);
 })();
 </script>
-<script src="look.js?v=MA198"></script>
-<script src="brand.js?v=MA198"></script>
+<script src="look.js?v=MA199"></script>
+<script src="brand.js?v=MA199"></script>
 <script>
 (function () {
   const chip = document.getElementById('netChip'), lbl = document.getElementById('netLbl');
@@ -512,9 +466,9 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('storage', render);
 })();
 </script>
-<script src="invite.js?v=MA198"></script>
-<script src="appshare.js?v=MA198"></script>
-<script src="promo.js?v=MA198"></script>
+<script src="invite.js?v=MA199"></script>
+<script src="appshare.js?v=MA199"></script>
+<script src="promo.js?v=MA199"></script>
 <script>
 // ایپ شیئر: پہلے پوسٹر اور پیغام دکھائیں، پھر بھیجیں
 document.getElementById('shareApp').addEventListener('click', () => window.MA_PROMO && window.MA_PROMO.open());
@@ -539,15 +493,15 @@ document.getElementById('shareApp').addEventListener('click', () => window.MA_PR
   } catch (e) {}
 })();
 </script>
-<script src="safe.js?v=MA198"></script>
-<script src="guard.js?v=MA198"></script>
-<script src="update.js?v=MA198"></script>
-<script src="intro.js?v=MA198"></script>
+<script src="safe.js?v=MA199"></script>
+<script src="guard.js?v=MA199"></script>
+<script src="update.js?v=MA199"></script>
+<script src="intro.js?v=MA199"></script>
 <script>
 // ورژن پر 7 بار جلدی جلدی ٹیپ = ڈیولپر حصہ (پاسورڈ کے ساتھ)
 (function () { /* 🔐 مالک کا حکم: 7 ٹیپ ختم تھا — MCS/سب ایپس 17 نومبر: مالک کے حکم سے واپس — صرف ہیلپ ڈیسک سے */ const v = document.getElementById('homeVer'); if (!v) return; let n = 0, t;
   v.addEventListener('click', () => { n++; clearTimeout(t); t = setTimeout(() => { n = 0; }, 2500); if (n >= 7) { n = 0; location.href = 'maktaba.html?dev=1'; } }); })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-ver="MA#198" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-ver="MA#199" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
 </body>
 </html>

@@ -25,12 +25,12 @@
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-maintro]')) { e.preventDefault(); open(); } }, true);
 })();
 
-/* MA0412FR171 (مالک کا حکم، 4 دسمبر 2026): سائن اپ / پن (لاگ اِن) اور سبسکرپشن صفحے کے نیچے پیلا «? Help Desk» (سوال / مسئلہ)
+/* MA0412FR171 (مالک کا حکم، 4 دسمبر 2026): سبسکرپشن (بند) صفحے کے نیچے «PBT HELP»؛ سائن اپ پر MA#199 سے صرف کنارے کی پٹی (سوال / مسئلہ)
    + «📲 ایپ شیئر کریں» (موبائل ایپ APK کا پکا لنک + کمپیوٹر کا ویب لنک)۔ */
 (function () {
   'use strict';
   var APK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk', WEB = 'https://pbt-maktaba.pages.dev/';
-  var Y = '<span class="pbthd-sos" style="display:inline-block;background:#101b5c;color:#fff;border-radius:9px;padding:5px 8px;font:800 11px/1.2 Arial,sans-serif;white-space:nowrap;direction:ltr">PBT HELP</span>';
+  var Y = '<span class="pbthd-sos"></span>';
   function hd() { try { if (typeof window.openHelpDesk === 'function') window.openHelpDesk(); else window.open('https://pbtcodelabs-pbt.github.io/help/?app=MA#/app/MA', '_blank'); } catch (e) {} }
   function share() {
     var t = '📚 میرا مکتبہ — کتب خانہ، ڈائری اور مصروفیات ایک ایپ میں\n\n📲 موبائل ایپ ڈاؤن لوڈ کریں (انسٹال کرتے وقت «Install anyway» دبائیں):\n' + APK + '\n\n🌐 کمپیوٹر / Chrome:\n' + WEB;
@@ -38,7 +38,7 @@
     else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
   }
   function fix() {
-    ['maAccOv', 'licOv'].forEach(function (id) {
+    ['licOv'].forEach(function (id) {
       var o = document.getElementById(id); if (!o || o.querySelector('.ma171')) return;
       var w = document.createElement('div'); w.className = 'ma171';
       w.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px auto 18px;padding:0 10px;position:relative;z-index:5';
