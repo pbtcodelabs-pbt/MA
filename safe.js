@@ -95,6 +95,7 @@
   const all = () => tx('readonly', s => s.getAll()).then(a => a || []);
   const len = a => Array.isArray(a) ? a.length : 0;
   const recOf = d => len(d.books) + len(d.notes) + len(d.progs) + len(d.articles) + len(d.topics);
+  const hasDiary = d => { try { return JSON.parse((d.diary || {}).jsm_diary_data || '{}').entries.length > 0; } catch (e) { return false; } };
   const day = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
   async function grab() {
     const h = window.MA_DRIVE_HOST; if (!h) return null;
@@ -106,7 +107,7 @@
   }
   async function add(kind) {
     const d = await grab(); if (!d) return false;
-    const rec = recOf(d); if (!rec) return false;
+    const rec = recOf(d); if (!rec && !(kind === 'pre' && hasDiary(d))) return false;   // MA#200: صرف ڈائری ہو تب بھی بحالی سے پہلے کاپی
     const js = JSON.stringify(d), sig = js.length + ':' + rec, at = Date.now(), id = kind === 'pre' ? 'x' + at : 'd' + day();
     if (kind !== 'pre') {
       const old = await tx('readonly', s => s.get(id));

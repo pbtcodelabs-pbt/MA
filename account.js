@@ -172,7 +172,7 @@
     if (me().mv) return mvWait();
     P = P && P.ref ? P : null;
     show(`<div class="maa-box">${head('نیا اکاؤنٹ', P ? 'اپنی معلومات دیکھ لیں، ضرورت ہو تو درست کریں' : 'پہلی بار اپنی معلومات لکھیں — صرف ایک بار')}
-      ${P ? `<div class="maa-info">🤝 دعوت دینے والے: <b>${esc(P.by || '')}</b><br>🆔 دعوتی ID: <b dir="ltr">MA${esc(P.ref)}</b> 🔒</div>` : '<button type="button" class="maa-b" id="maMv">🔄 نیا موبائل؟ پرانا اکاؤنٹ واپس لائیں</button><button type="button" class="maa-b" id="maInv">📨 دعوتی میسج سے سائن اپ کریں</button>'}
+      ${P ? `<div class="maa-info">🤝 دعوت دینے والے: <b>${esc(P.by || '')}</b><br>🆔 دعوتی ID: <b dir="ltr">MA${esc(P.ref)}</b> 🔒</div>` : '<button type="button" class="maa-b" id="maMv">🛟 میرا پرانا اکاؤنٹ اور مکمل ڈیٹا بحال کریں</button><button type="button" class="maa-b" id="maInv">📨 دعوتی میسج سے سائن اپ کریں</button>'}
       <label class="maa-l"><span>نام</span><input class="maa-in" id="maN" autocomplete="off" placeholder="اپنا نام لکھیں"></label>
       <label class="maa-l"><span>موبائل نمبر</span><input class="maa-in n" id="maM" inputmode="tel" autocomplete="off" placeholder="03XX-XXXXXXX" maxlength="15"></label>
       ${districtHtml}
@@ -213,11 +213,11 @@
   let mvT = 0;
   function mvForm(mob) {
     const own = prof(), has = !!mob; mob = mob || (own && own.mobile) || '';
-    show(`<div class="maa-box">${has ? head('☝️ اس نمبر پر اکاؤنٹ پہلے سے ہے', 'ایک موبائل نمبر پر ایک ہی اکاؤنٹ بنتا ہے۔ اپنا پرانا اکاؤنٹ یہیں لے آئیں، باقی دن بھی ساتھ آئیں گے') : head('🔄 پرانا اکاؤنٹ واپس لائیں', 'پیکج کے جتنے دن باقی ہیں، سب اسی موبائل پر آ جائیں گے')}
+    show(`<div class="maa-box">${has ? head('☝️ اس نمبر پر اکاؤنٹ پہلے سے ہے', 'ایک موبائل نمبر پر ایک ہی اکاؤنٹ بنتا ہے۔ اپنا پرانا اکاؤنٹ یہیں لے آئیں، باقی دن بھی ساتھ آئیں گے') : head('🛟 پرانا اکاؤنٹ اور ڈیٹا بحال کریں', 'صرف پہلے والا موبائل نمبر کافی ہے۔ ID، باقی دن اور ریکارڈ خود آ جائیں گے')}
       <label class="maa-l"><span>سائن اپ والا موبائل نمبر</span><input class="maa-in n" id="maM" inputmode="tel" autocomplete="off" placeholder="03XX-XXXXXXX" maxlength="15" value="${esc(mob)}"></label>
       <label class="maa-l"><span>MA ID (یاد نہ ہو تو خالی چھوڑ دیں)</span><input class="maa-in n" id="maI" inputmode="numeric" autocomplete="off" placeholder="12345" maxlength="7" value="${esc((/\d{5}/.exec(me().id || '') || [''])[0])}"></label>
       <div class="maa-m" id="maMsg"></div>
-      <button type="button" class="maa-b ok" id="maGo">🔄 اکاؤنٹ واپس لائیں</button>
+      <button type="button" class="maa-b ok" id="maGo">🛟 میرا اکاؤنٹ اور ڈیٹا بحال کریں</button>
       <button type="button" class="maa-lk" id="maBack">${own ? (me().dup ? '✏️ نمبر غلط ہے؟ درست کریں' : 'بند کریں') : 'واپس — نیا اکاؤنٹ'}</button></div>`);
     const msg = $(ov, '#maMsg'), go = $(ov, '#maGo');
     $(ov, '#maBack').onclick = () => { if (own) hide(); else showSignup(); };
@@ -238,7 +238,7 @@
   function mvWait() {
     const v = me().mv || {};
     show(`<div class="maa-box">${head('✅ درخواست پہنچ گئی', 'منظوری ملتے ہی یہ صفحہ خود کھل جائے گا')}
-      <div class="maa-info" style="text-align:center">📱 <b dir="ltr">${esc(mobShow(v.mob))}</b>${v.c ? `<br>آپ کا تصدیقی نمبر<br><b dir="ltr" style="font:900 38px/1.4 Arial,sans-serif;letter-spacing:8px">${esc(v.c)}</b><br>ہماری طرف سے کال یا میسج آئے تو یہ نمبر بتا دیں` : ''}</div>
+      <div class="maa-info" style="text-align:center">📱 <b dir="ltr">${esc(mobShow(v.mob))}</b>${v.c ? `<br>آپ کا تصدیقی نمبر<br><b dir="ltr" style="font:900 38px/1.4 Arial,sans-serif;letter-spacing:8px">${esc(v.c)}</b><br>آپ کے اسی رجسٹرڈ نمبر پر کال آئے گی، یہ نمبر صرف اسی کال پر بتائیں` : ''}</div>
       <div class="maa-m" id="maMsg"></div>
       <button type="button" class="maa-b ok" id="maGo">🔄 ابھی دیکھیں</button>
       <button type="button" class="maa-lk" id="maHd">💬 جلدی ہے؟ ہیلپ ڈیسک کو لکھیں</button>
@@ -282,9 +282,15 @@
     const o = document.createElement('div'); o.id = 'maMvOk'; o.className = 'maOv';
     o.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(3,37,30,.86);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
     o.innerHTML = `<div style="background:#fff;color:#14463a;border-radius:22px;max-width:380px;width:100%;padding:20px 18px;text-align:center;font-family:inherit;line-height:2.1;font-size:17px"><div style="font-size:24px;color:#0e6b4f">✅ آپ کا اکاؤنٹ واپس آ گیا</div>
-      🆔 MA ID: <b dir="ltr">${esc(me().id)}</b><br>${life ? '♾️ لائف ٹائم پیکج' : days > 0 ? `⏳ پیکج کے <b>${days}</b> دن باقی — سب محفوظ` : 'اس اکاؤنٹ پر ابھی کوئی پیکج نہیں چل رہا'}<br><span style="font-size:15px;color:#475569">📚 کتابیں واپس لانے کے لیے ایپ میں «بیک اپ» سے اپنی پرانی فائل لگائیں</span>
+      🆔 MA ID: <b dir="ltr">${esc(me().id)}</b><br>${life ? '♾️ لائف ٹائم پیکج' : days > 0 ? `⏳ پیکج کے <b>${days}</b> دن باقی — سب محفوظ` : 'اس اکاؤنٹ پر ابھی کوئی پیکج نہیں چل رہا'}<br><span data-bk style="font-size:15px;color:#475569">📚 کتابیں واپس لانے کے لیے ایپ میں «بیک اپ» سے اپنی پرانی فائل لگائیں</span>
       <button type="button" style="display:block;margin:10px auto 0;padding:7px 34px;border:0;border-radius:999px;background:#14463a;color:#fff;font:inherit;font-size:18px;cursor:pointer">ٹھیک ہے</button></div>`;
-    o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o);
+    const b = o.querySelector('button'); b.onclick = () => o.remove(); document.body.appendChild(o);
+    /* 🛟 MA#200: سرور پر اس ID کی محفوظ نقل ہو تو اگلا قدم وہی — منظوری ساتھ مل چکی ہو تو سیدھا، ورنہ درخواست */
+    const S = window.MA_SRVBK; if (!S || !S.status) return;
+    S.status().then(s => { if (!s || !s.ok || !s.bk || !o.isConnected) return;
+      o.querySelector('[data-bk]').innerHTML = `🛟 آپ کی محفوظ نقل بھی موجود ہے: <b dir="ltr">${Number(s.bk.n) || 0}</b> اندراجات`;
+      b.textContent = '🛟 میرا ریکارڈ واپس لائیں'; b.onclick = () => { o.remove(); if (s.open) S.offer(); else S.request(); };
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'maa-lk'; x.style.color = '#475569'; x.textContent = 'بعد میں'; x.onclick = () => o.remove(); b.after(x); }).catch(() => {});
   }
   /* دعوتی میسج پیسٹ → سائن اپ کے خانے خود بھر جائیں */
   function showPaste() {
