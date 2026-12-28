@@ -47,6 +47,7 @@
   css.textContent = `
   #maAccOv{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 24%,#1b7458 0%,#0e4a39 46%,#082a20 100%);color:#fff;display:grid;place-items:start center;padding:14px;overflow:auto;direction:rtl;box-sizing:border-box}
   #maAccOv *{box-sizing:border-box}
+  body:has(#maAccOv) .pbthd-edge{top:11px !important}
   .maa-box{width:100%;max-width:430px;display:grid;gap:9px;text-align:center;margin:auto;padding:8px 0}
   .maa-logo{width:92px;height:auto;margin:6px auto 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
   .maa-k{margin:0;color:#e9c97a;font-family:var(--f-body,'JNN','Noto Nastaliq Urdu',serif);font-size:27px;line-height:2.05}
