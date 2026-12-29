@@ -87,11 +87,12 @@
   #maSrv .g{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;background:#16a34a;color:#fff;font:inherit;font-size:19px;line-height:1.8;padding:7px;cursor:pointer}
   #maSrv .x{display:block;width:100%;margin-top:7px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;font:inherit;font-size:15px;padding:4px;cursor:pointer;color:#334155}#maSrv button:disabled{opacity:.55}#maSrv .e{color:#b91c1c;font-size:15px}
   .maSrvC{margin:8px 0;padding:6px 10px;border:2px dashed #0284c7;border-radius:14px;background:#f0f9ff;color:#075985;line-height:1.9;font-size:15px}.maSrvC b{display:block;direction:ltr;font:900 36px/1.3 Arial,sans-serif;letter-spacing:8px;color:#0c4a6e}
-  #maSrvLine{border:1.5px solid #86c79b;background:#f0fdf4;border-radius:12px;padding:6px 12px 10px;font-size:15px;line-height:2;color:#14532d;text-align:center}#maSrvLine small{display:block;font-size:13.5px;line-height:1.9;color:#475569}
+  #maSrvLine,#maScanLine{border:1.5px solid #86c79b;background:#f0fdf4;border-radius:12px;padding:6px 12px 10px;font-size:15px;line-height:2;color:#14532d;text-align:center}#maSrvLine small,#maScanLine small{display:block;text-wrap:balance;overflow-wrap:anywhere;font-size:13.5px;line-height:1.9;color:#475569}
+  #maScanLine{border-color:#93b4e8;background:#f3f7ff;color:#1e3a6e}#maScanLine.wait{border-color:#e6c36a;background:#fffaeb;color:#6b4a0a}#maScanLine button{border-color:#4285f4;color:#1a56c4}#maScanLine button:disabled{opacity:.55}
   #maSrvLine.bad{border-color:#f87171;background:#fef2f2;color:#991b1b}
   .maSrvT{margin:8px 0;border:2px solid #86efac;background:#f0fdf4;border-radius:14px;padding:4px 12px;text-align:right}.maSrvT div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #bbf7d0}.maSrvT div:last-child{border:0}.maSrvT span{color:#475569;flex:none}.maSrvT b{font-weight:400;color:#14532d;text-align:left}.maSrvT b[dir]{font:700 16px/2 Arial,sans-serif}
   #maSrv .p{background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;color:#991b1b;padding:3px 10px;font-size:17.5px}
-  #maSrvLine button{display:block;width:100%;margin-top:5px;border:1.5px solid #16a34a;border-radius:18px;background:#fff;color:#166534;padding:3px 8px;font:inherit;font-size:16px;cursor:pointer}`;
+  #maSrvLine button,#maScanLine button{display:block;width:100%;margin-top:5px;border:1.5px solid #16a34a;border-radius:18px;background:#fff;color:#166534;padding:3px 8px;font:inherit;font-size:16px;cursor:pointer}`;
   document.head.appendChild(css);
   const $ = i => document.getElementById(i);
   function box(h) { let o = $('maSrv'); if (!o) { o = document.createElement('div'); o.id = 'maSrv'; o.setAttribute('role', 'dialog'); document.body.appendChild(o); } o.innerHTML = '<div class="b">' + h + '</div>'; return o; }
@@ -107,7 +108,7 @@
     o.innerHTML = bad ? `⚠️ <b>PBT محفوظ نقل نہیں بن رہی</b><br>وجہ: ${WHY[S.err] || 'سرور نے نقل نہیں لی'} <span class="maSrvN">(${E(S.err)})</span>${at ? '<br>آخری نقل: ' + at : ''}
       <small>آپ کا ریکارڈ اس فون میں ٹھیک ہے۔ تب تک گوگل ڈرائیو پر بیک اپ رکھ لیں</small><button type="button" data-s="now">☁️ ابھی نقل بنائیں</button><button type="button" data-s="tell">💬 ہیلپ ڈیسک کو بتائیں</button>`
       : `🛟 <b>PBT محفوظ نقل</b> — خود بنتی ہے<br>${at ? '✅ آخری: ' + at + (window.MA_SRVBK.late ? '<br><span style="color:#92400e">⏳ اس کے بعد کا کام ابھی نہیں پہنچا، انٹرنیٹ چالو رکھیں</span>' : '') : mine && S.net ? `📶 پچھلی کوشش پوری نہیں ہوئی، خود دوبارہ ہو گی` : '⏳ پہلی نقل انٹرنیٹ ملتے ہی خود بنے گی'}
-      <small>کتابیں، حوالے، مضامین، پروگرام اور ڈائری شامل ہیں۔ سکین صفحات کے لیے گوگل ڈرائیو کا بیک اپ لیتے رہیں</small>
+      <small>کتابیں، حوالے، مضامین، پروگرام اور ڈائری ہمارے سرور پر۔ سکین صفحات اس میں نہیں، وہ نیچے والے خانے میں</small>
       <small>آپ کا ڈیٹا تالے میں محفوظ ہے، اور صرف آپ کے کہنے پر واپس لایا جاتا ہے</small><button type="button" data-s="now">☁️ ابھی نقل بنائیں</button><button type="button" data-s="ask">🛟 ریکارڈ گم ہو گیا؟ واپس منگوائیں</button>`;
     o.querySelectorAll('[data-s]').forEach(b => { b.onclick = b.dataset.s === 'ask' ? request : b.dataset.s === 'tell' ? () => help(`⚠️ محفوظ نقل نہیں بن رہی۔ وجہ: ${st().err || ''}۔`) : () => nowGo(b); });
   };
