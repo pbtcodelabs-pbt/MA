@@ -266,6 +266,7 @@
       meta.lastDrive = new Date().toISOString(); meta.lastBooks = n; meta.pending = false;
       if (window.MA_DIARY) meta.diarySig = window.MA_DIARY.sig();
       saveMeta();
+      if (window.MA_SRVBK) window.MA_SRVBK.push(true);   // MA#200: سرور کی محفوظ نقل بھی اسی وقت
       if (show) pvSet(70, '📷 سکین صفحات…');
       let imgErr = false;
       try { await syncImgs(show ? (k, t) => pvSet(70 + 28 * k / t, `📷 سکین صفحات بھیجے جا رہے ہیں: ${nf(k)} / ${nf(t)}`) : null); } catch (e) { imgErr = true; console.warn('img sync', e); }

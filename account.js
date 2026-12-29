@@ -70,6 +70,12 @@
   .maa-row{display:flex;gap:8px}.maa-row>*{flex:1}
   .maa-info{background:rgba(0,0,0,.22);border:1px dashed rgba(233,201,122,.7);border-radius:14px;padding:8px 12px;text-align:start;font-size:15px;line-height:2;color:#f3e6c2}
   .maa-info b{color:#fff}
+  .maa-ch{background:#fffaf0;color:#14463a;border:3px solid #e9c97a;border-radius:20px;padding:10px 14px 14px;line-height:1.9}
+  .maa-ch b{display:block;font-weight:400;font-size:24px;line-height:2}.maa-ch p{margin:0 0 8px;font-size:17px;line-height:1.9;color:#3f5a52;text-wrap:balance}
+  .maa-rs{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;padding:10px 14px;background:linear-gradient(180deg,#16a34a,#166534);color:#fff;box-shadow:0 4px 0 #14532d;font:inherit;font-size:24px;line-height:1.85;cursor:pointer}.maa-rs i{flex:none;font:normal 38px/1 Arial}.maa-rs span{flex:1;text-wrap:balance}
+  .maa-or{display:flex;align-items:center;gap:10px;color:#e7efe9;font-size:17px;line-height:1.6}.maa-or:before,.maa-or:after{content:"";flex:1;height:1px;background:rgba(233,201,122,.5)}
+  .maa-ch.n{border:1.5px solid #c9b98a;padding:4px 14px 12px}.maa-ch.n b{font-size:20px}
+  .maa-nw{width:100%;border:2px solid #14463a;border-radius:14px;background:#fff;color:#14463a;font:inherit;font-size:20px;line-height:1.9;padding:3px;cursor:pointer}
   /* ID کی پٹی */
   .maIdCard{display:block;width:fit-content;max-width:100%;margin:6px auto;background:rgba(0,0,0,.25);border:1.5px solid #c9a84e;border-radius:10px;padding:3px 9px;text-align:center;color:#f4e8c0;direction:rtl}
   .maIdCard .r{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:nowrap}
@@ -168,11 +174,22 @@
 
   // ---------- سائن اپ ----------
   /* MA#191 (مالک کا حکم — «مدرسہ جیسا دعوت کا نظام»): P = دعوتی میسج سے آئی معلومات (خانے بھرے، دعوت والی ID بند)؛ ورنہ کوڈ کا اختیاری خانہ */
+  /* MA#200 (نمونہ مدرسہ MD#289، مالک کا حکم): پہلا صفحہ — سب سے اوپر بحالی کا بڑا بٹن، پھر «پہلی دفعہ؟ نیا سائن اپ» */
+  function showFirst() {
+    if (me().mv) return mvWait();
+    show(`<div class="maa-box">${head('میرا مکتبہ')}
+      <div class="maa-ch"><b>میرا اکاؤنٹ پہلے سے بنا ہوا ہے</b><p>موبائل تبدیل کیا ہے، یا ایپ ڈیلیٹ کر کے دوبارہ لگائی ہے، تو یہ بٹن دبائیں</p>
+        <button type="button" class="maa-rs" id="maMv"><i>🛟</i><span>میرا پرانا اکاؤنٹ اور مکمل ریکارڈ بحال کریں</span></button></div>
+      <div class="maa-or"><span>یا</span></div>
+      <div class="maa-ch n"><b>پہلی دفعہ ایپ لگا رہے ہیں؟</b><button type="button" class="maa-nw" id="maNew">✨ نیا سائن اپ کریں</button></div>
+      <button type="button" class="maa-lk" id="maInv">📨 دعوتی میسج آیا ہے؟</button></div>`);
+    $(ov, '#maMv').onclick = () => mvForm(); $(ov, '#maNew').onclick = () => showSignup(); $(ov, '#maInv').onclick = showPaste;
+  }
   function showSignup(P) {
     if (me().mv) return mvWait();
     P = P && P.ref ? P : null;
     show(`<div class="maa-box">${head('نیا اکاؤنٹ', P ? 'اپنی معلومات دیکھ لیں، ضرورت ہو تو درست کریں' : 'پہلی بار اپنی معلومات لکھیں — صرف ایک بار')}
-      ${P ? `<div class="maa-info">🤝 دعوت دینے والے: <b>${esc(P.by || '')}</b><br>🆔 دعوتی ID: <b dir="ltr">MA${esc(P.ref)}</b> 🔒</div>` : '<button type="button" class="maa-b" id="maMv">🔄 نیا موبائل؟ پرانا اکاؤنٹ واپس لائیں</button><button type="button" class="maa-b" id="maInv">📨 دعوتی میسج سے سائن اپ کریں</button>'}
+      ${P ? `<div class="maa-info">🤝 دعوت دینے والے: <b>${esc(P.by || '')}</b><br>🆔 دعوتی ID: <b dir="ltr">MA${esc(P.ref)}</b> 🔒</div>` : ''}
       <label class="maa-l"><span>نام</span><input class="maa-in" id="maN" autocomplete="off" placeholder="اپنا نام لکھیں"></label>
       <label class="maa-l"><span>موبائل نمبر</span><input class="maa-in n" id="maM" inputmode="tel" autocomplete="off" placeholder="03XX-XXXXXXX" maxlength="15"></label>
       ${districtHtml}
@@ -181,9 +198,10 @@
       ${P ? '' : `<label class="maa-l"><span>🤝 دعوت کا کوڈ (اگر کسی نے دیا ہو)</span><input class="maa-in n" id="maR" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="12345" value="${esc(INV.pending())}"></label>`}
       <div class="maa-m" id="maMsg"></div>
       <button type="button" class="maa-b ok" id="maGo">✅ سائن اپ کریں</button>
+      <button type="button" class="maa-lk" id="maBk1">واپس</button>
     </div>`);
     if (P) { $(ov, '#maN').value = P.name || ''; $(ov, '#maM').value = P.mob || ''; }
-    else { $(ov, '#maInv').onclick = showPaste; $(ov, '#maMv').onclick = () => mvForm(); }
+    $(ov, '#maBk1').onclick = showFirst;
     districtBlock(ov, (P && P.dist) || '');
     const msg = $(ov, '#maMsg'), bad = (id, t) => { const e = $(ov, id); if (e) { e.classList.add('need'); e.focus(); } msg.className = 'maa-m'; msg.textContent = t; return false; };
     ov.querySelectorAll('.maa-in').forEach(i => i.addEventListener('input', () => i.classList.remove('need')));
@@ -213,14 +231,14 @@
   let mvT = 0;
   function mvForm(mob) {
     const own = prof(), has = !!mob; mob = mob || (own && own.mobile) || '';
-    show(`<div class="maa-box">${has ? head('☝️ اس نمبر پر اکاؤنٹ پہلے سے ہے', 'ایک موبائل نمبر پر ایک ہی اکاؤنٹ بنتا ہے۔ اپنا پرانا اکاؤنٹ یہیں لے آئیں، باقی دن بھی ساتھ آئیں گے') : head('🔄 پرانا اکاؤنٹ واپس لائیں', 'پیکج کے جتنے دن باقی ہیں، سب اسی موبائل پر آ جائیں گے')}
+    show(`<div class="maa-box">${has ? head('☝️ اس نمبر پر اکاؤنٹ پہلے سے ہے', 'ایک موبائل نمبر پر ایک ہی اکاؤنٹ بنتا ہے۔ اپنا پرانا اکاؤنٹ یہیں لے آئیں، باقی دن بھی ساتھ آئیں گے') : head('🛟 پرانا اکاؤنٹ اور ڈیٹا بحال کریں', 'صرف پہلے والا موبائل نمبر کافی ہے۔ ID، باقی دن اور ریکارڈ خود آ جائیں گے')}
       <label class="maa-l"><span>سائن اپ والا موبائل نمبر</span><input class="maa-in n" id="maM" inputmode="tel" autocomplete="off" placeholder="03XX-XXXXXXX" maxlength="15" value="${esc(mob)}"></label>
       <label class="maa-l"><span>MA ID (یاد نہ ہو تو خالی چھوڑ دیں)</span><input class="maa-in n" id="maI" inputmode="numeric" autocomplete="off" placeholder="12345" maxlength="7" value="${esc((/\d{5}/.exec(me().id || '') || [''])[0])}"></label>
       <div class="maa-m" id="maMsg"></div>
-      <button type="button" class="maa-b ok" id="maGo">🔄 اکاؤنٹ واپس لائیں</button>
-      <button type="button" class="maa-lk" id="maBack">${own ? (me().dup ? '✏️ نمبر غلط ہے؟ درست کریں' : 'بند کریں') : 'واپس — نیا اکاؤنٹ'}</button></div>`);
+      <button type="button" class="maa-b ok" id="maGo">🛟 میرا اکاؤنٹ اور ڈیٹا بحال کریں</button>
+      <button type="button" class="maa-lk" id="maBack">${own ? (me().dup ? '✏️ نمبر غلط ہے؟ درست کریں' : 'بند کریں') : 'واپس'}</button></div>`);
     const msg = $(ov, '#maMsg'), go = $(ov, '#maGo');
-    $(ov, '#maBack').onclick = () => { if (own) hide(); else showSignup(); };
+    $(ov, '#maBack').onclick = () => { if (own) hide(); else showFirst(); };
     if (own && me().dup) $(ov, '#maBack').onclick = () => { const m = me(); delete m.dup; saveMe(m); try { localStorage.removeItem(PK); } catch (e) {} showSignup(); };   // نمبر غلط لکھا تھا: دوبارہ سائن اپ
     go.onclick = async () => {
       const mb = $(ov, '#maM').value, i = digits($(ov, '#maI').value);
@@ -232,20 +250,20 @@
       go.disabled = false;
       if (r && r.ok) { const m = me(); m.mv = { mob: '0' + mob10(mb), c: r.code || '' }; saveMe(m); if (r.same) { mvPoll(); return; } mvWait(); return; }
       const w = r && r.reason;
-      msg.textContent = w === 'no_match' ? 'اس نمبر پر کوئی اکاؤنٹ نہیں ملا — وہی نمبر لکھیں جس سے سائن اپ کیا تھا' : w === 'bad_id' ? 'یہ ID اس نمبر کی نہیں — ID درست کریں یا خالی چھوڑ دیں' : w === 'wait' ? 'بہت بار کوشش ہو گئی — ایک گھنٹے بعد دوبارہ' : '⚠️ جواب نہیں ملا — دوبارہ دبائیں';
+      msg.textContent = w === 'no_match' ? 'اس نمبر پر کوئی اکاؤنٹ نہیں ملا — وہی نمبر لکھیں جس سے سائن اپ کیا تھا۔ نمبر ٹھیک ہو تو کنارے والے PBT HELP پر بتائیں' : w === 'bad_id' ? 'یہ ID اس نمبر کی نہیں — ID درست کریں یا خالی چھوڑ دیں' : w === 'wait' ? 'بہت بار کوشش ہو گئی — ایک گھنٹے بعد دوبارہ' : '⚠️ جواب نہیں ملا — دوبارہ دبائیں';
     };
   }
   function mvWait() {
     const v = me().mv || {};
     show(`<div class="maa-box">${head('✅ درخواست پہنچ گئی', 'منظوری ملتے ہی یہ صفحہ خود کھل جائے گا')}
-      <div class="maa-info" style="text-align:center">📱 <b dir="ltr">${esc(mobShow(v.mob))}</b>${v.c ? `<br>آپ کا تصدیقی نمبر<br><b dir="ltr" style="font:900 38px/1.4 Arial,sans-serif;letter-spacing:8px">${esc(v.c)}</b><br>ہماری طرف سے کال یا میسج آئے تو یہ نمبر بتا دیں` : ''}</div>
+      <div class="maa-info" style="text-align:center">📱 <b dir="ltr">${esc(mobShow(v.mob))}</b>${v.c ? `<br>آپ کا تصدیقی نمبر<br><b dir="ltr" style="font:900 38px/1.4 Arial,sans-serif;letter-spacing:8px">${esc(v.c)}</b><br>آپ کے اسی رجسٹرڈ نمبر پر کال آئے گی، یہ نمبر صرف اسی کال پر بتائیں` : ''}</div>
       <div class="maa-m" id="maMsg"></div>
       <button type="button" class="maa-b ok" id="maGo">🔄 ابھی دیکھیں</button>
       <button type="button" class="maa-lk" id="maHd">💬 جلدی ہے؟ ہیلپ ڈیسک کو لکھیں</button>
       <button type="button" class="maa-lk" id="maBack">درخواست چھوڑیں</button></div>`);
     $(ov, '#maGo').onclick = () => mvPoll(true);
     $(ov, '#maHd').onclick = () => { const t = '🔄 نیا موبائل — پرانا اکاؤنٹ واپس چاہیے۔ نمبر: ' + (v.mob || '') + (v.c ? ' · تصدیقی نمبر: ' + v.c : ''); try { window.PBTHelp.open({ app: 'MA', phone: v.mob || '', lang: 'ur', text: t }); } catch (e) { $(ov, '#maMsg').textContent = 'ہیلپ ڈیسک کے لیے انٹرنیٹ چالو کریں'; } };
-    $(ov, '#maBack').onclick = () => { clearTimeout(mvT); const m = me(); delete m.mv; saveMe(m); if (prof()) hide(); else showSignup(); };
+    $(ov, '#maBack').onclick = () => { clearTimeout(mvT); const m = me(); delete m.mv; saveMe(m); if (prof()) hide(); else showFirst(); };
     mvPoll();
   }
   async function mvPoll(tap) {
@@ -278,14 +296,6 @@
       hide(); paintAll(); await check(true);
     };
   }
-  function mvCard(days, life) {
-    const o = document.createElement('div'); o.id = 'maMvOk'; o.className = 'maOv';
-    o.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(3,37,30,.86);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
-    o.innerHTML = `<div style="background:#fff;color:#14463a;border-radius:22px;max-width:380px;width:100%;padding:20px 18px;text-align:center;font-family:inherit;line-height:2.1;font-size:17px"><div style="font-size:24px;color:#0e6b4f">✅ آپ کا اکاؤنٹ واپس آ گیا</div>
-      🆔 MA ID: <b dir="ltr">${esc(me().id)}</b><br>${life ? '♾️ لائف ٹائم پیکج' : days > 0 ? `⏳ پیکج کے <b>${days}</b> دن باقی — سب محفوظ` : 'اس اکاؤنٹ پر ابھی کوئی پیکج نہیں چل رہا'}<br><span style="font-size:15px;color:#475569">📚 کتابیں واپس لانے کے لیے ایپ میں «بیک اپ» سے اپنی پرانی فائل لگائیں</span>
-      <button type="button" style="display:block;margin:10px auto 0;padding:7px 34px;border:0;border-radius:999px;background:#14463a;color:#fff;font:inherit;font-size:18px;cursor:pointer">ٹھیک ہے</button></div>`;
-    o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o);
-  }
   /* دعوتی میسج پیسٹ → سائن اپ کے خانے خود بھر جائیں */
   function showPaste() {
     show(`<div class="maa-box">${head('📨 دعوتی میسج سے سائن اپ', 'واٹس ایپ پر آیا ہوا پورا میسج کاپی کر کے یہاں پیسٹ کریں')}
@@ -293,7 +303,7 @@
       <textarea class="maa-in" id="maT" rows="6" placeholder="یا یہاں انگلی دبا کر رکھیں، پھر Paste"></textarea>
       <div class="maa-m" id="maMsg"></div>
       <button type="button" class="maa-b ok" id="maGo">آگے</button>
-      <button type="button" class="maa-lk" id="maBack">واپس عام سائن اپ</button></div>`);
+      <button type="button" class="maa-lk" id="maBack">واپس</button></div>`);
     const msg = $(ov, '#maMsg'), t = $(ov, '#maT');
     const go = quiet => {
       const x = INV.parse(t.value);
@@ -304,7 +314,7 @@
     };
     t.addEventListener('input', () => go(true));
     $(ov, '#maGo').onclick = () => go();
-    $(ov, '#maBack').onclick = () => showSignup();
+    $(ov, '#maBack').onclick = showFirst;
     $(ov, '#maPb').onclick = () => {
       const no = () => { msg.textContent = 'اوپر والے ڈبے میں انگلی دبا کر رکھیں، پھر Paste دبائیں'; t.focus(); };
       try { navigator.clipboard.readText().then(v => { t.value = v || ''; go(); }, no); } catch (e) { no(); }
@@ -486,7 +496,10 @@
       const L = window.MA_LIC;
       if (r && r.reason === 'moved') { const m2 = me(); if (!m2.out) { m2.out = 1; saveMe(m2); } if (L && L.srvRevoke) L.srvRevoke(true); }   // ID نئے موبائل پر چلی گئی — یہ فون بند
       else if (r && (r.ok || r.reason === 'revoked') && me().out) { const m2 = me(); delete m2.out; saveMe(m2); }
-      if (r && me().mvNew && r.reason !== 'moved') { const m2 = me(); delete m2.mvNew; if (r.ok && r.active) m2.celeExp = r.life ? '2099-12-31' : iso(new Date(r.exp)); saveMe(m2); mvCard(r.ok && r.active ? Math.max(0, Math.round((new Date(iso(new Date(r.exp)) + 'T00:00:00') - new Date(iso(new Date()) + 'T00:00:00')) / 864e5) + 1) : 0, !!(r.ok && r.life)); }
+      if (r && me().mvNew && r.reason !== 'moved') {   // بحال ہوا پرانا پیکج / پرانا شکریہ: مبارکباد دوبارہ نہیں (MA#200)
+        const m2 = me(); delete m2.mvNew; if (r.ok && r.active) m2.celeExp = r.life ? '2099-12-31' : iso(new Date(r.exp)); if (r.thx) m2.thxAt = r.thx.at; saveMe(m2);
+        setTimeout(() => window.MA_SRVBK.back(), 60);   // پیکج / ٹرائل لگ جانے کے بعد پہچان کارڈ اور ریکارڈ
+      }
       if (r && r.ok && r.active) {
         const exp = r.life ? '2099-12-31' : iso(new Date(r.exp));
         const m2 = me();
@@ -655,11 +668,11 @@
     const g = document.getElementById('licOv'); if (g) { const a = g.querySelector('#maIdSlot'); if (a) { const h = idCardHtml(false); if (a.__h !== h) { a.__h = h; a.innerHTML = h; wire(a); } } }
   }
 
-  window.MA_ACC = { mount, settings: showSettings, profile: prof, id: () => me().id || '', out: () => !!me().out, check: () => check(true) };
+  window.MA_ACC = { mount, settings: showSettings, profile: prof, id: () => me().id || '', out: () => !!me().out, check: () => check(true), dist: () => districtLabel((prof() || {}).district) };
 
   // ---------- شروع ----------
   function start() {
-    if (!prof()) { showSignup(); }
+    if (!prof()) { showFirst(); }
     else if (sget(SK) !== '1') { showLock(); }
     else if (me().mv) mvWait();
     paintAll();
