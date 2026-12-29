@@ -27,12 +27,8 @@ body{font-family:"JNN","Noto Nastaliq Urdu",serif;color:#fff1c1;background:radia
 .dl svg{width:38px;height:38px;flex:none}
 .dl:active{transform:translateY(5px);box-shadow:0 0 0 3px #fff3c4,0 2px 0 #8a5f16}
 .dl[disabled]{opacity:.65}
-.bar{width:100%;height:18px;border-radius:99px;background:rgba(0,0,0,.35);border:1.5px solid #e8c467;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f1d27a,#2fc765);transition:width .2s}
-.pc{font:700 18px Arial,sans-serif;color:#fff1c1;min-height:1.4em}
 .msg{font-size:19px;line-height:2;color:#fff1c1;min-height:1.9em}
 .msg b{font-weight:400;color:#f1d27a}
-.again{border:0;background:none;color:#f1d27a;text-decoration:underline;font:inherit;font-size:16px;cursor:pointer}
 [hidden]{display:none !important}
 /* ایک ٹچ میں انسٹال (کروم سے سیدھی ایپ، فائل کی ضرورت نہیں) */
 .inst{background:linear-gradient(180deg,#3fe07a,#16a34a 55%,#0f7a36) !important;color:#fff !important;box-shadow:0 0 0 3px #d9ffe6,0 8px 0 #0b5e2a,0 16px 24px rgba(0,0,0,.45) !important;font-size:28px !important}
@@ -75,10 +71,7 @@ body{font-family:"JNN","Noto Nastaliq Urdu",serif;color:#fff1c1;background:radia
     <svg viewBox="0 0 24 24" fill="none" stroke="#0b2e26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.5 10l5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
     <span>فائل (APK) ڈاؤن لوڈ کریں</span>
   </button>
-  <div class="bar" id="bar" hidden><i id="fill"></i></div>
-  <p class="pc" id="pc"></p>
   <p class="msg" id="msg"></p>
-  <button type="button" class="again" id="again" hidden>فائل نہیں ملی؟ دوبارہ محفوظ کریں</button>
 </main>
 <script>
 // MA#191: دعوت والا لنک (?ref=12345) — کوڈ یاد رہے؛ APK سے لگانے والے کے لیے نظر بھی آئے
@@ -87,37 +80,11 @@ body{font-family:"JNN","Noto Nastaliq Urdu",serif;color:#fff1c1;background:radia
   try { localStorage.setItem('maRefV1', JSON.stringify({ c: q[1], at: Date.now() })); } catch (e) {}
   const p = document.getElementById('refm'); p.hidden = false; p.innerHTML = '🤝 دعوت کا کوڈ: <b dir="ltr">' + q[1] + '</b><br>سائن اپ میں یہی کوڈ لکھیں';
 })();
-(function () {
-  const URL_APK = 'app/mera-maktaba-v1-8.apk', NAME = 'mera-maktaba.apk';
-  const dl = document.getElementById('dl'), bar = document.getElementById('bar'), fill = document.getElementById('fill'),
-        pc = document.getElementById('pc'), msg = document.getElementById('msg'), again = document.getElementById('again');
-  let blobUrl = '';
-  const save = () => { const a = document.createElement('a'); a.href = blobUrl || URL_APK; a.download = NAME; document.body.appendChild(a); a.click(); a.remove(); };
-  const done = () => {
-    fill.style.width = '100%'; pc.textContent = '100%';
-    msg.innerHTML = '✅ ڈاؤن لوڈ مکمل<br>اب اوپر یا نیچے آنے والی اطلاع میں <b>«کھولیں»</b> دبائیں، پھر <b>«انسٹال»</b> دبائیں۔<br>فون اجازت مانگے تو <b>«اجازت دیں»</b> دبا دیں۔';
-    again.hidden = false; dl.disabled = false;
-  };
-  dl.addEventListener('click', async () => {
-    dl.disabled = true; bar.hidden = false; fill.style.width = '0'; pc.textContent = '0%'; msg.textContent = 'ڈاؤن لوڈ ہو رہی ہے…';
-    try {
-      const res = await fetch(URL_APK, { cache: 'no-cache' }); if (!res.ok || !res.body) throw new Error('net');
-      const total = Number(res.headers.get('content-length')) || 0, reader = res.body.getReader(), parts = []; let got = 0;
-      for (;;) {
-        const { done: d, value } = await reader.read(); if (d) break;
-        parts.push(value); got += value.length;
-        if (total) { const p = Math.min(99, Math.round(got * 100 / total)); fill.style.width = p + '%'; pc.textContent = p + '%'; }
-        else pc.textContent = (got / 1048576).toFixed(1) + ' MB';
-      }
-      blobUrl = URL.createObjectURL(new Blob(parts, { type: 'application/vnd.android.package-archive' }));
-      save(); done();
-    } catch (e) {
-      // پٹی نہ چل سکے تو سیدھا ڈاؤن لوڈ
-      bar.hidden = true; pc.textContent = ''; save(); done();
-    }
-  });
-  again.addEventListener('click', save);
-})();
+// MA#201: پہلے سے بھیجے ہوئے لنک بھی تازہ APK دیں (پہلے یہاں پرانی فائل تھی)
+document.getElementById('dl').addEventListener('click', () => {
+  document.getElementById('msg').innerHTML = 'ڈاؤن لوڈ شروع ہو گئی<br>مکمل ہونے پر فائل کھولیں اور <b>«انسٹال»</b> دبائیں۔<br>فون اجازت مانگے تو <b>«اجازت دیں»</b> دبا دیں۔';
+  location.href = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk';
+});
 // ایک ٹچ انسٹال: کروم خود ایپ بنا کر ہوم اسکرین پر لگا دیتا ہے — نہ فائل، نہ Play Protect کی وارننگ
 (function () {
   const btn = document.getElementById('inst'), im = document.getElementById('imsg'), st = document.getElementById('isteps');

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const W = 'https://aio-pos-verify.pbtcodelabs.workers.dev', IK = 'maIdV1', PK = 'maAccV1', LK = 'maRefV1', KM = 'maRefMeV1';
-  const LINK = 'https://pbt-maktaba.pages.dev/get.html', DAYS = 30, TRIAL = 7;   // DAYS = سرور کا MD_REF، TRIAL = license.js کا TRIAL_DAYS
+  const LINK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk', DAYS = 30, TRIAL = 7;   // DAYS = سرور کا MD_REF، TRIAL = license.js کا TRIAL_DAYS
 
   // ---------- ضلعوں کی فہرست: [English, اردو] ----------
   const DIST = [
@@ -110,10 +110,9 @@
   }
   const X = '<button type="button" class="x" aria-label="بند">✕</button>';
 
-  /* ---------- شیئر کے ہر متن میں اپنا کوڈ اور لنک ---------- */
+  /* ---------- شیئر کے ہر متن میں اپنا کوڈ (APK کے لنک میں ?ref= نہیں چلتا؛ کوڈ متن سے) ---------- */
   function tag(t) {
     const c = num(me().id); if (!/^\d{5}$/.test(c)) return t;
-    t = String(t).split(LINK).join(LINK + '?ref=' + c);
     return t + '\n\n🤝 میرا دعوتی کوڈ: ' + c + '\nسائن اپ میں یہ کوڈ ضرور لکھ دیں۔';
   }
 
@@ -124,7 +123,7 @@
   function build(x) {
     const by = one(prof().name, 60), ref = num(me().id), d = distUr(x.dist);
     return '📨 *دعوتی میسج — میرا مکتبہ*\n\n🆔 *میری دعوتی ID: ' + ref + '*\n🤝 ' + by + '\n\nالسلام علیکم ' + x.name + ' صاحب!\nڈیجیٹل لائبریری، ڈیجیٹل ڈائری اور مصروفیات، تینوں ایک ہی ایپ میں۔ ' + TRIAL + ' دن مفت چلا کر دیکھیں۔ پیکج لینے کے بعد آپ بھی اپنے دوستوں کو دعوت دیں اور ان کے پہلے پیکج پر ' + DAYS + ' دن مفت پائیں۔\n\n'
-      + '*سائن اپ کا آسان طریقہ:*\n1. ایپ لگائیں:\n' + LINK + '?ref=' + ref + '\n2. یہ پورا میسج کاپی کریں\n3. ایپ میں «دعوتی میسج سے سائن اپ کریں» دبا کر پیسٹ کریں\n\n'
+      + '*سائن اپ کا آسان طریقہ:*\n1. ایپ لگائیں:\n' + LINK + '\n2. یہ پورا میسج کاپی کریں\n3. ایپ میں «دعوتی میسج آیا ہے؟» دبا کر پیسٹ کریں\n\n'
       + '————————————\nنام: ' + x.name + '\nموبائل: ' + x.mob + '\nضلع: ' + d + '\nدعوت دینے والے: ' + by + '\nدعوتی ID: ' + ref + '\nتصدیقی نمبر: ' + sum({ name: x.name, mob: x.mob, dist: d, by, ref }) + '\n————————————\n🔒 اس میسج میں کچھ نہ بدلیں';
   }
   /* لوٹاتا ہے: {name, mob, dist, by, ref} | {bad:1} | {code} (عام شیئر والا میسج) | null */

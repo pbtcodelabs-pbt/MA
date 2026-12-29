@@ -1,7 +1,7 @@
 /* میرا مکتبہ — ایپ شیئر: پوسٹر + پیغام پہلے دیکھیں، رنگ/ڈیزائن بدلیں، پھر بھیجیں */
 (function () {
   const W = 1080, H = 1350;
-  const LINK = 'https://pbt-maktaba.pages.dev/get.html';
+  const LINK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk';
   const PHONE = '0320-6793793';
   const KEY = 'maktaba-aziz-promo';
   const F = '"JNN","Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif';
@@ -20,13 +20,17 @@
 علمائے کرام، طلبائے کرام اور کتاب سے محبت کرنے والوں کے لیے۔
 
 🎁 7 دن فری استعمال کریں۔
-📲 نیچے والا لنک کھولیں اور سبز بٹن «ایک ٹچ میں انسٹال کریں» دبائیں:
-${LINK}`;
+📲 ایپ ڈاؤن لوڈ کریں (اینڈرائیڈ):
+${LINK}
+
+ڈاؤن لوڈ ہوئی فائل کھول کر Install دبائیں۔`;
 
   let st = { design: 3, theme: 'green', bold: true, border: 'gold', price: true, msg: DEF_MSG };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   if (!st.msg || /ایپ انسٹال کریں، 3 دن فری استعمال کریں، اس کے بعد خریدنے کا فیصلہ کریں/.test(st.msg)) st.msg = DEF_MSG;   // پرانا عام پیغام نئے سے بدل دیں
   st.msg = st.msg.replace(/3 دن فری استعمال کریں/g, '7 دن فری استعمال کریں');   // MA#190: فون میں محفوظ پرانا پیغام بھی
+  // MA#201: محفوظ پرانے پیغام میں ڈاؤن لوڈ صفحے کی جگہ سیدھی APK
+  st.msg = st.msg.replace('📲 نیچے والا لنک کھولیں اور سبز بٹن «ایک ٹچ میں انسٹال کریں» دبائیں:', '📲 ایپ ڈاؤن لوڈ کریں (اینڈرائیڈ):').replace(/https:\/\/(?:pbt-maktaba\.pages\.dev|pbtcodelabs-pbt\.github\.io\/MA)\/(?:get\.html)?(?:\?ref=\d+)?/g, LINK);
   const saveSt = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 
   // ---------- کینوس کے اوزار ----------
