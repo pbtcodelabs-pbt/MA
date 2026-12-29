@@ -102,16 +102,19 @@
 
 /* میرا مکتبہ — «یہ ایپ دوسروں کو بھیجیں»: ایک ٹچ والے انسٹال صفحے کا لنک پیغام کے ساتھ (واٹس ایپ وغیرہ) */
 (function () {
-  const LINK = 'https://pbt-maktaba.pages.dev/get.html';
+  /* MA#201 (مالک کا حکم): ہر شیئر / دعوت میں صرف سیدھی APK کا لنک، ویب کا لنک دوبارہ نہ لگائیں */
+  const LINK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk';
   const MSG = `السلام علیکم!
 *میرا مکتبہ* — ڈیجیٹل لائبریری، ڈیجیٹل ڈائری اور مصروفیات، تینوں ایک ایپ میں۔
 علمائے کرام، طلبائے کرام اور کتاب سے محبت کرنے والوں کے لیے۔
 
 🎁 7 دن فری استعمال کریں۔
-📲 نیچے والا لنک کھولیں اور سبز بٹن «ایک ٹچ میں انسٹال کریں» دبائیں:
-${LINK}`;
+📲 ایپ ڈاؤن لوڈ کریں (اینڈرائیڈ):
+${LINK}
+
+ڈاؤن لوڈ ہوئی فائل کھول کر Install دبائیں۔`;
   async function shareApp() {
-    const TXT = window.MA_INV ? window.MA_INV.tag(MSG) : MSG;   // MA#191: اپنا دعوتی کوڈ اور ?ref= والا لنک ساتھ
+    const TXT = window.MA_INV ? window.MA_INV.tag(MSG) : MSG;   // MA#191: اپنا دعوتی کوڈ ساتھ
     // پوسٹر کی تصویر ہر بٹن سے ساتھ (واٹس ایپ، فیس بک، ٹیلی گرام…)، پیغام اور لنک کاپی
     if (window.AppShareKit && window.MA_PROMO && window.MA_PROMO.poster) {
       window.AppShareKit.open({ title: 'میرا مکتبہ', caption: TXT, file: 'mera-maktaba.png', lang: 'ur', webUrl: LINK, build: () => window.MA_PROMO.poster() });

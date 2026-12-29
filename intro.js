@@ -14,7 +14,7 @@
     o.addEventListener('click', function(e){
       var b = e.target.closest('[data-x]'); if (!b && e.target !== o) return;
       if (!b || b.dataset.x === 'x') { o.remove(); return; }
-      if (FILE) { var d = { files: [FILE], title: 'میرا مکتبہ', text: 'میرا مکتبہ — پورا مکتبہ ایک ایپ میں\nhttps://pbt-maktaba.pages.dev/get.html' };
+      if (FILE) { var d = { files: [FILE], title: 'میرا مکتبہ', text: 'میرا مکتبہ — پورا مکتبہ ایک ایپ میں\nhttps://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk' };
         if (navigator.canShare && navigator.canShare(d)) navigator.share(d).catch(function(){}); else window.open(SRC, '_blank'); return; }
       b.textContent = '⏳ ویڈیو تیار ہو رہی ہے…';
       fetch(SRC).then(function(r){ return r.blob(); }).then(function(bl){ FILE = new File([bl], 'Mera-Maktaba.mp4', { type: 'video/mp4' }); b.textContent = '📤 ابھی شیئر کریں ✓'; })
@@ -26,14 +26,14 @@
 })();
 
 /* MA0412FR171 (مالک کا حکم، 4 دسمبر 2026): سبسکرپشن (بند) صفحے کے نیچے «PBT HELP»؛ سائن اپ پر MA#199 سے صرف کنارے کی پٹی (سوال / مسئلہ)
-   + «📲 ایپ شیئر کریں» (موبائل ایپ APK کا پکا لنک + کمپیوٹر کا ویب لنک)۔ */
+   + «📲 ایپ شیئر کریں» (صرف APK کا لنک)۔ */
 (function () {
   'use strict';
-  var APK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk', WEB = 'https://pbt-maktaba.pages.dev/';
+  var APK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk';
   var Y = '<span class="pbthd-sos"></span>';
   function hd() { try { if (typeof window.openHelpDesk === 'function') window.openHelpDesk(); else window.open('https://pbtcodelabs-pbt.github.io/help/?app=MA#/app/MA', '_blank'); } catch (e) {} }
   function share() {
-    var t = '📚 میرا مکتبہ — کتب خانہ، ڈائری اور مصروفیات ایک ایپ میں\n\n📲 موبائل ایپ ڈاؤن لوڈ کریں (انسٹال کرتے وقت «Install anyway» دبائیں):\n' + APK + '\n\n🌐 کمپیوٹر / Chrome:\n' + WEB;
+    var t = '📚 میرا مکتبہ — کتب خانہ، ڈائری اور مصروفیات ایک ایپ میں\n\n📲 موبائل ایپ ڈاؤن لوڈ کریں (انسٹال کرتے وقت «Install anyway» دبائیں):\n' + APK;
     if (navigator.share) navigator.share({ title: 'میرا مکتبہ', text: t }).catch(function () {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
   }
