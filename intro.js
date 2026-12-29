@@ -25,7 +25,7 @@
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-maintro]')) { e.preventDefault(); open(); } }, true);
 })();
 
-/* MA0412FR171 (مالک کا حکم، 4 دسمبر 2026): سبسکرپشن (بند) صفحے کے نیچے «PBT HELP»؛ سائن اپ پر MA#199 سے صرف کنارے کی پٹی (سوال / مسئلہ)
+/* MA0412FR171 (مالک کا حکم، 4 دسمبر 2026): سبسکرپشن (بند) صفحے کے نیچے «HELP»؛ سائن اپ پر MA#199 سے صرف کنارے کی پٹی (سوال / مسئلہ)
    + «📲 ایپ شیئر کریں» (صرف APK کا لنک)۔ */
 (function () {
   'use strict';
