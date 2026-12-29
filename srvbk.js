@@ -61,12 +61,12 @@
     try {
       const d = await collect(), n = count(d); if (!n) return false;   // خالی فون کی نقل کبھی نہیں
       const tx = JSON.stringify(d), h = hash(tx); if (!force && S.h === h) return false;
-      S.next = now + 2 * 60e3; save(S);
+      /* یہاں «کوشش ہوئی» نہیں لکھتے (MA#203): صفحہ بند / بدلتے وقت بھیجنا ادھورا رہ جاتا ہے، پہلے اسی سے اگلی کوششیں رکی رہتی تھیں؛ وقفہ صرف اصل ناکامی پر */
       const z = await pipe(new TextEncoder().encode(JSON.stringify({ v: 1, app: 'MA', at: now, n, data: d })), new CompressionStream('gzip'));
       const r = await post({ op: 'put', n, size: tx.length, data: b64(z) });
       if (!r || !r.ok) { if (!r || r.reason !== 'soon') { S.next = now + 10 * 60e3; S.err = (r && r.reason) || 'server'; } else delete S.err; save(S); line(); return false; }   // soon = ایک منٹ پہلے ہی بنی ہے
-      save({ id: m.id, at: r.bk.at, n, h }); chg = 0; line(); return true;
-    } catch (e) { S.net = Date.now(); S.nm = String((e && e.message) || e).slice(0, 60); save(S); line(); return false; } finally { busy = false; }
+      save({ id: m.id, at: r.bk.at, n, h }); chg = 0; window.MA_SRVBK.late = false; line(); return true;
+    } catch (e) { S.net = Date.now(); S.next = S.net + 2 * 60e3; S.nm = String((e && e.message) || e).slice(0, 60); save(S); line(); return false; } finally { busy = false; }
   }
   setTimeout(() => push(), 8000); setInterval(() => push(), 3 * 60e3); window.addEventListener('online', () => setTimeout(() => push(), 5000));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(false, true); });
@@ -97,6 +97,7 @@
   function box(h) { let o = $('maSrv'); if (!o) { o = document.createElement('div'); o.id = 'maSrv'; o.setAttribute('role', 'dialog'); document.body.appendChild(o); } o.innerHTML = '<div class="b">' + h + '</div>'; return o; }
   function shut() { clearTimeout(tm); const o = $('maSrv'); if (o) o.remove(); }
   function info(t) { box(`<h3>🛟 ریکارڈ واپس</h3><div>${t}</div><button type="button" class="x">✕ بند کریں</button>`).querySelector('.x').onclick = shut; }
+  const fresh = async () => { const S = st(), m = me(); let x = false; try { if (m && S.id === m.id && S.h) { const d = await collect(); x = !!count(d) && hash(JSON.stringify(d)) !== S.h; } } catch (e) {} window.MA_SRVBK.late = x; line(); if (x) push(); };
   line = () => {
     const o = $('maSrvLine'), m = me(); if (!o) return; o.hidden = !m; if (!m) return;
     const S = st(), mine = S.id === m.id, t = mine ? S.at || S.sat : 0, bad = mine && S.err;
@@ -105,7 +106,7 @@
     o.classList.toggle('bad', !!bad);
     o.innerHTML = bad ? `⚠️ <b>PBT محفوظ نقل نہیں بن رہی</b><br>وجہ: ${WHY[S.err] || 'سرور نے نقل نہیں لی'} <span class="maSrvN">(${E(S.err)})</span>${at ? '<br>آخری نقل: ' + at : ''}
       <small>آپ کا ریکارڈ اس فون میں ٹھیک ہے۔ تب تک گوگل ڈرائیو پر بیک اپ رکھ لیں</small><button type="button" data-s="now">☁️ ابھی نقل بنائیں</button><button type="button" data-s="tell">💬 ہیلپ ڈیسک کو بتائیں</button>`
-      : `🛟 <b>PBT محفوظ نقل</b> — خود بنتی ہے<br>${at ? '✅ آخری: ' + at : mine && S.net ? `📶 پچھلی کوشش پوری نہیں ہوئی، خود دوبارہ ہو گی` : '⏳ پہلی نقل انٹرنیٹ ملتے ہی خود بنے گی'}
+      : `🛟 <b>PBT محفوظ نقل</b> — خود بنتی ہے<br>${at ? '✅ آخری: ' + at + (window.MA_SRVBK.late ? '<br><span style="color:#92400e">⏳ اس کے بعد کا کام ابھی نہیں پہنچا، انٹرنیٹ چالو رکھیں</span>' : '') : mine && S.net ? `📶 پچھلی کوشش پوری نہیں ہوئی، خود دوبارہ ہو گی` : '⏳ پہلی نقل انٹرنیٹ ملتے ہی خود بنے گی'}
       <small>کتابیں، حوالے، مضامین، پروگرام اور ڈائری شامل ہیں۔ سکین صفحات کے لیے گوگل ڈرائیو کا بیک اپ لیتے رہیں</small>
       <small>آپ کا ڈیٹا تالے میں محفوظ ہے، اور صرف آپ کے کہنے پر واپس لایا جاتا ہے</small><button type="button" data-s="now">☁️ ابھی نقل بنائیں</button><button type="button" data-s="ask">🛟 ریکارڈ گم ہو گیا؟ واپس منگوائیں</button>`;
     o.querySelectorAll('[data-s]').forEach(b => { b.onclick = b.dataset.s === 'ask' ? request : b.dataset.s === 'tell' ? () => help(`⚠️ محفوظ نقل نہیں بن رہی۔ وجہ: ${st().err || ''}۔`) : () => nowGo(b); });
@@ -216,6 +217,6 @@
     if (s.bk && st().id !== me().id) { save({ id: me().id, at: 0, sat: s.bk.at, n: s.bk.n }); line(); }
     if ($('maSrv')) return; if (s.open) { if (ended()) found(s.bk); else offer(); } else if (s.code) { ask = s.code; waitBox(); }
   }
-  setTimeout(start, 5000); line(); $('btnBackup').addEventListener('click', line);
+  setTimeout(start, 5000); line(); $('btnBackup').addEventListener('click', fresh);
   Object.assign(window.MA_SRVBK, { offer, request, start, back });
 })();
