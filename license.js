@@ -581,6 +581,7 @@
     status,
     refresh: () => refresh(true),   // MA2611TH167: account.js کے لیے
     gate: () => showGate(false, true),
+    need: () => showGate(true, true),   // MA#200: بحال ہوا اکاؤنٹ، پیکج ختم — «7 دن فری» والی اسکرین کی جگہ سیدھا پیکج
     srvGrant, srvRevoke,
     dev: () => devAuth(),   // PBT-DEVHUB: ہیلپ ڈیسک سے سیدھا
     export: () => { const l = getL(), c = (load() || {}).code || ''; return Object.assign({ code: c === 'SRV' ? '' : c, uid: ensure().uid }, l.length ? { ledger: l } : {}); },
