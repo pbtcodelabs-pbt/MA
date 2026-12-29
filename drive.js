@@ -136,13 +136,19 @@
     const f = await (await api(`${DRIVE}?q=${q}&fields=files(id)`)).json();
     let id = f.files?.[0]?.id;
     if (!id) id = (await (await api(DRIVE + '?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'images', mimeType: 'application/vnd.google-apps.folder', parents: [parent] }) })).json()).id;
-    meta.imgFolder = id; meta.imgParent = parent; saveMeta(); return id;
+    /* MA#204: نیا اکاؤنٹ / نیا فولڈر — «محفوظ» صرف وہی گنیں جو اس فولڈر میں واقعی ہیں (پہلے اکاؤنٹ بدلنے پر پرانے سکین نئی ڈرائیو میں نہیں جاتے تھے) */
+    const up = {}; let pt = '';
+    do {
+      const j = await (await api(`${DRIVE}?q=${encodeURIComponent(`'${id}' in parents and trashed=false`)}&pageSize=1000&fields=nextPageToken,files(id,name)${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`)).json();
+      (j.files || []).forEach(f => { const m = /^img-(.+)\.jpg$/.exec(f.name); if (m) up[m[1]] = f.id; }); pt = j.nextPageToken || '';
+    } while (pt);
+    meta.imgUp = up; meta.imgFolder = id; meta.imgParent = parent; saveMeta(); return id;
   }
   async function syncImgs(onp) {
     const N = window.MA_NOTES; if (!N) return;
-    meta.imgUp = meta.imgUp || {};
-    const todo = N.imgIds().filter(id => !meta.imgUp[id]); if (!todo.length) return;
-    const fid = await imgFolder(); let k = 0;
+    const all = N.imgIds(); if (!all.length) return;
+    const fid = await imgFolder(); meta.imgUp = meta.imgUp || {}; let k = 0;
+    const todo = all.filter(id => !meta.imgUp[id]); if (!todo.length) return;
     for (const id of todo) { k++; try { onp && onp(k, todo.length); } catch (e) {}
       const blob = await N.imgGet(id); if (!blob) continue;
       const bd = 'mkimg' + Date.now();
@@ -455,7 +461,19 @@
   }
 
   // ---------- UI ----------
+  /* 📷 MA#204 (مالک کا حکم، 29 دسمبر 2026): سکین صفحات سرور پر نہیں، گاہک کی اپنی گوگل ڈرائیو میں — الگ خانہ جس میں صاف لکھا ہو کہ کتنے محفوظ ہیں، کتنے رہتے ہیں */
+  function scanBox() {
+    const o = $('maScanLine'), N = window.MA_NOTES; if (!o || !N) return;
+    let ids = []; try { ids = N.imgIds(); } catch (e) { return; }
+    const up = meta.imgUp || {}, ok = ids.filter(i => up[i]).length, left = ids.length - ok, on = !!(meta.email && meta.lastDrive), bl = gateBlocked(), n = v => `<span class="maSrvN">${nf(v)}</span>`;
+    o.className = !ids.length || !left ? '' : 'wait';
+    o.innerHTML = `📷 <b>سکین صفحات</b> — آپ کی گوگل ڈرائیو میں<br>${!ids.length ? 'ابھی کوئی سکین صفحہ نہیں' : !left ? `✅ سب محفوظ: ${n(ok)} صفحات` : on ? `✅ محفوظ: ${n(ok)} · ⏳ باقی: ${n(left)}` : `⏳ ${n(left)} صفحات ابھی صرف اس فون میں ہیں`}
+      ${on ? `<small>📁 ڈرائیو کا فولڈر: <span class="maSrvN">${FOLDER_NAME} / images</span><br>📧 <span class="maSrvN">${String(meta.email).replace(/[<>&]/g, '')}</span></small>` : ''}
+      <small>یہ صفحات ہمارے سرور پر نہیں جاتے، صرف آپ کی اپنی گوگل ڈرائیو میں محفوظ ہوتے ہیں</small>${!left ? '' : bl ? '<small>گوگل ڈرائیو کا بیک اپ «میرا مکتبہ» کی موبائل ایپ میں چلتا ہے</small>' : `<button type="button">☁️ ${on ? 'باقی صفحات ابھی محفوظ کریں' : 'گوگل ڈرائیو جوڑ کر محفوظ کریں'}</button>`}`;
+    const b = o.querySelector('button'); if (b) { b.disabled = busy; b.onclick = () => both(); }
+  }
   function render() {
+    scanBox();
     const chip = $('btnBackup');
     if (chip) {
       chip.classList.toggle('warn', !!meta.pending || !meta.lastDrive);
@@ -599,6 +617,7 @@
   (() => { const m = location.search.match(/[?&]bk=(1|restore)/); if (!m) return; history.replaceState(null, '', location.pathname + location.hash);
     if (m[1] === 'restore') { setTimeout(() => window.PBT_BK.restore(), 900); return; }
     setTimeout(() => window.pbtAskAgain('گوگل ڈرائیو پر آپ کا سارا ریکارڈ محفوظ ہوگا۔', () => both(), false, '☁️ بیک اپ شروع کریں'), 700); })();
+  $('btnBackup')?.addEventListener('click', scanBox);
   window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, pullImgs, missingImgs, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
