@@ -153,10 +153,10 @@ window.APP_UPD_LANG = 'ur';
    نیا ورژن اترنا شروع ہو تو اوپر پٹی: «نئی اپڈیٹ آ رہی ہے…»
    اپڈیٹ مکمل ہو کر صفحہ تازہ ہو تو پیغام: پرانا ورژن → نیا ورژن */
 (function () {
-  const V = 'MA#204'; window.APP_UPD_OLD = V;
+  const V = 'MA#205'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '📷 سکین صفحات کا الگ خانہ: «فون میں بیک اپ» دبائیں تو صاف لکھا آتا ہے کہ کتنے صفحات آپ کی گوگل ڈرائیو میں محفوظ ہیں اور کتنے رہتے ہیں۔ یہ صفحات ہمارے سرور پر نہیں جاتے۔';
+  const UPDATE_NOTE = '🎧 مدد کے ہر بٹن، پیغام اور شیئر ہونے والے میسج میں اب ایک ہی نام: «HELP»۔';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {
