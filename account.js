@@ -259,10 +259,10 @@
       <div class="maa-info" style="text-align:center">📱 <b dir="ltr">${esc(mobShow(v.mob))}</b>${v.c ? `<br>آپ کا تصدیقی نمبر<br><b dir="ltr" style="font:900 38px/1.4 Arial,sans-serif;letter-spacing:8px">${esc(v.c)}</b><br>آپ کے اسی رجسٹرڈ نمبر پر کال آئے گی، یہ نمبر صرف اسی کال پر بتائیں` : ''}</div>
       <div class="maa-m" id="maMsg"></div>
       <button type="button" class="maa-b ok" id="maGo">🔄 ابھی دیکھیں</button>
-      <button type="button" class="maa-lk" id="maHd">💬 جلدی ہے؟ ہیلپ ڈیسک کو لکھیں</button>
+      <button type="button" class="maa-lk" id="maHd">💬 جلدی ہے؟ HELP کو لکھیں</button>
       <button type="button" class="maa-lk" id="maBack">درخواست چھوڑیں</button></div>`);
     $(ov, '#maGo').onclick = () => mvPoll(true);
-    $(ov, '#maHd').onclick = () => { const t = '🔄 نیا موبائل — پرانا اکاؤنٹ واپس چاہیے۔ نمبر: ' + (v.mob || '') + (v.c ? ' · تصدیقی نمبر: ' + v.c : ''); try { window.PBTHelp.open({ app: 'MA', phone: v.mob || '', lang: 'ur', text: t }); } catch (e) { $(ov, '#maMsg').textContent = 'ہیلپ ڈیسک کے لیے انٹرنیٹ چالو کریں'; } };
+    $(ov, '#maHd').onclick = () => { const t = '🔄 نیا موبائل — پرانا اکاؤنٹ واپس چاہیے۔ نمبر: ' + (v.mob || '') + (v.c ? ' · تصدیقی نمبر: ' + v.c : ''); try { window.PBTHelp.open({ app: 'MA', phone: v.mob || '', lang: 'ur', text: t }); } catch (e) { $(ov, '#maMsg').textContent = 'HELP کے لیے انٹرنیٹ چالو کریں'; } };
     $(ov, '#maBack').onclick = () => { clearTimeout(mvT); const m = me(); delete m.mv; saveMe(m); if (prof()) hide(); else showFirst(); };
     mvPoll();
   }

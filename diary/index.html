@@ -9,7 +9,7 @@
 
 <meta charset="utf-8">
 <script>/* 🏠 MA#176 الگ گھر (PBT-PLAN کام 7): نیا پتہ https://pbt-maktaba.pages.dev/ — پل home.js میں؛ صرف maktaba-aziz-* + jsm_* + اکاؤنٹ (maAcc* / maIdV1 — MA#176) اور اپنی IndexedDB */window.PBT_HOME_CFG={app:'MA',name:'میرا مکتبہ',host:'pbt-maktaba.pages.dev',old:'https://pbtcodelabs-pbt.github.io/MA/',path:/^\/MA(\/|$)/i,tag:'maktaba-aziz-home',own:function(k){return k.indexOf('maktaba-aziz-')===0||k.indexOf('jsm_')===0||k.indexOf('maAcc')===0||k==='maIdV1'||k==='pbt_upd_owner';},must:['maAccV1','maIdV1'],dbs:['maktaba-aziz-img','maktaba-aziz-safe'],optDbs:['maktaba-aziz-safe'],driveOk:false,count:function(ls){try{var d=JSON.parse(ls['maktaba-aziz-data-v1']||'null');return d&&d.books?d.books.length+' کتابیں':'';}catch(e){return '';}}};</script>
-<script src="../home.js?v=MA204"></script>
+<script src="../home.js?v=MA205"></script>
 <script>
 // سبسکرپشن یا فری ٹرائل کے بغیر ڈائری نہیں کھلتی — سبسکرپشن اسکرین پر بھیج دیں
 (function () {
@@ -1503,7 +1503,7 @@
     <button type="button" onclick="refreshApp()" title="تازہ کریں" style="background:#111;border:1px solid #444;color:#f5d87a;font-size:0.85rem;border-radius:50%;width:26px;height:26px;cursor:pointer;line-height:1;flex-shrink:0;">🔄</button>
   </div>
   <div style="text-align:center;padding:0 0 4px;background:#0a1a0f;flex-shrink:0;">
-    <span id="appVersionDisplay" style="font-size:0.68rem;font-weight:700;color:#f5d87a;">ورژن: MA#204</span>
+    <span id="appVersionDisplay" style="font-size:0.68rem;font-weight:700;color:#f5d87a;">ورژن: MA#205</span>
   </div>
 
   <!-- TOOLS BAR (always visible, compact) -->
@@ -1781,7 +1781,7 @@
 <script>
 
 // ===== APP VERSION =====
-const APP_VERSION = 'MA#204';
+const APP_VERSION = 'MA#205';
 
 // ===== PWA: SERVICE WORKER REGISTRATION (آف لائن سپورٹ) =====
 if ('serviceWorker' in navigator) {
@@ -3675,6 +3675,6 @@ function initWithReminder() {
   if (_origInit) _origInit();
   checkBackupReminder();
 }
-</script><script src="../safe.js?v=MA204"></script><script src="../srvbk.js?v=MA204"></script><script src="../guard.js?v=MA204"></script><script src="../update.js?v=MA204"></script>
+</script><script src="../safe.js?v=MA205"></script><script src="../srvbk.js?v=MA205"></script><script src="../guard.js?v=MA205"></script><script src="../update.js?v=MA205"></script>
 </body>
 </html>

@@ -106,7 +106,7 @@
     const WHY = { old_webview: 'فون کا Android System WebView پرانا ہے، Play Store سے اپڈیٹ کریں', too_big: 'ریکارڈ بہت بڑا ہے', none: 'یہ ID اس موبائل پر نہیں ملی' };
     o.classList.toggle('bad', !!bad);
     o.innerHTML = bad ? `⚠️ <b>PBT محفوظ نقل نہیں بن رہی</b><br>وجہ: ${WHY[S.err] || 'سرور نے نقل نہیں لی'} <span class="maSrvN">(${E(S.err)})</span>${at ? '<br>آخری نقل: ' + at : ''}
-      <small>آپ کا ریکارڈ اس فون میں ٹھیک ہے۔ تب تک گوگل ڈرائیو پر بیک اپ رکھ لیں</small><button type="button" data-s="now">☁️ ابھی نقل بنائیں</button><button type="button" data-s="tell">💬 ہیلپ ڈیسک کو بتائیں</button>`
+      <small>آپ کا ریکارڈ اس فون میں ٹھیک ہے۔ تب تک گوگل ڈرائیو پر بیک اپ رکھ لیں</small><button type="button" data-s="now">☁️ ابھی نقل بنائیں</button><button type="button" data-s="tell">💬 HELP کو بتائیں</button>`
       : `🛟 <b>PBT محفوظ نقل</b> — خود بنتی ہے<br>${at ? '✅ آخری: ' + at + (window.MA_SRVBK.late ? '<br><span style="color:#92400e">⏳ اس کے بعد کا کام ابھی نہیں پہنچا، انٹرنیٹ چالو رکھیں</span>' : '') : mine && S.net ? `📶 پچھلی کوشش پوری نہیں ہوئی، خود دوبارہ ہو گی` : '⏳ پہلی نقل انٹرنیٹ ملتے ہی خود بنے گی'}
       <small>کتابیں، حوالے، مضامین، پروگرام اور ڈائری ہمارے سرور پر۔ سکین صفحات اس میں نہیں، وہ نیچے والے خانے میں</small>
       <small>آپ کا ڈیٹا تالے میں محفوظ ہے، اور صرف آپ کے کہنے پر واپس لایا جاتا ہے</small><button type="button" data-s="now">☁️ ابھی نقل بنائیں</button><button type="button" data-s="ask">🛟 ریکارڈ گم ہو گیا؟ واپس منگوائیں</button>`;
@@ -205,7 +205,7 @@
   }
   function waitBox() {
     const mob = (J('maAccV1') || {}).mobile || '';
-    const o = box(`<h3>🛟 درخواست بھیج دی گئی</h3><div class="maSrvC">🔢 تصدیقی نمبر<b>${E(ask)}</b>آپ کے رجسٹرڈ نمبر <span class="maSrvN">${E(mob)}</span> پر کال آئے گی، یہ نمبر صرف اسی کال پر بتائیں</div><div>منظوری ہوتے ہی ریکارڈ یہیں خود آ جائے گا</div><button type="button" class="g">💬 ہیلپ ڈیسک کو بتائیں</button><button type="button" class="x">✕ درخواست ختم کریں</button>`);
+    const o = box(`<h3>🛟 درخواست بھیج دی گئی</h3><div class="maSrvC">🔢 تصدیقی نمبر<b>${E(ask)}</b>آپ کے رجسٹرڈ نمبر <span class="maSrvN">${E(mob)}</span> پر کال آئے گی، یہ نمبر صرف اسی کال پر بتائیں</div><div>منظوری ہوتے ہی ریکارڈ یہیں خود آ جائے گا</div><button type="button" class="g">💬 HELP کو بتائیں</button><button type="button" class="x">✕ درخواست ختم کریں</button>`);
     o.querySelector('.g').onclick = () => help('🛟 میرا ریکارڈ واپس چاہیے۔');
     o.querySelector('.x').onclick = () => { ask = null; shut(); post({ op: 'unask' }).catch(() => {}); };
     clearTimeout(tm); (function poll() { tm = setTimeout(async () => { if (!ask || !$('maSrv')) return; let s = null; try { s = await post({ op: 'st' }); } catch (e) {} if (!ask) return; if (s && s.open) { ask = null; offer(shut); } else if (s && s.ok && !s.code) { ask = null; info('یہ درخواست منظور نہیں ہوئی۔ ضرورت ہو تو دوبارہ بھیجیں'); } else poll(); }, 8000); })();
