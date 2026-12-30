@@ -139,9 +139,8 @@
   function form() {
     if (!me().id) { toast(prof().name ? '📶 پہلے آپ کی MA ID بننی ضروری ہے — انٹرنیٹ چالو کر کے «مکتبہ» کھولیں' : 'پہلے «مکتبہ» کھول کر سائن اپ کریں'); return; }
     if (!subOk()) {
-      const o = sheet(X + '<h3>🔒 ابھی بند ہے</h3><div class="tx">«دعوتی میسج بنائیں» آپ کا پہلا پیکج لگتے ہی ہمیشہ کے لیے کھل جائے گا۔ پھر ہر دوست کے پہلے پیکج پر آپ کو ' + DAYS + ' دن مفت۔<br>تب تک «ایپ شیئر کریں» سے لنک بھیجیں — آپ کا دعوتی کوڈ اس میں بھی ہوتا ہے۔</div><button type="button" class="b" data-r="pk">📦 پیکج دیکھیں</button><button type="button" class="b w" data-r="sh">📲 ایپ شیئر کریں</button>');
+      const o = sheet(X + '<h3>🔒 ابھی بند ہے</h3><div class="tx">«دعوتی میسج بنائیں» آپ کا پہلا پیکج لگتے ہی ہمیشہ کے لیے کھل جائے گا۔ پھر ہر دوست کے پہلے پیکج پر آپ کو ' + DAYS + ' دن مفت۔<br>تب تک ہوم پر دائیں کنارے والے شیئر بٹن سے لنک بھیجیں — آپ کا دعوتی کوڈ اس میں بھی ہوتا ہے۔</div><button type="button" class="b" data-r="pk">📦 پیکج دیکھیں</button>');
       o.querySelector('[data-r=pk]').onclick = () => { o.remove(); if (window.MA_LIC && window.MA_LIC.gate) window.MA_LIC.gate(); else location.href = 'maktaba.html?buy=1'; };
-      o.querySelector('[data-r=sh]').onclick = () => { o.remove(); window.MA_APPSHARE && window.MA_APPSHARE(); };
       return;
     }
     const L = DIST.slice().sort((a, b) => a[0].localeCompare(b[0], 'en'));
@@ -226,9 +225,9 @@
     };
     return true;
   }
-  const card = () => !subOk() ? '<button type="button" class="maInvC" data-appshare><b>🤝 دوستوں کو ایپ کا لنک بھیجیں</b>' + DAYS + ' دن مفت والا انعام پیکج لینے والے ممبر کو ملتا ہے۔ پہلے اپنا پہلا پیکج لیں، پھر ہر دوست کے پہلے پیکج پر آپ کو ' + DAYS + ' دن مفت</button>'
+  const card = () => !subOk() ? '<div class="maInvC"><b>🎁 دوستوں کو دعوت دیں</b>' + DAYS + ' دن مفت والا انعام پیکج لینے والے ممبر کو ملتا ہے۔ پہلے اپنا پہلا پیکج لیں، پھر ہر دوست کے پہلے پیکج پر آپ کو ' + DAYS + ' دن مفت</div>'
     : ended() ? '<button type="button" class="maInvC" data-mainvite><b>🎁 ابھی پیسے نہیں؟ کوئی بات نہیں</b>ایک دوست کو دعوت دیں۔ وہ پہلا پیکج لے تو آپ کی ایپ ' + DAYS + ' دن کے لیے مفت کھل جائے گی<b>📨 دعوتی میسج بنائیں</b></button>'
-    : '<button type="button" class="maInvC" data-appshare><b>🎁 دوستوں کو دعوت دیں، ' + DAYS + ' دن مفت پائیں!</b>ان کا پہلا پیکج لگتے ہی آپ کی سبسکرپشن میں ' + DAYS + ' دن خود بخود جڑ جائیں گے</button>';
+    : '<button type="button" class="maInvC" data-mainvite><b>🎁 دوستوں کو دعوت دیں، ' + DAYS + ' دن مفت پائیں!</b>ان کا پہلا پیکج لگتے ہی آپ کی سبسکرپشن میں ' + DAYS + ' دن خود بخود جڑ جائیں گے</button>';
   function paint() {   // ہوم کی ایک چھوٹی سطر — صرف کوئی آیا ہو تب
     const sm = document.querySelector('.share-me.inv small'); if (sm) sm.textContent = subOk() ? 'دوست کے پہلے پیکج پر ' + DAYS + ' دن مفت' : 'پیکج لینے والے ممبر کے لیے';
     document.querySelectorAll('.maInvC').forEach(c => { const h = card(); if (c.__h !== h) { const d = document.createElement('div'); d.innerHTML = h; d.firstChild.__h = h; c.replaceWith(d.firstChild); } });   // سرور کا جواب آتے ہی کارڈ تازہ

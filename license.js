@@ -181,7 +181,6 @@
   .lic-small{margin:-4px 0 2px;font-size:14px;line-height:1.8;color:#e6d6aa;text-align:center}
   .lic-small b{font:700 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;color:#fff1c1}
   .lic-link{border:0;background:none;color:#f4de96;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
-  .lic-share{background:linear-gradient(180deg,#3fe07a,#16a34a 55%,#0f7a36) !important;color:#fff !important;border-color:#0b5e2a !important}
   .lic-rs{display:block;margin:6px auto 0;font-size:16px}
   .lic-rbox{background:rgba(0,0,0,.22);border:1px dashed rgba(233,201,122,.7);border-radius:14px;padding:8px 12px;display:grid;gap:6px}
   .lic-rbox p{margin:0;font-size:15px;line-height:1.85;color:#f3e6c2}
@@ -294,7 +293,6 @@
       <div id="maIdSlot"></div>
       <button type="button" class="lic-b lic-trial" id="licTrial">🎁 ${num(CFG.TRIAL_DAYS)} دن کے لیے فری استعمال کریں</button>
       <button type="button" class="lic-link lic-rs" id="licPkg">سبسکرپشن کے لیے یہ بٹن دبائیں</button>
-      <button type="button" class="lic-b lic-share" data-appshare>📲 یہ ایپ دوسروں کو بھیجیں</button>
       <button type="button" class="lic-b g" data-maintro>🎬 تعارفی ویڈیو — میرا مکتبہ کیا کر سکتا ہے؟</button>
       <div class="lic-ver" id="licVer">${(document.getElementById('verChip') || {}).textContent || ''}</div>
       </div></div>`, true);

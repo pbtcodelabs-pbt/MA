@@ -24,29 +24,3 @@
   window.maIntroVideo = open;
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-maintro]')) { e.preventDefault(); open(); } }, true);
 })();
-
-/* MA0412FR171 (مالک کا حکم، 4 دسمبر 2026): سبسکرپشن (بند) صفحے کے نیچے «HELP»؛ سائن اپ پر MA#199 سے صرف کنارے کی پٹی (سوال / مسئلہ)
-   + «📲 ایپ شیئر کریں» (صرف APK کا لنک)۔ */
-(function () {
-  'use strict';
-  var APK = 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk';
-  var Y = '<span class="pbthd-sos"></span>';
-  function hd() { try { if (typeof window.openHelpDesk === 'function') window.openHelpDesk(); else window.open('https://pbtcodelabs-pbt.github.io/help/?app=MA#/app/MA', '_blank'); } catch (e) {} }
-  function share() {
-    var t = '📚 میرا مکتبہ — کتب خانہ، ڈائری اور مصروفیات ایک ایپ میں\n\n📲 موبائل ایپ ڈاؤن لوڈ کریں (انسٹال کرتے وقت «Install anyway» دبائیں):\n' + APK;
-    if (navigator.share) navigator.share({ title: 'میرا مکتبہ', text: t }).catch(function () {});
-    else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
-  }
-  function fix() {
-    ['licOv'].forEach(function (id) {
-      var o = document.getElementById(id); if (!o || o.querySelector('.ma171')) return;
-      var w = document.createElement('div'); w.className = 'ma171';
-      w.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px auto 18px;padding:0 10px;position:relative;z-index:5';
-      var b = 'border:0;border-radius:999px;padding:9px 16px;font:700 15px Noori,Tahoma,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:6px;cursor:pointer;';
-      w.innerHTML = '<button type="button" data-k="hd" style="' + b + 'background:#fff!important;color:#111!important">' + Y + '</button><button type="button" data-k="sh" style="' + b + 'background:linear-gradient(#22c55e,#15803d)!important;color:#fff!important">📲 ایپ شیئر کریں</button>';
-      w.addEventListener('click', function (e) { var k = e.target.closest('[data-k]'); if (!k) return; e.preventDefault(); e.stopPropagation(); if (k.dataset.k === 'hd') hd(); else share(); });
-      o.appendChild(w);
-    });
-  }
-  setInterval(fix, 1500); fix();
-})();
