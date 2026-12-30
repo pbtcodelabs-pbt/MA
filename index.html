@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* 🏠 MA#176 الگ گھر (PBT-PLAN کام 7): نیا پتہ https://pbt-maktaba.pages.dev/ — پل home.js میں؛ صرف maktaba-aziz-* + jsm_* + اکاؤنٹ (maAcc* / maIdV1 — MA#176) اور اپنی IndexedDB */window.PBT_HOME_CFG={app:'MA',name:'میرا مکتبہ',host:'pbt-maktaba.pages.dev',old:'https://pbtcodelabs-pbt.github.io/MA/',path:/^\/MA(\/|$)/i,tag:'maktaba-aziz-home',own:function(k){return k.indexOf('maktaba-aziz-')===0||k.indexOf('jsm_')===0||k.indexOf('maAcc')===0||k==='maIdV1'||k==='pbt_upd_owner';},must:['maAccV1','maIdV1'],dbs:['maktaba-aziz-img','maktaba-aziz-safe'],optDbs:['maktaba-aziz-safe'],driveOk:false,count:function(ls){try{var d=JSON.parse(ls['maktaba-aziz-data-v1']||'null');return d&&d.books?d.books.length+' کتابیں':'';}catch(e){return '';}}};</script>
-<script src="home.js?v=MA206"></script>
+<script src="home.js?v=MA207"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f3a30">
 <meta name="description" content="میرا مکتبہ — علمائے کرام، طلبائے کرام اور کتاب سے محبت کرنے والوں کے لیے ڈیجیٹل لائبریری، ڈیجیٹل ڈائری اور مصروفیات، تینوں ایک ایپ میں">
@@ -205,10 +205,6 @@ button.chip{cursor:pointer}
 .share-chip{background:var(--gold-tex) !important;color:#0b2e26 !important;border-color:#8a5f16 !important;box-shadow:0 3px 0 #8a5f16}
 .share-chip .lbl{color:#0b2e26}
 .foot{gap:6px !important}
-.share-ic{position:relative;flex:none;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;
-  background:radial-gradient(circle at 50% 30%,#fff6d0 0%,#f1d27a 40%,#b8862b 100%);box-shadow:0 0 0 2px #fff3c4,0 4px 0 #6e4a10,0 8px 10px rgba(0,0,0,.4);transform:translateY(-2px)}
-.share-ic svg{width:20px;height:20px}
-.share-ic:active{transform:translateY(2px);box-shadow:0 0 0 2px #fff3c4,0 1px 0 #6e4a10}
 
 /* MA1710SA122: ٹرائل / سبسکرپشن کی پٹی */
 .sub-pill{align-self:center;display:inline-flex;align-items:center;gap:6px;margin:0 0 4px;padding:1px 14px;border-radius:99px;text-decoration:none;
@@ -236,8 +232,6 @@ button.chip{cursor:pointer}
 .go svg{width:15px !important;height:15px !important}
 .foot{padding-top:10px !important;margin-top:auto !important}
 .chip{padding:1px 10px !important;font-size:11px !important}
-.share-ic{width:34px !important;height:34px !important}
-.share-ic svg{width:18px !important;height:18px !important}
 .ticker{margin-top:-4px !important}
 .tk-it{font-size:15px !important;line-height:1.8 !important}
 @media (max-height:700px){
@@ -280,8 +274,8 @@ button.chip{cursor:pointer}
 @font-face{font-family:"MAF Almas";src:url("fonts/digits.woff2") format("woff2");unicode-range:U+0030-0039;font-display:swap}
 @font-face{font-family:"MAF Alfars";src:url("fonts/digits.woff2") format("woff2");unicode-range:U+0030-0039;font-display:swap}
 @font-face{font-family:"MAF Gandhara";src:url("fonts/digits.woff2") format("woff2");unicode-range:U+0030-0039;font-display:swap}
-/* ایپ شیئر + دعوتی میسج */
-.share2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;margin:8px auto 4px}
+/* دعوتی میسج */
+.share2{display:grid;width:100%;max-width:440px;margin:8px auto 4px}
 .share-me{border:0;border-radius:18px;padding:3px 6px 7px;font-family:var(--f);font-size:18px;line-height:1.9;cursor:pointer;color:#fff;min-width:0;
   background:linear-gradient(180deg,#3fe07a,#16a34a 55%,#0f7a36);box-shadow:0 0 0 2px #d9ffe6,0 5px 0 #0b5e2a,0 10px 18px rgba(0,0,0,.35)}
 .share-me small{display:block;font-size:13px;line-height:1.8}
@@ -303,8 +297,7 @@ button.chip{cursor:pointer}
   <p class="sub2"><span data-b="line2"></span> <span data-b="address"></span> <a data-b="phone" dir="ltr"></a></p>
   <p class="sub2"><span data-b="line3"></span></p>
   <button type="button" class="setup" data-b-edit data-b-empty hidden>✎ اپنا لوگو، نام اور پتہ لکھیں</button>
-  <div class="share2"><!-- MA#191 (مالک کا حکم): دو الگ بٹن — ایپ شیئر (پوسٹر + لنک) اور دعوتی میسج -->
-    <button type="button" class="share-me" data-appshare>📲 ایپ شیئر کریں<small>پوسٹر اور لنک بھیجیں</small></button>
+  <div class="share2"><!-- MA#207: ایپ شیئر صرف کنارے کے بٹن میں؛ یہاں صرف دعوتی میسج -->
     <button type="button" class="share-me inv" data-mainvite>📨 دعوتی میسج بنائیں<small>پیکج لینے والے ممبر کے لیے</small></button>
   </div>
   <button type="button" class="ref-line" id="maRefLine" hidden></button>
@@ -352,9 +345,8 @@ button.chip{cursor:pointer}
 
   <button type="button" data-maintro style="display:block;margin:10px auto 0;background:linear-gradient(#f5dc8c,#d9a93a);color:#2a1d05;border:0;border-radius:99px;padding:8px 22px 12px;font:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 0 #8a6416;cursor:pointer">🎬 تعارفی ویڈیو — میرا مکتبہ کیا کر سکتا ہے؟</button><!-- MA2611TH165 -->
   <footer class="foot">
-    <button type="button" class="share-ic" id="shareApp" aria-label="ایپ شیئر کریں" title="ایپ شیئر کریں"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="#0b2e26" stroke-width="2.2" fill="none"/><circle cx="18" cy="5" r="3.2" fill="#0b2e26"/><circle cx="6" cy="12" r="3.2" fill="#0b2e26"/><circle cx="18" cy="19" r="3.2" fill="#0b2e26"/></svg></button>
     <span class="chip" id="netChip"><span class="dot"></span><span class="lbl" id="netLbl">آن لائن</span></span>
-    <span class="chip" id="homeVer">MA#206</span>
+    <span class="chip" id="homeVer">MA#207</span>
     <button type="button" class="chip link" data-b-edit data-b-filled><span class="lbl">✎ نام اور لوگو بدلیں</span></button>
     <button type="button" class="chip link" data-look><span class="lbl">🎨 رنگ و فونٹ</span></button>
     <button type="button" class="chip link" data-exit><span class="lbl">⏻ ایپ بند</span></button>
@@ -390,8 +382,8 @@ button.chip{cursor:pointer}
   paint(); window.addEventListener('pbt-bk', paint); setInterval(paint, 5000);
 })();
 </script>
-<script src="look.js?v=MA206"></script>
-<script src="brand.js?v=MA206"></script>
+<script src="look.js?v=MA207"></script>
+<script src="brand.js?v=MA207"></script>
 <script>
 (function () {
   const chip = document.getElementById('netChip'), lbl = document.getElementById('netLbl');
@@ -466,13 +458,9 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('storage', render);
 })();
 </script>
-<script src="invite.js?v=MA206"></script>
-<script src="appshare.js?v=MA206"></script>
-<script src="promo.js?v=MA206"></script>
-<script>
-// ایپ شیئر: پہلے پوسٹر اور پیغام دکھائیں، پھر بھیجیں
-document.getElementById('shareApp').addEventListener('click', () => window.MA_PROMO && window.MA_PROMO.open());
-</script>
+<script src="invite.js?v=MA207"></script>
+<script src="appshare.js?v=MA207"></script>
+<script src="promo.js?v=MA207"></script>
 <script>
 // ٹرائل / سبسکرپشن کی حالت ہر وقت مین صفحے پر
 (function () {
@@ -493,16 +481,16 @@ document.getElementById('shareApp').addEventListener('click', () => window.MA_PR
   } catch (e) {}
 })();
 </script>
-<script src="safe.js?v=MA206"></script>
-<script src="srvbk.js?v=MA206"></script>
-<script src="guard.js?v=MA206"></script>
-<script src="update.js?v=MA206"></script>
-<script src="intro.js?v=MA206"></script>
+<script src="safe.js?v=MA207"></script>
+<script src="srvbk.js?v=MA207"></script>
+<script src="guard.js?v=MA207"></script>
+<script src="update.js?v=MA207"></script>
+<script src="intro.js?v=MA207"></script>
 <script>
 // ورژن پر 7 بار جلدی جلدی ٹیپ = ڈیولپر حصہ (پاسورڈ کے ساتھ)
 (function () { /* 🔐 مالک کا حکم: 7 ٹیپ ختم تھا — MCS/سب ایپس 17 نومبر: مالک کے حکم سے واپس — صرف ہیلپ ڈیسک سے */ const v = document.getElementById('homeVer'); if (!v) return; let n = 0, t;
   v.addEventListener('click', () => { n++; clearTimeout(t); t = setTimeout(() => { n = 0; }, 2500); if (n >= 7) { n = 0; location.href = 'maktaba.html?dev=1'; } }); })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-share="https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk" data-ver="MA#206" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-share="https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk" data-ver="MA#207" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
 </body>
 </html>

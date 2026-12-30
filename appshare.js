@@ -125,5 +125,4 @@ ${LINK}
     location.href = 'https://wa.me/?text=' + encodeURIComponent(TXT);
   }
   window.MA_APPSHARE = shareApp;
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-appshare]')) { e.preventDefault(); shareApp(); } });
 })();
