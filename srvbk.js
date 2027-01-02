@@ -196,8 +196,8 @@
         if (!j || j.app !== 'MA' || !j.data || !Array.isArray(j.data.books)) throw new Error('نقل پڑھی نہیں گئی، دوسری نقل چنیں');
         await apply(j.data);
         try { await post({ op: 'done', n: j.n }); } catch (e) {}
-        let miss = 0; try { miss = await window.MA_DRIVE.missingImgs(); } catch (e) {}
-        box(`<h3>✅ آپ کا ریکارڈ واپس آ گیا</h3><div>📚 <span class="maSrvN">${nf(len(j.data.books))}</span> کتابیں · 📝 <span class="maSrvN">${nf(len(j.data.notes))}</span> حوالے<br>✍️ <span class="maSrvN">${nf(len(j.data.articles))}</span> مضامین · 📔 <span class="maSrvN">${nf(diaryN(j.data.diary))}</span> ڈائری کے صفحے</div>${miss ? `<div class="e">📷 <span class="maSrvN">${nf(miss)}</span> سکین صفحات گوگل ڈرائیو سے واپس لائیں، بٹن اگلے صفحے پر نیچے آئے گا</div>` : ''}<button type="button" class="g">ٹھیک ہے</button>`).querySelector('.g').onclick = () => location.reload();
+        const scans = window.MA_NOTES.imgIds().length;
+        box(`<h3>✅ آپ کا ریکارڈ واپس آ گیا</h3><div>📚 <span class="maSrvN">${nf(len(j.data.books))}</span> کتابیں · 📝 <span class="maSrvN">${nf(len(j.data.notes))}</span> حوالے<br>✍️ <span class="maSrvN">${nf(len(j.data.articles))}</span> مضامین · 📔 <span class="maSrvN">${nf(diaryN(j.data.diary))}</span> ڈائری کے صفحے</div>${scans ? `<div class="e">📷 سکین صفحات گوگل ڈرائیو میں محفوظ ہوں تو ڈرائیو جوڑتے ہی خود آ جائیں گے</div>` : ''}<button type="button" class="g">ٹھیک ہے</button>`).querySelector('.g').onclick = () => location.reload();
       } catch (e) { busy = false; draw(/fetch|network|offline/i.test((e && e.message) || '') ? 'انٹرنیٹ نہیں۔ آن لائن ہو کر دوبارہ دبائیں' : (e && e.message) || 'نہیں ہوا، دوبارہ دبائیں'); }
     }
     shut(); draw(); return true;

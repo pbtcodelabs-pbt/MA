@@ -174,7 +174,7 @@
   // ---------- یادداشتوں کی تصاویر: بیک اپ فولڈر کے اندر «images» فولڈر میں، ہر تصویر ایک بار ----------
   async function imgFolder() {
     const parent = await ensureFolder();
-    if (meta.imgFolder && meta.imgParent === parent) return meta.imgFolder;
+    if (meta.imgFolder && meta.imgParent === parent && meta.imgDay === dayStamp()) return meta.imgFolder;
     const q = encodeURIComponent(`name='images' and '${parent}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`);
     const f = await (await api(`${DRIVE}?q=${q}&fields=files(id)`)).json();
     let id = f.files?.[0]?.id;
@@ -185,11 +185,17 @@
       const j = await (await api(`${DRIVE}?q=${encodeURIComponent(`'${id}' in parents and trashed=false`)}&pageSize=1000&fields=nextPageToken,files(id,name)${pt ? '&pageToken=' + encodeURIComponent(pt) : ''}`)).json();
       (j.files || []).forEach(f => { const m = /^img-(.+)\.jpg$/.exec(f.name); if (m) up[m[1]] = f.id; }); pt = j.nextPageToken || '';
     } while (pt);
-    meta.imgUp = up; meta.imgFolder = id; meta.imgParent = parent; saveMeta(); return id;
+    meta.imgUp = up; meta.imgFolder = id; meta.imgParent = parent; meta.imgDay = dayStamp(); saveMeta(); return id;
+  }
+  /* MA#210 (عبدالحفیظ صاحب کا حکم): جو صفحات نہ فون میں ہیں نہ ڈرائیو میں، ان کی گنتی یا یاد دہانی کہیں نہیں — «N صفحات اس فون میں نہیں» والا کارڈ دوبارہ نہ لگائیں */
+  async function scansHere() {
+    const N = window.MA_NOTES, o = []; if (!N) return o;
+    for (const id of N.imgIds()) if (await N.imgHas(id)) o.push(id);
+    return o;
   }
   async function syncImgs(onp) {
     const N = window.MA_NOTES; if (!N) return;
-    const all = N.imgIds(); if (!all.length) return;
+    const all = await scansHere(); if (!all.length) return;
     const fid = await imgFolder(); meta.imgUp = meta.imgUp || {}; let k = 0;
     const todo = all.filter(id => !meta.imgUp[id]); if (!todo.length) return;
     for (const id of todo) { k++; try { onp && onp(k, todo.length); } catch (e) {}
@@ -204,15 +210,13 @@
     const N = window.MA_NOTES; if (!N) return 0;
     const miss = []; for (const id of N.imgIds()) if (!(await N.imgHas(id))) miss.push(id);
     if (!miss.length) return 0;
-    const fid = await imgFolder(); let n = 0;
-    meta.imgUp = meta.imgUp || {};
-    for (const id of miss) {
+    await imgFolder();   // ڈرائیو کی فہرست (دن میں ایک بار تازہ)؛ اس میں جو ہے وہی لائیں
+    let n = 0; const up = meta.imgUp || {};
+    for (const id of miss.filter(x => up[x])) {
       try {
-        const q = encodeURIComponent(`name='img-${id}.jpg' and '${fid}' in parents and trashed=false`);
-        const f = (await (await api(`${DRIVE}?q=${q}&fields=files(id)`)).json()).files?.[0]; if (!f) continue;
-        const blob = await (await api(`${DRIVE}/${f.id}?alt=media`)).blob();
-        await N.imgPut(id, new Blob([blob], { type: 'image/jpeg' })); meta.imgUp[id] = f.id; n++;
-      } catch (e) { if (/^(expired|noscope|net|timeout)$/.test(e.message)) throw e; }
+        const blob = await (await api(`${DRIVE}/${up[id]}?alt=media`)).blob();
+        await N.imgPut(id, new Blob([blob], { type: 'image/jpeg' })); n++;
+      } catch (e) { if (/^(expired|noscope|net|timeout)$/.test(e.message)) throw e; if (/^http 404/.test(e.message)) delete up[id]; }
     }
     saveMeta(); return n;
   }
@@ -258,8 +262,8 @@
     meta.email = null; meta.folderId = null; meta.latestId = null; meta.dailyId = null; meta.imgFolder = null; dropToken(); render();
   }
   const nf = n => Number(n || 0).toLocaleString('en-US');
-  function summary(data, dailyName) {
-    const N = window.MA_NOTES, scans = N ? N.imgIds().length : 0, notes = (data.notes || []).length, topics = (data.topics || []).length, progs = (data.progs || []).length;
+  async function summary(data, dailyName) {
+    const scans = (await scansHere()).length, notes = (data.notes || []).length, topics = (data.topics || []).length, progs = (data.progs || []).length;
     let pf = ''; try { if (localStorage.getItem(PF_KEY) === dayStamp()) pf = '<div>📱 فون کے <b>Downloads</b> میں بھی آج کی فائل «MERA MAKTABA …json» محفوظ ہے۔</div>'; } catch (e) {}
     return `<div style="text-align:right;font-size:15px;background:#ecfdf5;border-radius:12px;padding:8px 12px;margin-top:8px;line-height:2">
       <div>📚 کتابیں: <b>${nf((data.books || []).length)}</b></div><div>📝 حوالے / یادداشتیں: <b>${nf(notes)}</b></div>
@@ -288,7 +292,7 @@
   // slot: 'manual' (دستی/خودکار تبدیلی پر) یا '08' / '14' / '20' (مقررہ اوقات)
   async function backup(interactive, slot = 'manual', slotKey = null, again = false) {
     if (busy && interactive && auth && Date.now() - auth.at > 3000) { auth.stop('back'); await new Promise(r => setTimeout(r, 0)); }   // گوگل کی کھڑکی چھوڑ کر آئے — نئے سرے سے
-    if (busy) { if (interactive && slot === 'manual') { pvShow(); pvSet(50, '⏳ ایک بیک اپ پہلے سے چل رہا ہے — مکمل ہونے دیں…'); const w = setInterval(() => { if (!busy) { clearInterval(w); pvDone(meta.lastDrive && dayStamp(new Date(meta.lastDrive)) === dayStamp() ? summary(host().snapshot(), `maktaba-aziz-${dayStamp()}.json`) : '', true); } }, 1000); } return false; }
+    if (busy) { if (interactive && slot === 'manual') { pvShow(); pvSet(50, '⏳ ایک بیک اپ پہلے سے چل رہا ہے — مکمل ہونے دیں…'); const w = setInterval(async () => { if (!busy) { clearInterval(w); pvDone(meta.lastDrive && dayStamp(new Date(meta.lastDrive)) === dayStamp() ? await summary(host().snapshot(), `maktaba-aziz-${dayStamp()}.json`) : '', true); } }, 1000); } return false; }
     busy = true; let retry = false;
     const show = interactive && slot === 'manual'; if (show) { pvShow(); pvSet(3, 'تیاری…'); }
     try { if (host().ready) await host().ready(); } catch (e) {}   // پروگراموں کی تصویریں IndexedDB سے آ جائیں
@@ -339,9 +343,11 @@
       saveMeta();
       if (window.MA_SRVBK) window.MA_SRVBK.push(true);   // MA#200: سرور کی محفوظ نقل بھی اسی وقت
       if (show) pvSet(70, '📷 سکین صفحات…');
-      let imgErr = false;
+      let imgErr = false, got = 0;
       try { await syncImgs(show ? (k, t) => pvSet(70 + 28 * k / t, `📷 سکین صفحات بھیجے جا رہے ہیں: ${nf(k)} / ${nf(t)}`) : null); } catch (e) { imgErr = true; console.warn('img sync', e); }
-      if (show) pvDone(summary(data, `maktaba-aziz-${today}.json`) + (imgErr ? '<div style="color:#b45309;font-size:14px;margin-top:6px">⚠️ کچھ سکین صفحات ابھی نہیں گئے (انٹرنیٹ) — اگلے بیک اپ میں خود چلے جائیں گے۔</div>' : ''), true);
+      try { got = await fetchImgs(); } catch (e) { console.warn('img fetch', e); }   // نیا فون: ڈرائیو میں محفوظ صفحات خود واپس
+      if (got) window.dispatchEvent(new Event('hashchange'));
+      if (show) pvDone(await summary(data, `maktaba-aziz-${today}.json`) + (got ? `<div style="color:#15803d;font-size:15px;margin-top:6px">📷 ${nf(got)} سکین صفحات ڈرائیو سے واپس آ گئے</div>` : '') + (imgErr ? '<div style="color:#b45309;font-size:14px;margin-top:6px">⚠️ کچھ سکین صفحات ابھی نہیں گئے (انٹرنیٹ) — اگلے بیک اپ میں خود چلے جائیں گے۔</div>' : ''), true);
       return n;
     } catch (e) {
       /* پرانا فولڈر / فائل اس اجازت سے باہر ہو تو اسے چھوڑ کر ایک بار خود نئی بنائیں */
@@ -523,10 +529,11 @@
 
   // ---------- UI ----------
   /* 📷 MA#204 (مالک کا حکم، 29 دسمبر 2026): سکین صفحات سرور پر نہیں، گاہک کی اپنی گوگل ڈرائیو میں — الگ خانہ جس میں صاف لکھا ہو کہ کتنے محفوظ ہیں، کتنے رہتے ہیں */
-  function scanBox() {
+  async function scanBox() {
     const o = $('maScanLine'), N = window.MA_NOTES; if (!o || !N) return;
-    let ids = []; try { ids = N.imgIds(); } catch (e) { return; }
-    const up = meta.imgUp || {}, ok = ids.filter(i => up[i]).length, left = ids.length - ok, on = !!(meta.email && meta.lastDrive), bl = gateBlocked(), n = v => `<span class="maSrvN">${nf(v)}</span>`;
+    const up = meta.imgUp || {}; let ids = [];
+    try { const here = await scansHere(); ids = N.imgIds().filter(i => up[i] || here.includes(i)); } catch (e) { return; }
+    const ok = ids.filter(i => up[i]).length, left = ids.length - ok, on = !!(meta.email && meta.lastDrive), bl = gateBlocked(), n = v => `<span class="maSrvN">${nf(v)}</span>`;
     o.className = !ids.length || !left ? '' : 'wait';
     o.innerHTML = `📷 <b>سکین صفحات</b> — آپ کی گوگل ڈرائیو میں<br>${!ids.length ? 'ابھی کوئی سکین صفحہ نہیں' : !left ? `✅ سب محفوظ: ${n(ok)} صفحات` : on ? `✅ محفوظ: ${n(ok)} · ⏳ باقی: ${n(left)}` : `⏳ ${n(left)} صفحات ابھی صرف اس فون میں ہیں`}
       ${on ? `<small>📁 ڈرائیو کا فولڈر: <span class="maSrvN">${FOLDER_NAME} / images</span><br>📧 <span class="maSrvN">${String(meta.email).replace(/[<>&]/g, '')}</span></small>` : ''}
@@ -595,44 +602,6 @@
     render();
   }
 
-  /* 📷 MA#179 (ہیلپ ڈیسک #698): حوالوں کی سکین تصویریں فون میں نہ ہوں (نیا گھر / نئی ایپ / فون بدلا) مگر ریکارڈ میں ان کا ذکر ہو —
-     ایک پٹی «N سکین صفحات اس فون میں نہیں» + «☁️ Drive سے واپس لائیں» (وہی پرانا fetchImgs؛ صرف کمی والی تصاویر، کوئی کتاب / حوالہ نہیں بدلتا) */
-  async function missingImgs() {
-    const N = window.MA_NOTES; if (!N || !N.imgIds) return 0; let m = 0;
-    for (const id of N.imgIds()) { try { if (!(await N.imgHas(id))) m++; } catch (e) {} }
-    return m;
-  }
-  async function pullImgs() {
-    if (busy || capActive) return; capActive = true;
-    capStart('سکین صفحات Drive سے واپس آ رہے ہیں…');
-    try {
-      await getToken(true);
-      const n = await fetchImgs(), left = await missingImgs();
-      capEnd(true, n ? `✅ ${n} سکین صفحات واپس آ گئے` + (left ? ` · ${left} ابھی Drive میں نہیں ملے` : '') : (left ? 'Drive کے بیک اپ میں یہ صفحات نہیں ملے' : '✅ سب صفحات موجود ہیں'));
-      try { window.dispatchEvent(new Event('hashchange')); } catch (e) {}
-      setTimeout(imgBar, 1500);
-    } catch (e) { handleErr(e, true); capEnd(false, 'صفحات واپس نہیں آ سکے'); pvFail(e, 'صفحات واپس نہیں آ سکے', pullImgs); }
-    finally { capActive = false; }
-  }
-  async function imgBar() {
-    let b = document.getElementById('maImgBar');
-    const m = await missingImgs();
-    if (!m) { if (b) b.remove(); return; }
-    try { if (sessionStorage.getItem('maImgBarX') === String(m)) return; } catch (e) {}
-    if (!b) {
-      b = document.createElement('div'); b.id = 'maImgBar'; b.setAttribute('role', 'status');
-      b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:9998;background:#fff7ed;border:2px solid #fb923c;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);direction:rtl;text-align:right;font-size:15px;line-height:1.9;color:#7c2d12';
-      b.addEventListener('click', e => { const t = e.target.closest('[data-ib]'); if (!t) return;
-        if (t.dataset.ib === 'go') pullImgs(); else { try { sessionStorage.setItem('maImgBarX', b.dataset.m || ''); } catch (x) {} b.remove(); } });
-      document.body.appendChild(b);
-    }
-    b.dataset.m = String(m);
-    b.innerHTML = `<b>📷 ${m} سکین صفحات اس فون میں نہیں</b><div style="font-size:13px">آپ کا ریکارڈ محفوظ ہے — صفحات Drive کے بیک اپ سے واپس آ جائیں گے۔</div>`
-      + `<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn small" data-ib="go" style="flex:1">☁️ Drive سے واپس لائیں</button><button type="button" class="btn ghost small" data-ib="x">بعد میں</button></div>`;
-  }
-  setTimeout(imgBar, 4000);
-  window.addEventListener('ma-data-changed', () => setTimeout(imgBar, 1500));
-
   /* 📱 MA#182 (مالک کا حکم — «دو جگہ: موبائل کے Downloads میں فائل + گوگل ڈرائیو؛ اپنے سرور پر کسی کا ڈیٹا نہیں»):
      بیک اپ کا ہر بٹن (کارڈ، شام کی یاد دہانی، اوپر کا گول نشان) ایک ٹچ میں دونوں — Drive (گوگل کی کھڑکی اسی ٹچ میں کھلے، اس لیے پہلے)
      اور دن میں ایک بار Downloads میں بیک اپ فائل (`MA_PHONEFILE`، app.js)۔ */
@@ -678,6 +647,6 @@
     if (m[1] === 'restore') { setTimeout(() => window.PBT_BK.restore(), 900); return; }
     setTimeout(() => window.pbtAskAgain('گوگل ڈرائیو پر آپ کا سارا ریکارڈ محفوظ ہوگا۔', () => both(), false, '☁️ بیک اپ شروع کریں'), 700); })();
   $('btnBackup')?.addEventListener('click', scanBox);
-  window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, pullImgs, missingImgs, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
+  window.MA_DRIVE = { backup, both, dotTap, phoneFile, render, meta: () => meta, _dueSlot: () => dueSlot(), _check: () => checkSchedule() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
