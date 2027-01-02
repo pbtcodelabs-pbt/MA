@@ -2,7 +2,6 @@
    ہر صارف خود بھر کر محفوظ کرتا ہے۔ یہ صرف اسی فون میں رہتا ہے (اور بیک اپ میں ساتھ جاتا ہے)۔ */
 (function () {
   const KEY = 'maktaba-aziz-brand';
-  const DATA_KEY = 'maktaba-aziz-data-v1';
   const DEFAULT_LOGO = 'icons/khatam-logo.png';
   const FIELDS = ['name', 'line1', 'line2', 'line3', 'address', 'phone', 'logo', 'round', 'photo'];   // photo: مہتمم/مدیر کی تصویر (مصروفیات اور PDF میں)
   // کشیدہ فونٹ میں صرف یہ حروف ہیں؛ باقی ناموں کے لیے سادہ نوری
@@ -246,7 +245,6 @@
       setTimeout(() => { try { window.close(); } catch (e) {} setTimeout(() => { if (!document.hidden) cover(); }, 300); }, 350);
     }, 250);
   }
-  window.MA_EXIT = exitApp;
   document.addEventListener('click', e => { if (e.target.closest('[data-exit]')) { e.preventDefault(); exitApp(); } });
   // پہلے صفحے پر واپس آ کر بند ہونے کی دوسری کوشش
   let ex2 = false; try { ex2 = sessionStorage.getItem('ma-exit') === '1'; sessionStorage.removeItem('ma-exit'); } catch (e) {}

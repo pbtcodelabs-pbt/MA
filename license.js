@@ -8,7 +8,6 @@
   const CFG = {
     DEV_PHONE: '923206793793',   // ڈیولپر کا واٹس ایپ نمبر (بغیر + اور بغیر 0)
     TRIAL_DAYS: 7,               // نئے فون پر ایک بار فری ٹرائل — index.html، diary/index.html اور ہیلپ ڈیسک کا TD بھی یہی رکھیں
-    WARN_DAYS: 30,               // اتنے دن رہ جائیں تو وارننگ
     NET_DAYS: 15,                // اتنے دن انٹرنیٹ سے جانچ نہ ہو تو ایپ ایک بار انٹرنیٹ مانگے
     REPO: 'pbtcodelabs-pbt/MA',  // معطل فہرست (block.json) یہاں رکھی ہے
     PASS_HASH: '1c1c5aed8da780051eb69c626df2657e0c6fa013f4c59b759e8e99b1f8b7077e' // ڈیولپر پاسورڈ کا نشان (SHA-256)
@@ -242,13 +241,10 @@
   @keyframes licSp{0%{transform:rotate(var(--a)) translateX(calc(var(--s) * .5)) scale(.3);opacity:0}18%{opacity:1}100%{transform:rotate(var(--a)) translateX(calc(var(--s) * 1.25)) scale(.5) rotate(90deg);opacity:0}}
   /* ہوم پیج کا سبسکرپشن کارڈ */
   .lic-card{margin:4px 0 0;border:1px solid #c9a84e;border-radius:10px;padding:3px 8px;background:rgba(0,0,0,.25);color:#f4e8c0;direction:rtl;text-align:center}
-  .lic-card.warn{border-color:#f0a53a;background:rgba(107,74,20,.55)}
   .lic-card.bad{border-color:#ff6b5e;background:rgba(125,33,27,.6)}
   .lic-card .ln{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12.5px;line-height:1.9;white-space:nowrap}
   .lic-card .ln b{font:700 12px/1.6 ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate;color:#fff;margin-inline-start:3px}
   .lic-card .ln b.big{font-family:inherit;font-size:14px;color:#ffe9a8;direction:rtl}
-  .lic-card .wn{font-size:12.5px;line-height:1.8;color:#ffe2b0}
-  .lic-card.bad .wn{color:#ffd0ca}
   .lic-card button{border:0;border-radius:99px;background:#e9c97a;color:#14463a;font:700 12.5px/1.4 inherit;font-family:inherit;padding:1px 10px;cursor:pointer}
   .status2{display:flex;gap:8px;justify-content:center;margin-top:6px}
   `;
@@ -504,10 +500,9 @@
       c = document.createElement('div'); c.id = 'licCard'; h.appendChild(c);
       c.addEventListener('click', e => { if (e.target.closest('button')) showGate(false); });
     }
-    const left = st.left, months = Math.floor(left / 30), warn = left <= CFG.WARN_DAYS;
-    c.className = 'lic-card' + (left <= 7 ? ' bad' : warn ? ' warn' : '');
-    c.innerHTML = `<div class="ln">${st.iss ? `<span>شروع <b>${dmy(st.iss)}</b></span>` : ''}<span>ختم <b>${dmy(st.exp)}</b></span><span>باقی <b class="big">${num(left)} دن</b></span><button type="button" title="${warn ? 'ابھی تجدید کریں' : 'تجدید / سبسکرپشن'}">🔄 ${warn ? 'تجدید' : ''}</button></div>
-      ${warn ? `<div class="wn">آپ کی سبسکرپشن ${num(left)} دن میں ختم ہو رہی ہے — ابھی تجدید کریں۔</div>` : ''}`;
+    const left = st.left, low = left <= 7;   // یاد دہانی کا پوسٹر account.js ← showRem
+    c.className = 'lic-card' + (low ? ' bad' : '');
+    c.innerHTML = `<div class="ln">${st.iss ? `<span>شروع <b>${dmy(st.iss)}</b></span>` : ''}<span>ختم <b>${dmy(st.exp)}</b></span><span>باقی <b class="big">${num(left)} دن</b></span><button type="button" title="تجدید / سبسکرپشن">🔄 ${low ? 'تجدید' : ''}</button></div>`;
   }
 
   // ----- لاگ آؤٹ (سبسکرپشن برقرار رہتی ہے) اور ایپ بند -----
@@ -592,9 +587,10 @@
 
   ensure();
   const fromDev = /[?&]dev=1/.test(location.search);
-  if (status().mode === 'paid') { if (!fromDev) showWelcome(); card(); } else if (!fromDev) refresh(true);
+  const buy = /[?&]buy=1/.test(location.search);   // MA#208: خوش آمدید کا ٹائمر پیکج والی سکرین خود بند کر دیتا تھا
+  if (status().mode === 'paid') { if (!fromDev && !buy) showWelcome(); card(); } else if (!fromDev) refresh(true);
   // مین صفحے کی پٹی سے آئے ہوں تو خریدنے والی اسکرین کھولیں
-  if (/[?&]buy=1/.test(location.search) && status().mode !== 'locked' && status().mode !== 'expired') setTimeout(() => showGate(false, true), 400);
+  if (buy && status().mode !== 'locked' && status().mode !== 'expired') setTimeout(() => showGate(false, true), 400);
   setInterval(refresh, 30000);
   window.addEventListener('ma-lic-checked', () => refresh(true));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true); });

@@ -196,11 +196,6 @@
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? sr * .45 : sr; c.lineTo(sx + q * Math.cos(a), sy + q * Math.sin(a)); }
     c.closePath(); c.fill(); c.restore();
   }
-  function divider(c, cx, y, w) {
-    c.save(); c.strokeStyle = grad(c, y - 2, y + 2, B().c); c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(cx - w / 2, y); c.lineTo(cx - 22, y); c.moveTo(cx + 22, y); c.lineTo(cx + w / 2, y); c.stroke();
-    c.fillStyle = B().c[1]; c.beginPath(); c.moveTo(cx, y - 12); c.lineTo(cx + 15, y); c.lineTo(cx, y + 12); c.lineTo(cx - 15, y); c.closePath(); c.fill(); c.restore();
-  }
   function roundLogo(c, img, x, y, d) {
     c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = d * .12;
     c.beginPath(); c.arc(x, y, d / 2 + d * .05, 0, 7); c.fillStyle = grad(c, y - d / 2, y + d / 2, B().c); c.fill(); c.restore();
