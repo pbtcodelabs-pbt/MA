@@ -47,32 +47,67 @@
   }
 
   // ---------- اجازت (ٹوکن) ----------
+  /* ☁️ MA#209 (ہیلپ: «ڈرائیو کا لال بٹن بار بار دبایا، جی میل کی طرف جاتی ہی نہیں»): گوگل کے اجازت صفحے پر «Google Drive» کا ✓ رہ جائے تو ٹوکن ڈرائیو کے
+     بغیر آتا ہے؛ ایپ اسی کو ایک گھنٹہ آزماتی اور «انٹرنیٹ چیک کریں» دکھاتی تھی۔ اب ایسا ٹوکن رکھا ہی نہیں جاتا، وجہ صاف لکھی آتی ہے اور جی میل دوبارہ کھلتا ہے۔
+     APK میں سیدھا اسی کا گوگل راستہ (PBTApp.googleToken)، گوگل کی اسکرپٹ پر انحصار نہیں۔ نمونہ: مدرسہ MD#229 تا MD#232 */
+  const APK = !!window.PBTAppNative;
+  const live = () => !!token && Date.now() < tokenExp - 60000;
+  const dropToken = () => { token = null; tokenExp = 0; meta.reAuth = true; saveMeta(); };
+  function takeToken(t) {
+    if (!t || !t.access_token) throw new Error((t && t.error) || 'access_denied');
+    if (t.scope && !/drive\.file/.test(t.scope)) { dropToken(); throw new Error('noscope'); }
+    if (meta.reAuth) { meta.reAuth = false; meta.email = null; saveMeta(); }   // شاید دوسرا جی میل چنا ہو — نام دوبارہ پوچھیں
+    token = t.access_token; tokenExp = Date.now() + (Number(t.expires_in) || 3600) * 1000;
+    return token;
+  }
+  const askOpts = () => { const again = !meta.email || meta.reAuth; return { prompt: again ? 'select_account consent' : '', hint: again ? '' : meta.email }; };
+  let auth = null;   // گوگل کی کھلی ہوئی کھڑکی: ایک وقت میں ایک
   function getToken(interactive) {
-    if (token && Date.now() < tokenExp - 60000) return Promise.resolve(token);
+    if (live()) return Promise.resolve(token);
     if (!interactive) return Promise.reject(new Error('need-consent'));
     if (!clientId()) return Promise.reject(new Error('no-client'));
     if (!navigator.onLine) return Promise.reject(new Error('offline'));
+    if (auth) return auth.p;
+    const a = auth = { at: Date.now() };
+    a.p = new Promise((res, rej) => { a.stop = m => rej(new Error(m)); (APK ? apkToken : webToken)().then(res, rej); });
+    const end = () => { if (auth === a) auth = null; };
+    a.p.then(end, end);
+    return a.p;
+  }
+  function webToken() {
     return loadGis().then(() => new Promise((res, rej) => {
       if (!tokenClient || tokenClient._cid !== clientId()) {
         tokenClient = google.accounts.oauth2.initTokenClient({ client_id: clientId(), scope: SCOPE, callback: () => {} });
         tokenClient._cid = clientId();
       }
-      tokenClient.callback = r => {
-        if (r.error) { rej(new Error(r.error)); return; }
-        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) || 3600) * 1000;
-        res(token);
-      };
+      tokenClient.callback = t => { try { res(takeToken(t)); } catch (e) { rej(e); } };
       tokenClient.error_callback = e => rej(new Error(e?.type || 'popup'));
-      const opts = { prompt: meta.email ? '' : 'consent' };
-      if (meta.email) opts.hint = meta.email;
-      tokenClient.requestAccessToken(opts);
+      tokenClient.requestAccessToken(askOpts());
     }));
   }
+  /* کروم سے اجازت کے بغیر لوٹ آئیں تو 6 سیکنڈ میں، کروم کھلے ہی نہیں تو 15 سیکنڈ میں صاف پیغام — کبھی اٹکا نہیں رہتا */
+  function apkToken() {
+    if (!window.PBTApp?.googleToken) return Promise.reject(new Error('oldapk'));
+    return new Promise((res, rej) => {
+      let hid = false, tmr = setTimeout(() => { if (!hid) end(rej, new Error('noopen')); }, 15000);
+      const vis = () => { if (document.hidden) { hid = true; clearTimeout(tmr); return; } if (hid) { clearTimeout(tmr); tmr = setTimeout(() => end(rej, new Error('back')), 6000); } };
+      const end = (f, v) => { clearTimeout(tmr); document.removeEventListener('visibilitychange', vis); f(v); };
+      document.addEventListener('visibilitychange', vis);
+      window.PBTApp.googleToken({ scope: SCOPE, ...askOpts() })
+        .then(t => end(res, takeToken(t))).catch(e => end(rej, e instanceof Error ? e : new Error('access_denied')));
+    });
+  }
 
-  async function api(url, opt = {}) {
-    const r = await fetch(url, { ...opt, headers: { Authorization: 'Bearer ' + token, ...(opt.headers || {}) } });
-    if (r.status === 401) { token = null; throw new Error('expired'); }
-    if (!r.ok) throw new Error('http ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  async function api(url, opt = {}, ms = 180000) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    let r; try { r = await fetch(url, { ...opt, signal: c.signal, headers: { Authorization: 'Bearer ' + token, ...(opt.headers || {}) } }); }
+    catch (e) { throw new Error(e?.name === 'AbortError' ? 'timeout' : 'net'); } finally { clearTimeout(t); }
+    if (r.status === 401) { token = null; tokenExp = 0; throw new Error('expired'); }
+    if (!r.ok) {
+      let why = ''; try { const e = (await r.json()).error || {}; why = e.errors?.[0]?.reason || e.status || ''; } catch (e) {}
+      if (r.status === 403 && (!why || /insufficient|PERMISSION_DENIED/i.test(why))) { dropToken(); throw new Error('noscope'); }
+      throw new Error(`http ${r.status} ${why}`.trim());
+    }
     return r;
   }
   const DRIVE = 'https://www.googleapis.com/drive/v3/files';
@@ -90,7 +125,7 @@
       try {
         const j = await (await api(`${DRIVE}/${meta.folderId}?fields=id,trashed`)).json();
         if (!j.trashed) return meta.folderId;
-      } catch (e) { if (e.message === 'expired') throw e; }
+      } catch (e) { if (!/^http 40[34]/.test(e.message)) throw e; }
       meta.folderId = null; meta.latestId = null;
     }
     const q = encodeURIComponent(`(name='${FOLDER_NAME}' or name='${OLD_FOLDER}') and mimeType='application/vnd.google-apps.folder' and trashed=false`);
@@ -120,6 +155,14 @@
 
   async function upload(name, content, books, existingId, slot = 'manual') {
     const props = { appProperties: { books: String(books), app: 'maktaba-aziz', slot } };
+    /* MA#209: گوگل 5MB سے بڑی فائل multipart میں نہیں لیتا — بڑا ریکارڈ resumable راستے سے (مدرسہ MD#230) */
+    const blob = new Blob([content], { type: 'application/json' });
+    if (blob.size > 4 * 1024 * 1024) {
+      const mo = existingId ? props : { name, mimeType: 'application/json', parents: [meta.folderId], ...props };
+      const s = await api(`${UPLOAD}${existingId ? '/' + existingId : ''}?uploadType=resumable&fields=id`, { method: existingId ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json', 'X-Upload-Content-Length': String(blob.size) }, body: JSON.stringify(mo) });
+      return (await api(s.headers.get('Location'), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: blob }, 600000)).json();
+    }
     if (existingId) {
       const m = multipart(props, content);
       return (await api(`${UPLOAD}/${existingId}?uploadType=multipart&fields=id`, { method: 'PATCH', ...m })).json();
@@ -169,7 +212,7 @@
         const f = (await (await api(`${DRIVE}?q=${q}&fields=files(id)`)).json()).files?.[0]; if (!f) continue;
         const blob = await (await api(`${DRIVE}/${f.id}?alt=media`)).blob();
         await N.imgPut(id, new Blob([blob], { type: 'image/jpeg' })); meta.imgUp[id] = f.id; n++;
-      } catch (e) { if (e.message === 'expired') throw e; }
+      } catch (e) { if (/^(expired|noscope|net|timeout)$/.test(e.message)) throw e; }
     }
     saveMeta(); return n;
   }
@@ -177,8 +220,9 @@
   /* 📊 MA#183 (مالک کا حکم): ہاتھ سے بیک اپ (گول نشان / کارڈ / شام کی یاد دہانی) پر سامنے صاف پراگرس پٹی 0 → 100٪،
      پھر خلاصہ: کتنی کتابیں، حوالے / یادداشتیں، سکین صفحات، موضوعات، پروگرام — کس فولڈر میں کس فائل کے نام سے۔ */
   let pv = null;
+  let pvAgain = null;
   function pvShow() {
-    if (pv && document.body.contains(pv)) return pv;
+    if (pv) pv.remove();
     pv = document.createElement('div'); pv.id = 'maBkProg'; pv.setAttribute('role', 'dialog');
     pv.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(10,40,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
     pv.innerHTML = `<div style="background:#fffaf0;border-radius:20px;max-width:420px;width:100%;padding:18px 16px;text-align:center;border-top:7px solid #15803d;line-height:1.9;color:#14532d;box-shadow:0 10px 30px rgba(0,0,0,.35)">
@@ -186,13 +230,33 @@
       <div data-p="t" style="font-size:15px;color:#1f2937;min-height:28px">شروع ہو رہا ہے…</div>
       <div style="height:16px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:8px 0;direction:ltr"><i data-p="b" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#22c55e);transition:width .4s"></i></div>
       <b data-p="n" style="font:800 20px Arial,sans-serif;direction:ltr;display:block">0%</b><div data-p="s"></div></div>`;
-    pv.addEventListener('click', e => { if (e.target.closest('[data-p="x"]')) { pv.remove(); pv = null; } });
+    pv.addEventListener('click', e => { const b = e.target.closest('[data-p="x"],[data-p="r"]'); if (!b) return; const go = b.dataset.p === 'r' && pvAgain; pv.remove(); pv = null; if (go) go(); });
     document.body.appendChild(pv); return pv;
   }
   function pvSet(pct, t) { if (!pv || !document.body.contains(pv)) return; pct = Math.max(0, Math.min(100, Math.round(pct)));
     pv.querySelector('[data-p="b"]').style.width = pct + '%'; pv.querySelector('[data-p="n"]').textContent = pct + '%'; if (t) pv.querySelector('[data-p="t"]').textContent = t; }
   function pvDone(html, ok) { if (!pv || !document.body.contains(pv)) return; if (ok) pvSet(100, '✅ بیک اپ مکمل');
-    pv.querySelector('[data-p="s"]').innerHTML = html + '<button type="button" class="btn" data-p="x" style="width:100%;margin-top:10px">ٹھیک ہے</button>'; }
+    pv.querySelector('[data-p="s"]').innerHTML = html + '<button type="button" class="btn" data-p="x" style="width:100%;justify-content:center;margin-top:10px">ٹھیک ہے</button>'; }
+  /* MA#209: ناکامی کا ایک ہی کارڈ — اصل وجہ + سیدھا حل والا بٹن (جی میل چننے کی کھڑکی یا دوبارہ کوشش) */
+  function pvFail(e, title, again) {
+    const w = why(e.message || '');
+    pvShow(); pvSet(0, '⚠️ ' + title); pvAgain = () => { if (w.acct) switchAcct(); again(); };
+    pvDone(`<div style="color:#b91c1c;font-size:15px">${w.t}</div>` + (w.no ? '' : `<button type="button" class="btn" data-p="r" style="width:100%;justify-content:center;margin-top:10px;background:#15803d;border-color:#15803d;color:#fff">${w.acct ? '☁️ جی میل چن کر ڈرائیو جوڑیں' : '🔁 دوبارہ کوشش کریں'}</button>`), false);
+  }
+  function why(m) {
+    if (m === 'offline' || m === 'net' || m === 'timeout' || m === 'gis') return { t: 'انٹرنیٹ سست ہے یا ٹوٹ گیا۔ اچھے انٹرنیٹ پر دوبارہ کوشش کریں۔' };
+    if (m === 'oldapk') return { no: 1, t: 'یہ ایپ پرانی ہے، اس میں گوگل ڈرائیو نہیں چلتی۔ HELP سے نئی ایپ منگوا کر اسی کے اوپر لگائیں، ریکارڈ ویسا ہی رہے گا۔' };
+    if (m === 'noopen' || /popup_failed/.test(m)) return { t: 'گوگل کا صفحہ نہیں کھلا۔ فون میں Google Chrome لگا ہو اور تازہ ہو، پھر دوبارہ کوشش کریں۔' };
+    if (m === 'noscope') return { acct: 1, t: 'جی میل چن لیا گیا مگر ڈرائیو کی اجازت نہیں ملی۔ نیچے کا بٹن دبائیں، اور اجازت والے صفحے پر «Google Drive» کے سامنے ✓ لگا کر Continue دبائیں۔' };
+    if (/storageQuota|quotaExceeded/i.test(m)) return { acct: 1, t: 'آپ کی گوگل ڈرائیو کی جگہ بھر گئی ہے۔ ڈرائیو میں جگہ خالی کریں، یا دوسرا جی میل چنیں۔' };
+    if (/rateLimit/i.test(m) || /^http 5/.test(m)) return { t: 'گوگل ابھی مصروف ہے۔ دو منٹ بعد دوبارہ کوشش کریں۔' };
+    if (m === 'back' || m === 'popup_closed' || /denied|popup/.test(m)) return { acct: 1, t: 'گوگل کی اجازت پوری نہیں ہوئی۔ جی میل چنیں، Continue دبائیں' + (APK ? '، پھر سبز «📲 ایپ میں واپس جائیں» دبائیں۔' : '۔') };
+    if (m === 'expired') return { acct: 1, t: 'گوگل کی اجازت ختم ہو گئی۔ جی میل دوبارہ چنیں۔' };
+    return { acct: 1, t: `گوگل ڈرائیو نہیں جڑی۔ جی میل دوبارہ چنیں۔ <small dir="ltr">(${String(m).replace(/[<>&]/g, '').slice(0, 60)})</small>` };
+  }
+  function switchAcct() {
+    meta.email = null; meta.folderId = null; meta.latestId = null; meta.dailyId = null; meta.imgFolder = null; dropToken(); render();
+  }
   const nf = n => Number(n || 0).toLocaleString('en-US');
   function summary(data, dailyName) {
     const N = window.MA_NOTES, scans = N ? N.imgIds().length : 0, notes = (data.notes || []).length, topics = (data.topics || []).length, progs = (data.progs || []).length;
@@ -222,9 +286,10 @@
 
   // ---------- بیک اپ ----------
   // slot: 'manual' (دستی/خودکار تبدیلی پر) یا '08' / '14' / '20' (مقررہ اوقات)
-  async function backup(interactive, slot = 'manual', slotKey = null) {
+  async function backup(interactive, slot = 'manual', slotKey = null, again = false) {
+    if (busy && interactive && auth && Date.now() - auth.at > 3000) { auth.stop('back'); await new Promise(r => setTimeout(r, 0)); }   // گوگل کی کھڑکی چھوڑ کر آئے — نئے سرے سے
     if (busy) { if (interactive && slot === 'manual') { pvShow(); pvSet(50, '⏳ ایک بیک اپ پہلے سے چل رہا ہے — مکمل ہونے دیں…'); const w = setInterval(() => { if (!busy) { clearInterval(w); pvDone(meta.lastDrive && dayStamp(new Date(meta.lastDrive)) === dayStamp() ? summary(host().snapshot(), `maktaba-aziz-${dayStamp()}.json`) : '', true); } }, 1000); } return false; }
-    busy = true;
+    busy = true; let retry = false;
     const show = interactive && slot === 'manual'; if (show) { pvShow(); pvSet(3, 'تیاری…'); }
     try { if (host().ready) await host().ready(); } catch (e) {}   // پروگراموں کی تصویریں IndexedDB سے آ جائیں
     window.dispatchEvent(new Event('pbt-bk-snap'));
@@ -233,7 +298,7 @@
     if (!n && (meta.lastBooks || 0) > 0 && !(interactive && confirm(`⚠️ فون میں ابھی کوئی کتاب نہیں — Drive کا پچھلا بیک اپ (${meta.lastBooks} کتب) خالی سے بدل جائے گا۔\n\nریکارڈ غائب ہے تو «Drive سے واپس لائیں» کریں۔ پھر بھی خالی بیک اپ بنانا ہے؟`))) { busy = false; return false; }
     progress = `Drive پر ${n} کتب محفوظ ہو رہی ہیں…`; render();
     try {
-      if (show) pvSet(8, 'گوگل اکاؤنٹ…');
+      if (show) pvSet(8, live() ? 'گوگل اکاؤنٹ…' : 'جی میل چنیں اور «Google Drive» کے سامنے ✓ لگائیں…');
       await getToken(interactive);
       if (!meta.email) await whoAmI();
       if (show) pvSet(18, `ڈرائیو میں فولڈر «${FOLDER_NAME}»…`);
@@ -279,10 +344,12 @@
       if (show) pvDone(summary(data, `maktaba-aziz-${today}.json`) + (imgErr ? '<div style="color:#b45309;font-size:14px;margin-top:6px">⚠️ کچھ سکین صفحات ابھی نہیں گئے (انٹرنیٹ) — اگلے بیک اپ میں خود چلے جائیں گے۔</div>' : ''), true);
       return n;
     } catch (e) {
-      if (show) { pvSet(0, '⚠️ بیک اپ نہیں ہوا'); pvDone(`<div style="color:#b91c1c;font-size:15px">${/denied|popup|consent|access_denied/i.test(e && e.message || '') ? 'گوگل کی اجازت نہیں ملی — دوبارہ دبائیں اور اپنا جی میل چن کر Continue دبائیں۔' : 'انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔'}</div>`, false); }
+      /* پرانا فولڈر / فائل اس اجازت سے باہر ہو تو اسے چھوڑ کر ایک بار خود نئی بنائیں */
+      if (!again && /appNotAuthorized|^http 404/.test(e.message)) { meta.folderId = null; meta.latestId = null; meta.dailyId = null; saveMeta(); retry = true; return false; }
+      if (show) pvFail(e, 'بیک اپ نہیں ہوا', () => both());
       handleErr(e, interactive);
       return false;
-    } finally { busy = false; progress = ''; render(); }
+    } finally { busy = false; progress = ''; render(); if (retry) return backup(interactive, slot, slotKey, true); }
   }
 
   async function cleanupOld() {
@@ -305,10 +372,10 @@
   }
   let slotWaiting = null;
   async function checkSchedule() {
-    if (!meta.auto || !clientId() || !navigator.onLine || busy || !meta.email) return;
+    if (!meta.auto || !clientId() || !navigator.onLine || busy || !meta.email || meta.reAuth) return;
     const due = dueSlot(); if (!due) return;
     if (!host().snapshot().books.length) return;
-    if (token && Date.now() < tokenExp - 60000) { await backup(false, due.slot, due.key); return; }
+    if (live()) { await backup(false, due.slot, due.key); return; }
     // ٹوکن نہیں — اگلے ٹچ پر خاموشی سے اجازت لے کر بیک اپ (پاپ اپ بغیر ٹچ کے بلاک ہوتا ہے)
     slotWaiting = due; render();
   }
@@ -336,15 +403,9 @@
     const m = e.message || '';
     if (m === 'need-consent') return;                 // خاموش کوشش — بعد میں
     if (!interactive && m === 'expired') return;
-    const msg =
-      m === 'no-client' ? 'پہلے Google Client ID درج کریں' :
-      m === 'offline' ? 'انٹرنیٹ نہیں ہے — آن لائن ہو کر دوبارہ کریں' :
-      m === 'gis' ? 'Google سے رابطہ نہیں ہو سکا — انٹرنیٹ دیکھیں' :
-      /popup|access_denied/.test(m) ? 'Google اکاؤنٹ کی اجازت نہیں ملی' :
-      /origin|invalid_client|idpiframe/.test(m) ? 'Client ID اس ویب سائٹ کے لیے درست نہیں' :
-      'Drive بیک اپ نہیں ہو سکا — دوبارہ کوشش کریں';
+    const msg = m === 'no-client' ? 'پہلے Google Client ID درج کریں' : why(m).t.replace(/<[^>]*>/g, '');
     lastErr = msg;
-    if (!capActive) toast(msg);
+    if (!capActive && !pv) toast(msg);   // کارڈ سامنے ہو تو وہی کافی
   }
 
   // ---------- بحال کرنا ----------
@@ -367,7 +428,7 @@
         return `<button type="button" class="dr-file" data-id="${f.id}" data-n="${n}">
           <span class="dr-n" dir="ltr">${n}<small>کتب</small></span><span class="dr-t"><b>${lbl}</b></span></button>`;
       }).join('');
-    } catch (e) { if (mine) box.innerHTML = mine + `<p class="dr-wait">Drive کی فائلیں ابھی نہیں آ سکیں</p>`; else box.hidden = true; handleErr(e, true); }
+    } catch (e) { if (mine) box.innerHTML = mine + `<p class="dr-wait">Drive کی فائلیں ابھی نہیں آ سکیں</p>`; else box.hidden = true; pvFail(e, 'ڈرائیو نہیں جڑی', openRestore); }
   }
 
   function askRestore(btn) {
@@ -411,14 +472,14 @@
   function onChanged() {
     meta.pending = true; meta.lastChange = new Date().toISOString(); saveMeta(); render();
     if (!meta.auto || !clientId() || !navigator.onLine) return;
-    const hasToken = token && Date.now() < tokenExp - 60000;
+    const hasToken = live();
     // پہلے اجازت دی جا چکی ہو تو (اسی ٹچ کے دوران) خاموشی سے نیا ٹوکن لے لیں — ہر تبدیلی Drive تک پہنچے
-    if (!hasToken && meta.email) getToken(true).catch(() => {});
+    if (!hasToken && meta.email && !meta.reAuth) getToken(true).catch(() => {});
     clearTimeout(autoTimer);
     autoTimer = setTimeout(() => {
       // ہیلپ ڈیسک #149: ریکارڈ اچانک صفر ہو (مٹ گیا ہو) تو خالی بیک اپ اچھے «تازہ ترین» کے اوپر نہ لکھیں
       if (!host().snapshot().books.length && (meta.lastBooks || 0) > 0) return;
-      if (token && Date.now() < tokenExp - 60000 && navigator.onLine) backup(false);
+      if (live() && navigator.onLine) backup(false);
     }, AUTO_DELAY);
   }
 
@@ -521,13 +582,12 @@
     });
     $('driveClientEdit')?.addEventListener('click', () => { const r = $('driveClientRow'); r.dataset.show = '1'; r.hidden = false; });
     $('driveSwitch')?.addEventListener('click', () => {
-      meta.email = null; meta.folderId = null; meta.latestId = null; token = null; saveMeta();
-      toast('اگلے بیک اپ پر اکاؤنٹ دوبارہ چنیں'); render();
+      switchAcct(); toast('اگلے بیک اپ پر اکاؤنٹ دوبارہ چنیں');
     });
     window.addEventListener('ma-data-changed', onChanged);
     // ڈائری میں کچھ بدلا ہو (ڈائری الگ صفحے پر ہے) تو مکتبہ کھلتے ہی بیک اپ
     setTimeout(() => { try { if (window.MA_DIARY && meta.diarySig !== window.MA_DIARY.sig()) onChanged(); } catch (e) {} }, 2500);
-    if (clientId() && navigator.onLine) loadGis().catch(() => {});
+    if (!APK && clientId() && navigator.onLine) loadGis().catch(() => {});
     setTimeout(checkSchedule, 3000);
     setInterval(checkSchedule, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSchedule(); });
@@ -551,7 +611,7 @@
       capEnd(true, n ? `✅ ${n} سکین صفحات واپس آ گئے` + (left ? ` · ${left} ابھی Drive میں نہیں ملے` : '') : (left ? 'Drive کے بیک اپ میں یہ صفحات نہیں ملے' : '✅ سب صفحات موجود ہیں'));
       try { window.dispatchEvent(new Event('hashchange')); } catch (e) {}
       setTimeout(imgBar, 1500);
-    } catch (e) { handleErr(e, true); capEnd(false, lastErr || 'صفحات واپس نہیں آ سکے'); }
+    } catch (e) { handleErr(e, true); capEnd(false, 'صفحات واپس نہیں آ سکے'); pvFail(e, 'صفحات واپس نہیں آ سکے', pullImgs); }
     finally { capActive = false; }
   }
   async function imgBar() {

@@ -156,7 +156,7 @@ window.APP_UPD_LANG = 'ur';
   const V = 'MA#209'; window.APP_UPD_OLD = V;
   const KEY = 'maktaba-aziz-seen-version';
   /* MA1810SU123: سب ایپس والا یکساں انداز (AppUpd، اسی فائل کے اوپر) */
-  const UPDATE_NOTE = '☁️ گوگل ڈرائیو کی یاد دہانی میں اب درست بات لکھی ہے: آپ کے ریکارڈ کی نقل ہمارے پاس محفوظ ہے، اور سکین صفحات آپ کی اپنی گوگل ڈرائیو میں۔';
+  const UPDATE_NOTE = '☁️ گوگل ڈرائیو نہ جڑنے کا مسئلہ حل: اب جی میل چننے کا بٹن خود سامنے آتا ہے اور رکاوٹ کی اصل وجہ لکھی آتی ہے۔ یاد دہانی میں بھی درست بات: آپ کے ریکارڈ کی نقل ہمارے پاس محفوظ ہے، اور سکین صفحات آپ کی اپنی گوگل ڈرائیو میں۔';
   function showBar() { if (!document.body || AppUpd.isWaiting()) return; AppUpd.waiting(); }
   function showDone(oldV) { AppUpd.done(oldV, V, UPDATE_NOTE); }
   function checkSeen() {
