@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* 🏠 MA#176 الگ گھر (PBT-PLAN کام 7): نیا پتہ https://pbt-maktaba.pages.dev/ — پل home.js میں؛ صرف maktaba-aziz-* + jsm_* + اکاؤنٹ (maAcc* / maIdV1 — MA#176) اور اپنی IndexedDB */window.PBT_HOME_CFG={app:'MA',name:'میرا مکتبہ',host:'pbt-maktaba.pages.dev',old:'https://pbtcodelabs-pbt.github.io/MA/',path:/^\/MA(\/|$)/i,tag:'maktaba-aziz-home',own:function(k){return k.indexOf('maktaba-aziz-')===0||k.indexOf('jsm_')===0||k.indexOf('maAcc')===0||k==='maIdV1'||k==='pbt_upd_owner';},must:['maAccV1','maIdV1'],dbs:['maktaba-aziz-img','maktaba-aziz-safe'],optDbs:['maktaba-aziz-safe'],driveOk:false,count:function(ls){try{var d=JSON.parse(ls['maktaba-aziz-data-v1']||'null');return d&&d.books?d.books.length+' کتابیں':'';}catch(e){return '';}}};</script>
-<script src="home.js?v=MA207"></script>
+<script src="home.js?v=MA208"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f3a30">
 <meta name="description" content="میرا مکتبہ — علمائے کرام، طلبائے کرام اور کتاب سے محبت کرنے والوں کے لیے ڈیجیٹل لائبریری، ڈیجیٹل ڈائری اور مصروفیات، تینوں ایک ایپ میں">
@@ -198,12 +198,6 @@ button.chip{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tk-run{animation:none}.tk-win{overflow-x:auto}}
 
 .foot{padding-top:10px !important}
-
-.share-app{margin-top:16px;width:100%;border:0;border-radius:99px;padding:6px 16px;font-family:var(--f);font-size:19px;line-height:1.9;color:#0b2e26;cursor:pointer;
-  background:var(--gold-tex);box-shadow:0 0 0 2px #fff3c4,0 5px 0 #8a5f16,0 10px 14px rgba(0,0,0,.4)}
-.share-app:active{transform:translateY(4px);box-shadow:0 0 0 2px #fff3c4,0 1px 0 #8a5f16}
-.share-chip{background:var(--gold-tex) !important;color:#0b2e26 !important;border-color:#8a5f16 !important;box-shadow:0 3px 0 #8a5f16}
-.share-chip .lbl{color:#0b2e26}
 .foot{gap:6px !important}
 
 /* MA1710SA122: ٹرائل / سبسکرپشن کی پٹی */
@@ -287,6 +281,7 @@ button.chip{cursor:pointer}
 </head>
 <body data-b-title>
 <main class="page">
+  <div id="maLastDay" hidden></div><!-- 🔴 MA#208 lastday.js -->
   <a class="sub-pill" id="subPill" href="maktaba.html?buy=1" hidden></a>
   <div class="crest" data-b-box>
     <img data-b-logo alt="" width="190" height="190" hidden>
@@ -346,7 +341,7 @@ button.chip{cursor:pointer}
   <button type="button" data-maintro style="display:block;margin:10px auto 0;background:linear-gradient(#f5dc8c,#d9a93a);color:#2a1d05;border:0;border-radius:99px;padding:8px 22px 12px;font:inherit;font-size:17px;font-weight:700;box-shadow:0 4px 0 #8a6416;cursor:pointer">🎬 تعارفی ویڈیو — میرا مکتبہ کیا کر سکتا ہے؟</button><!-- MA2611TH165 -->
   <footer class="foot">
     <span class="chip" id="netChip"><span class="dot"></span><span class="lbl" id="netLbl">آن لائن</span></span>
-    <span class="chip" id="homeVer">MA#207</span>
+    <span class="chip" id="homeVer">MA#208</span>
     <button type="button" class="chip link" data-b-edit data-b-filled><span class="lbl">✎ نام اور لوگو بدلیں</span></button>
     <button type="button" class="chip link" data-look><span class="lbl">🎨 رنگ و فونٹ</span></button>
     <button type="button" class="chip link" data-exit><span class="lbl">⏻ ایپ بند</span></button>
@@ -382,8 +377,8 @@ button.chip{cursor:pointer}
   paint(); window.addEventListener('pbt-bk', paint); setInterval(paint, 5000);
 })();
 </script>
-<script src="look.js?v=MA207"></script>
-<script src="brand.js?v=MA207"></script>
+<script src="look.js?v=MA208"></script>
+<script src="brand.js?v=MA208"></script>
 <script>
 (function () {
   const chip = document.getElementById('netChip'), lbl = document.getElementById('netLbl');
@@ -458,9 +453,9 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('storage', render);
 })();
 </script>
-<script src="invite.js?v=MA207"></script>
-<script src="appshare.js?v=MA207"></script>
-<script src="promo.js?v=MA207"></script>
+<script src="invite.js?v=MA208"></script>
+<script src="appshare.js?v=MA208"></script>
+<script src="promo.js?v=MA208"></script>
 <script>
 // ٹرائل / سبسکرپشن کی حالت ہر وقت مین صفحے پر
 (function () {
@@ -472,25 +467,26 @@ if ('serviceWorker' in navigator) {
     const tr = s.trial || localStorage.getItem('maktaba-aziz-trial') || '';
     let html = '', cls = '';
     if (s.blk) { html = '⛔ سبسکرپشن معطل — <i>رابطہ کریں</i>'; cls = 'bad'; }
-    else if (s.exp && s.exp >= t) { const left = days(s.exp, t) + 1; html = `✅ سبسکرپشن: <b>${left}</b> دن باقی`; cls = left <= 30 ? 'bad' : 'ok'; if (left <= 30) html += ' — <i>تجدید کریں</i>'; }
+    else if (s.exp && s.exp >= t) { const left = days(s.exp, t) + 1; html = `✅ سبسکرپشن: <b>${left}</b> دن باقی`; cls = left <= 7 ? 'bad' : 'ok'; if (left === 1) html = ''; else if (left <= 7) html += ' — <i>تجدید کریں</i>'; }
     else if (s.exp) { html = '⛔ سبسکرپشن ختم ہو گئی — <i>تجدید کریں</i>'; cls = 'bad'; }
     else if (tr) { const e = new Date(tr + 'T00:00:00'); e.setDate(e.getDate() + 6); const left = days(iso(e), t) + 1;
       if (left > 0) html = `🎁 فری ٹرائل: <b>${left}</b> دن باقی — <i>ابھی خریدیں</i>`; else { html = '⛔ فری ٹرائل ختم — <i>سبسکرپشن لیں</i>'; cls = 'bad'; } }
     else html = '🎁 7 دن کا فری ٹرائل — کوئی بھی بٹن دبا کر شروع کریں';
-    el.innerHTML = html; if (cls) el.classList.add(cls); el.hidden = false;
+    el.innerHTML = html; if (cls) el.classList.add(cls); el.hidden = !html;
   } catch (e) {}
 })();
 </script>
-<script src="safe.js?v=MA207"></script>
-<script src="srvbk.js?v=MA207"></script>
-<script src="guard.js?v=MA207"></script>
-<script src="update.js?v=MA207"></script>
-<script src="intro.js?v=MA207"></script>
+<script src="safe.js?v=MA208"></script>
+<script src="srvbk.js?v=MA208"></script>
+<script src="guard.js?v=MA208"></script>
+<script src="lastday.js?v=MA208"></script>
+<script src="update.js?v=MA208"></script>
+<script src="intro.js?v=MA208"></script>
 <script>
 // ورژن پر 7 بار جلدی جلدی ٹیپ = ڈیولپر حصہ (پاسورڈ کے ساتھ)
 (function () { /* 🔐 مالک کا حکم: 7 ٹیپ ختم تھا — MCS/سب ایپس 17 نومبر: مالک کے حکم سے واپس — صرف ہیلپ ڈیسک سے */ const v = document.getElementById('homeVer'); if (!v) return; let n = 0, t;
   v.addEventListener('click', () => { n++; clearTimeout(t); t = setTimeout(() => { n = 0; }, 2500); if (n >= 7) { n = 0; location.href = 'maktaba.html?dev=1'; } }); })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-share="https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk" data-ver="MA#207" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MA" data-share="https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk" data-ver="MA#208" defer></script> <!-- 🆘 MA511TH153: PBT Help Desk -->
 </body>
 </html>

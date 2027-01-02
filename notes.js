@@ -214,7 +214,6 @@
   const pnum = p => { const m = String(p || '').match(/\d+/); return m ? +m[0] : 1e9; };
   const sortN = (x, y) => (x.vol || 1) - (y.vol || 1) || pnum(x.page) - pnum(y.page) || (x.ts || 0) - (y.ts || 0);
   const allOf = b => notes().filter(n => n.book === b.id).sort(sortN);
-  const listOf = (b, v) => allOf(b).filter(n => !v || (n.vol || 1) === v);
   const countOf = bookId => notes().filter(n => n.book === bookId).length;
   // فلٹر: جلد اور تاریخ (ہر کتاب کا الگ)
   const FL = {};
@@ -542,7 +541,6 @@
   // ---------- کینوس: پوسٹر اور PDF ----------
   const W = 1240, M = 80, PH = 1754, TOP = 74, BOT = 118;   // A4 — فریم کے اندر
   const C = { green: '#14463a', gold: '#c8962f', gold2: '#e8c467', line: '#e4d6b0', fg: '#2b2620', muted: '#7d7262', alt: '#fbf6e8', paper: '#fffdf6' };
-  const COLS = { n: 90, pg: 170 };
   function wrapLines(ctx, text, w) {
     const out = []; String(text || '').split(/\n/).forEach(par => {
       let line = '';

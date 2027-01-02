@@ -101,6 +101,9 @@
   .maDueB{display:block;width:100%;box-sizing:border-box;margin:6px 0;border:2px solid #e9c97a;border-radius:14px;background:#fff7dc;color:#5b3b00;font:inherit;font-size:17px;line-height:2;padding:2px 8px;cursor:pointer}
   .maDueB.late{background:#b91c1c;border-color:#fecaca;color:#fff}
   .maPay .acc button{border:0;border-radius:10px;background:#14463a;color:#fff;font:inherit;font-size:16px;line-height:1.9;padding:2px 14px;cursor:pointer;justify-self:center}
+  .maPkg .rd{justify-self:center;border-radius:99px;padding:0 16px 3px;font-size:18px;line-height:2.1;background:#fef3c7;color:#92400e}
+  .maPkg .rd.r{background:#fee2e2;color:#b91c1c}
+  .maPkg .rk{border:1.5px solid #10b981;border-radius:12px;background:#ecfdf5;color:#065f46;font-size:16px;line-height:2;padding:1px 10px 4px}
   .maPkg .n.big{font-size:16px;color:#fff1c1}
   .maPkg .n{font-size:14px;line-height:1.9;color:#f3e6c2}
   `;
@@ -506,6 +509,7 @@
         if (m2.celeExp !== exp) {
           const days = Math.max(0, Math.round((new Date(exp + 'T00:00:00') - new Date(iso(new Date()) + 'T00:00:00')) / 864e5) + 1);
           m2.celeExp = exp; if (!r.refAt) delete m2.want; saveMe(m2);   // دعوت کے انعام سے اپنی درخواست ختم نہ ہو
+          { const o = document.getElementById('maRem'); if (o && !r.refAt) o.remove(); }
           if (!r.refAt) celebrate(exp, !!r.life, days, String(r.paidAmt || ''));   // آخری تبدیلی دعوت کا انعام ہو تو invite.js کا اپنا کارڈ
         }
       } else if (r && r.ok === false && r.reason === 'revoked') {
@@ -513,6 +517,7 @@
         const m2 = me(); if (m2.celeExp) { delete m2.celeExp; saveMe(m2); }
       }
       if (r && r.ok) takeDue(r);
+      if (r && r.rem && r.rem.at !== me().remAt) { const m2 = me(); if (r.paidAt > r.rem.at) m2.remAt = r.rem.at; else m2.rem = r.rem.at; saveMe(m2); }   // ہیلپ ڈیسک نے یاد دہانی بھیجی (بعد میں پیکج لگ چکا ہو تو نہیں)
       if (me().want) await syncWant();
     } catch (e) {}
     busy = false; paintAll();
@@ -532,14 +537,15 @@
   const rs = n => 'Rs ' + n.toLocaleString('en-US');
   let selPkg = '1y', choose = false, payForm = false;   // choose: درخواست کے بعد دوسرا پیکج چننا؛ payForm: «پیسے بھیج دیے» کا خانہ کھلا
   const wantPkg = () => { const w = me().want; return w && w.pkg ? PKGS.find(x => 'ma-' + x[0] === w.pkg) || null : null; };
-  function pkgBoxHtml(msg) {
+  function pkgBoxHtml(msg, rem) {   // rem: یاد دہانی کے پوسٹر میں — صرف پیکج، دعوت کا کارڈ نہیں
+    const inv = rem ? '' : INV.card();
     if (me().out) return `<div class="maPkg"><div class="h">📲 آپ کا اکاؤنٹ نئے موبائل پر چل رہا ہے</div><div class="n">ایک پیکج ایک ہی موبائل پر چلتا ہے۔ اس موبائل کا ریکارڈ محفوظ ہے۔</div><button type="button" class="maa-b ok" data-ma="mv">🔄 اسی موبائل پر واپس لائیں</button></div>`;
     const w = wantPkg();
-    if (w && !choose) return payBoxHtml(w, msg) + INV.card();
+    if (w && !choose) return payBoxHtml(w, msg) + inv;
     return `<div class="maPkg"><div class="h">📩 پیکج منگوائیں</div>
       <div class="g4">${PKGS.map(x => `<button type="button" data-pk="${x[0]}" class="${selPkg === x[0] ? 'on' : ''}">${x[1]}<b>${rs(x[2])}</b></button>`).join('')}</div>
       <button type="button" class="maa-b ok" data-ma="want">✅ یہ پیکج منگوائیں</button>
-      <div class="n">${msg || 'درخواست بھیجتے ہی رقم بھیجنے کا اکاؤنٹ نمبر یہیں آ جائے گا۔ منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا، کوئی کوڈ نہیں۔'}</div></div>${INV.card()}`;
+      <div class="n">${msg || 'درخواست بھیجتے ہی رقم بھیجنے کا اکاؤنٹ نمبر یہیں آ جائے گا۔ منظوری ہوتے ہی یہ فون خود چالو ہو جائے گا، کوئی کوڈ نہیں۔'}</div></div>${inv}`;
   }
   /* 💰 MA#192 (مالک کا حکم، 24 دسمبر 2026): درخواست کے بعد حالت + اکاؤنٹ نمبر (سرور سے، `McsStats.PAY`) + اختیاری «پیسے بھیج دیے»۔ سلپ لازمی نہیں — دوبارہ نہ مانگیں */
   const PAYF = `<label class="maa-l"><span>جس نام سے رقم بھیجی (اختیاری)</span><input class="maa-in" id="mpN" maxlength="40" autocomplete="off"></label>
@@ -583,6 +589,34 @@
     if (['maDue', 'maThx', 'maCele', 'maWel', 'licOv'].some(i => document.getElementById(i))) return;
     m.dueDay = day; saveMe(m); showDue();
   }
+  /* 🔔 MA#208 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027 — نمونہ سبزی منڈی SM#427 / SM#428، سب ایپس میں ایک جیسی): «نئے پیکج کی یاد دہانی» کا ایک ہی پوسٹر۔
+     خود: 7 دن رہ جائیں تو اس پیکج میں ایک بار، 3 دن یا کم پر روز ایک بار؛ ہیلپ ڈیسک سے بھیجیں (سرور `rem`) تو کسی بھی دن۔ اندر پیکج کی وہی فہرست (pkgBoxHtml)، درخواست اسی راستے سے۔ آخری دن کی لال پٹی: lastday.js */
+  function showRem() {
+    const s = window.MA_LIC.status(), n = s.mode === 'paid' || s.mode === 'trial' ? s.left : 0, what = s.mode === 'trial' ? 'مفت ٹرائل' : 'پیکج', nm = prof().name, br = (window.MA_BRAND && window.MA_BRAND.get().name) || '';
+    choose = payForm = false;
+    over('maRem', `<div class="maPkg maPay"><img src="icons/app-badge.png" alt="" width="62" height="62" style="display:block;margin:2px auto 0;border-radius:14px">
+      <div class="h" style="font-size:22px">🔔 نئے پیکج کی یاد دہانی</div>
+      <div><div style="font-size:21px;line-height:2;color:#fff">محترم ${esc(nm)}${/صاحب|جناب/.test(nm) ? '' : ' صاحب'}</div>${br ? `<div class="n big">${esc(br)}</div>` : ''}</div>
+      <div class="rd${n <= 3 ? ' r' : ''}" id="maRemDays">آپ کا ${what} ${n < 1 ? 'ختم ہو چکا ہے' : n === 1 ? 'آج ختم ہو رہا ہے' : n === 2 ? 'کل ختم ہو رہا ہے' : `ختم ہونے میں <bdi>${n}</bdi> دن باقی`}</div>
+      ${s.exp ? `<div class="n big">آخری تاریخ: <b dir="ltr">${dmy(s.exp)}</b></div>` : ''}
+      <div class="n big">آپ کا کام نہ رکے، اس لیے نیچے سے اپنا پیکج چنیں اور درخواست بھیج دیں۔</div>
+      ${n > 1 && s.mode === 'paid' ? '<div class="rk">🎁 بے فکر رہیں: آپ کے باقی دن ضائع نہیں ہوں گے، نئے پیکج میں جمع ہو جائیں گے۔</div>' : ''}
+      <div id="maPkgSlot"></div><button type="button" class="maa-lk" data-ma="remclose">بعد میں</button></div>`);
+    drawPkg(document.getElementById('maRem')); syncWant().catch(() => {});
+  }
+  function remTick() {
+    const m = me(), L = window.MA_LIC, on = i => !!document.getElementById(i);
+    if (!m.id || m.out || !prof() || !L || sget(SK) !== '1' || document.visibilityState !== 'visible' || ['maRem', 'maDue', 'maThx', 'maCele', 'maWel', 'maAccOv', 'maDriveGate'].some(on)) return;
+    const s = L.status(), day = iso(new Date());
+    if (m.rem) {   // ہیلپ ڈیسک سے آئی: «پیکج ختم» والے صفحے پر بھی
+      if (on('licOv') && s.mode !== 'expired' && !s.trialUsed) return;
+      const at = m.rem; m.remAt = at; delete m.rem; saveMe(m); if (!m.want || !m.want.paid) showRem();
+      post('/aioid', { op: 'remseen', id: m.id, dev: m.dev, at }).catch(() => {}); return;
+    }
+    if (on('licOv') || s.mode !== 'paid' || s.left > 7 || (m.want && m.want.paid)) return;
+    if (s.left > 3) { if (m.rem7 === s.exp) return; m.rem7 = s.exp; } else { if (m.remDay === day) return; m.remDay = day; }
+    saveMe(m); showRem();
+  }
   function payBoxHtml(x, msg) {
     const w = me().want, p = w.pay, paid = w.paid;
     return `<div class="maPkg maPay"><div class="h">📦 ${x[1]} — <bdi>${rs(x[2])}</bdi></div>
@@ -593,7 +627,7 @@
       ${msg ? `<div class="n big">${msg}</div>` : ''}
       <button type="button" class="maa-lk" data-ma="other">دوسرا پیکج چنیں</button></div>`;
   }
-  const drawPkg = (root, t) => { const box = root && root.querySelector('#maPkgSlot'); if (box) { box.innerHTML = pkgBoxHtml(t); wire(root); } };
+  const drawPkg = (root, t) => { const box = root && root.querySelector('#maPkgSlot'); if (box) { box.innerHTML = pkgBoxHtml(t, root.id === 'maRem'); wire(root); } };
   async function sendWant(root) {
     const m = me(), draw = t => drawPkg(root, t);
     if (!m.id || !m.dev) { draw('📶 ابھی آپ کی MA ID نہیں بنی — انٹرنیٹ چالو کر کے ID کی پٹی پر «🔄» دبائیں، پھر دوبارہ'); return; }
@@ -621,7 +655,7 @@
     const m = me(); if (!m.want || !m.id) return;
     const r = await post('/aioid', { op: 'wantst', id: m.id, dev: m.dev }); if (!r || !r.ok) return;
     const was = JSON.stringify(m.want); setWant(r);
-    const g = document.getElementById('licOv'); if (g && !choose && !payForm && JSON.stringify(me().want) !== was) drawPkg(g);
+    const g = document.getElementById('maRem') || document.getElementById('licOv'); if (g && !choose && !payForm && JSON.stringify(me().want) !== was) drawPkg(g);
   }
   function wire(root) {
     root.querySelectorAll('[data-ma]').forEach(b => {
@@ -640,17 +674,17 @@
         else if (a === 'due') showDue();
         else if (a === 'dueopen') showDue(true);
         else if (a === 'duesend') sendDue();
-        else if (a === 'dueclose' || a === 'thxclose') b.closest('.maOv').remove();
+        else if (a === 'dueclose' || a === 'thxclose' || a === 'remclose') b.closest('.maOv').remove();
         else if (a === 'paycopy') { const n = b.dataset.no || '', c = b.closest('.acc').querySelector('button'), ok = () => { c.textContent = '✅ کاپی ہو گیا'; setTimeout(() => { c.textContent = '📋 نمبر کاپی کریں'; }, 1800); }; try { navigator.clipboard.writeText(n).then(ok, () => prompt('Copy', n)); } catch (e) { prompt('Copy', n); } }
       });
     });
-    root.querySelectorAll('[data-pk]').forEach(b => { if (b.__w) return; b.__w = 1; b.addEventListener('click', ev => { ev.stopPropagation(); selPkg = b.dataset.pk; const box = root.querySelector('#maPkgSlot'); if (box) { box.innerHTML = pkgBoxHtml(); wire(root); } }); });
+    root.querySelectorAll('[data-pk]').forEach(b => { if (b.__w) return; b.__w = 1; b.addEventListener('click', ev => { ev.stopPropagation(); selPkg = b.dataset.pk; drawPkg(root); }); });
   }
   // license.js کی اسکرینوں میں (سبسکرپشن گیٹ) خالی جگہیں بھرنا
   function mount(root) {
     if (!root || !prof()) return;
     const a = root.querySelector('#maIdSlot'); if (a) { a.innerHTML = idCardHtml(false); wire(a); }
-    const b = root.querySelector('#maPkgSlot'); if (b) { b.innerHTML = pkgBoxHtml(); wire(root); }
+    drawPkg(root);
   }
   // ہوم پر ID کی پٹی (licSlot میں)
   function paintHome() {
@@ -676,7 +710,7 @@
     else if (me().mv) mvWait();
     paintAll();
     setTimeout(() => { reg(); check(true); paintAll(); }, 2500);
-    setInterval(() => { reg(); check(false); paintAll(); }, 30e3); setInterval(dueTick, 4e3);   // گیٹ / مبارکباد بند ہوتے ہی یاد دہانی
+    setInterval(() => { reg(); check(false); paintAll(); }, 30e3); setInterval(() => { dueTick(); remTick(); }, 4e3);   // گیٹ / مبارکباد بند ہوتے ہی یاد دہانی
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg(); check(false); paintAll(); } });
     window.addEventListener('online', () => { reg(); check(true); });
   }

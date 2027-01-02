@@ -9,7 +9,7 @@
 
 <meta charset="utf-8">
 <script>/* 🏠 MA#176 الگ گھر (PBT-PLAN کام 7): نیا پتہ https://pbt-maktaba.pages.dev/ — پل home.js میں؛ صرف maktaba-aziz-* + jsm_* + اکاؤنٹ (maAcc* / maIdV1 — MA#176) اور اپنی IndexedDB */window.PBT_HOME_CFG={app:'MA',name:'میرا مکتبہ',host:'pbt-maktaba.pages.dev',old:'https://pbtcodelabs-pbt.github.io/MA/',path:/^\/MA(\/|$)/i,tag:'maktaba-aziz-home',own:function(k){return k.indexOf('maktaba-aziz-')===0||k.indexOf('jsm_')===0||k.indexOf('maAcc')===0||k==='maIdV1'||k==='pbt_upd_owner';},must:['maAccV1','maIdV1'],dbs:['maktaba-aziz-img','maktaba-aziz-safe'],optDbs:['maktaba-aziz-safe'],driveOk:false,count:function(ls){try{var d=JSON.parse(ls['maktaba-aziz-data-v1']||'null');return d&&d.books?d.books.length+' کتابیں':'';}catch(e){return '';}}};</script>
-<script src="../home.js?v=MA207"></script>
+<script src="../home.js?v=MA208"></script>
 <script>
 // سبسکرپشن یا فری ٹرائل کے بغیر ڈائری نہیں کھلتی — سبسکرپشن اسکرین پر بھیج دیں
 (function () {
@@ -132,37 +132,9 @@
     direction: rtl;
   }
 
-  /* ===== LOCK SCREEN ===== */
-  #lockScreen {
-    position: fixed; inset: 0;
-    background: linear-gradient(135deg, #0a2e12 0%, #1a5c2a 50%, #0a2e12 100%);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    z-index: 9999;
-    gap: 20px;
-  }
 
-  .lock-title {
-    color: var(--gold);
-    font-size: 2rem;
-    font-weight: 700;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-    text-align: center;
-    font-family: 'Thuluth Bold', 'Aref Ruqaa', serif;
-    line-height: 1.6;
-  }
 
-  .lock-sub {
-    color: #acd5b0;
-    font-size: 1.1rem;
-    text-align: center;
-  }
 
-  .lock-icon {
-    font-size: 3.5rem;
-    filter: drop-shadow(0 0 12px var(--gold));
-    animation: pulse 2s infinite;
-  }
 
   @keyframes pulse {
     0%,100% { transform: scale(1); }
@@ -171,13 +143,6 @@
 
 
 
-  .lock-set-link {
-    color: var(--gold-light);
-    font-size: 0.85rem;
-    cursor: pointer;
-    text-decoration: underline;
-    margin-top: 4px;
-  }
 
   /* ===== MAIN DIARY ===== */
   .diary-wrapper {
@@ -243,78 +208,11 @@
     background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   }
 
-  .owner-name {
-    font-size: 2.3rem;
-    font-weight: 700;
-    color: var(--gold);
-    text-align: center;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 20px rgba(201,168,76,0.3);
-    letter-spacing: 1px;
-    position: relative;
-    font-family: 'Thuluth Bold', 'Aref Ruqaa', serif;
-    line-height: 1.6;
-  }
 
-  .diary-tagline {
-    text-align: center;
-    color: #c8e6c9;
-    font-size: 1rem;
-    margin-top: 6px;
-    position: relative;
-    font-family: 'JNN', 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif;
-    font-style: italic;
-  }
 
-  .header-ornament {
-    text-align: center;
-    color: var(--gold);
-    font-size: 1.6rem;
-    margin-top: 4px;
-    position: relative;
-    opacity: 1;
-  }
 
-  /* 3D Box for owner name */
-  .owner-name-box {
-    background: linear-gradient(135deg, #1a0a00 0%, #4a1500 40%, #2a0800 100%);
-    border: 2.5px solid var(--gold);
-    border-radius: 12px;
-    padding: 6px 10px 4px;
-    margin: 0 0 5px 0;
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,215,100,0.15), 0 0 20px rgba(201,168,76,0.2);
-  }
 
-  /* 3D Box for tagline */
-  .diary-tagline-box {
-    background: linear-gradient(135deg, #0a1a3a 0%, #1a2e6a 50%, #0a1a3a 100%);
-    border: 2px solid #6a9fd8;
-    border-radius: 10px;
-    padding: 5px 10px 3px;
-    margin: 0 0 5px 0;
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
-    box-shadow: 0 3px 12px rgba(0,0,50,0.5), inset 0 1px 0 rgba(100,180,255,0.15);
-  }
 
-  /* 3D Box for bismillah */
-  .bismillah-box {
-    background: linear-gradient(135deg, #001a10 0%, #003820 50%, #001a10 100%);
-    border: 2px solid #4caf50;
-    border-radius: 10px;
-    padding: 4px 10px 2px;
-    margin: 0;
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
-    box-shadow: 0 3px 12px rgba(0,60,20,0.5), inset 0 1px 0 rgba(100,255,150,0.1);
-  }
 
   /* 3D button feel for all buttons */
   .tool-btn {
@@ -384,15 +282,6 @@
     box-shadow: 0 0 0 3px rgba(26,92,42,0.12);
   }
 
-  .search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--green-mid);
-    font-size: 1.1rem;
-    pointer-events: none;
-  }
 
   .search-suggestions {
     position: absolute;
@@ -459,36 +348,9 @@
   .cat-pill:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
   .cat-pill.active { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
 
-  /* ===== TOOLBAR ===== */
-  .toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 3px 12px;
-    background: #fff;
-    border-bottom: 2px solid var(--green-pale);
-    flex-shrink: 0;
-  }
 
-  .font-select-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
 
-  .font-select-label {
-    font-size: 0.8rem;
-    color: var(--green);
-    font-weight: 700;
-    flex-shrink: 0;
-  }
 
-  .toolbar-btn-row {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
 
   .tool-btn {
     background: linear-gradient(135deg, var(--green-pale), #d4edda);
@@ -554,33 +416,9 @@
     line-height: 2;
   }
 
-  /* ===== ENTRY CARD ===== */
-  .entry-card {
-    background: linear-gradient(135deg, #fff 0%, #fffef5 100%);
-    border-radius: 12px;
-    border: 1.5px solid var(--gold-light);
-    margin-bottom: 10px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-    transition: box-shadow 0.2s;
-    position: relative;
-  }
 
-  .entry-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
 
-  .entry-card.selected {
-    border-color: var(--green);
-    box-shadow: 0 0 0 2px var(--green), 0 4px 12px rgba(26,92,42,0.15);
-  }
 
-  .entry-card-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px 6px;
-    background: linear-gradient(90deg, var(--green-pale), #fff);
-    border-bottom: 1px solid #e8f5e9;
-  }
 
   .entry-select-cb {
     width: 18px; height: 18px;
@@ -589,33 +427,9 @@
     flex-shrink: 0;
   }
 
-  .entry-cat-badge {
-    border-radius: 12px;
-    padding: 2px 10px;
-    font-size: 0.72rem;
-    color: #fff;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
 
-  .entry-title-display {
-    flex: 1;
-    font-weight: 700;
-    color: var(--green);
-    font-size: 0.9rem;
-  }
 
-  .entry-date {
-    font-size: 0.72rem;
-    color: #888;
-    flex-shrink: 0;
-  }
 
-  .entry-actions {
-    display: flex;
-    gap: 4px;
-    flex-shrink: 0;
-  }
 
   .icon-btn {
     background: none;
@@ -642,55 +456,9 @@
     transition: font-size 0.2s ease;
   }
 
-  /* Font size control bar */
-  .font-size-bar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    padding: 4px 10px 2px;
-    background: linear-gradient(90deg, #f0faf2, #fffef8);
-    border-bottom: 1px solid var(--gold-light);
-    flex-shrink: 0;
-    direction: ltr;
-  }
 
-  .font-size-label {
-    font-family: 'JNN', 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif;
-    font-size: 0.72rem;
-    color: var(--green);
-    direction: rtl;
-    white-space: nowrap;
-    font-weight: 600;
-  }
 
-  .fs-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 2px solid var(--green-light);
-    border-bottom: 3px solid var(--green);
-    background: linear-gradient(180deg, #e8f5e9, #c8e6c9);
-    color: var(--green);
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.7);
-    transition: all 0.15s;
-    position: relative;
-    top: 0;
-    flex-shrink: 0;
-    line-height: 1;
-  }
 
-  .fs-btn:active {
-    top: 2px;
-    border-bottom-width: 1px;
-    box-shadow: 0 0 3px rgba(0,0,0,0.1);
-  }
 
   .fs-display {
     min-width: 36px;
@@ -717,30 +485,8 @@
   .font-mirza { font-family: 'Mirza', cursive, serif; }
   .font-aref { font-family: 'Aref Ruqaa', serif; }
 
-  .entry-attachments {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 6px 14px 10px;
-  }
 
-  .attach-thumb {
-    width: 50px; height: 50px;
-    border-radius: 6px;
-    object-fit: cover;
-    border: 2px solid var(--gold-light);
-    cursor: pointer;
-  }
 
-  .file-tag {
-    background: var(--green-pale);
-    border: 1px solid var(--green-light);
-    border-radius: 14px;
-    padding: 3px 10px;
-    font-size: 0.72rem;
-    color: var(--green);
-    cursor: pointer;
-  }
 
   /* ===== COMPOSE AREA ===== */
   .compose-area {
@@ -751,13 +497,6 @@
     overflow: visible;
   }
 
-  .compose-row1 {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 5px;
-    flex-wrap: nowrap;
-    align-items: center;
-  }
 
   .compose-input {
     flex: 1;
@@ -788,20 +527,6 @@
     direction: rtl;
   }
 
-  .font-select {
-    padding: 6px 28px 6px 12px;
-    border: 1.5px solid var(--green-light);
-    border-radius: 8px;
-    font-family: 'JNN', 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif;
-    font-size: 0.85rem;
-    outline: none;
-    background: linear-gradient(135deg, #fffef8, #f0faf2);
-    color: var(--green);
-    cursor: pointer;
-    direction: rtl;
-    font-weight: 600;
-    flex: 1 1 100%;
-  }
 
   .compose-textarea {
     width: 100%;
@@ -820,85 +545,12 @@
 
   .compose-textarea:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(26,92,42,0.12); }
 
-  .compose-actions {
-    display: flex;
-    gap: 6px;
-    margin-top: 5px;
-    flex-wrap: nowrap;
-    align-items: center;
-    overflow-x: auto;
-  }
 
-  .attach-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-size: 0.82rem;
-    font-family: inherit;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-    font-weight: 600;
-  }
 
-  .attach-btn.file-btn {
-    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
-    color: #e65100;
-    border: 1.5px solid #ffb74d;
-    box-shadow: 0 2px 6px rgba(230,81,0,0.15);
-  }
 
-  .attach-btn.file-btn:hover {
-    background: #e65100;
-    color: #fff;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(230,81,0,0.3);
-  }
 
-  .attach-btn.img-btn {
-    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-    color: var(--green);
-    border: 1.5px solid var(--green-light);
-    box-shadow: 0 2px 6px rgba(26,92,42,0.15);
-  }
 
-  .attach-btn.img-btn:hover {
-    background: var(--green);
-    color: #fff;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(26,92,42,0.3);
-  }
 
-  .save-btn {
-    margin-right: auto;
-    background: linear-gradient(180deg, #e8c97a 0%, var(--gold-dark) 100%);
-    color: #1a1a1a;
-    border: 1px solid var(--gold-dark);
-    border-bottom: 4px solid #7a5a10;
-    border-radius: 22px;
-    padding: 8px 24px;
-    font-size: 0.9rem;
-    font-family: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.5);
-    transition: all 0.15s;
-    position: relative;
-    top: 0;
-  }
-  .save-btn:hover { 
-    background: linear-gradient(180deg, var(--gold) 0%, #8a6010 100%);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    top: 2px;
-    border-bottom-width: 2px;
-  }
-  .save-btn:active {
-    top: 4px;
-    border-bottom-width: 1px;
-    box-shadow: 0 0 4px rgba(0,0,0,0.15);
-  }
 
   .preview-attach {
     display: flex;
@@ -907,30 +559,8 @@
     margin-top: 6px;
   }
 
-  .preview-thumb {
-    width: 44px; height: 44px;
-    border-radius: 6px;
-    object-fit: cover;
-    border: 2px solid var(--gold);
-  }
 
-  .preview-file {
-    background: var(--green-pale);
-    border: 1px solid var(--green-light);
-    border-radius: 14px;
-    padding: 4px 10px;
-    font-size: 0.75rem;
-    color: var(--green);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
 
-  .preview-file span.rm {
-    cursor: pointer;
-    color: #c62828;
-    font-weight: 700;
-  }
 
   /* ===== MODALS ===== */
   .modal-overlay {
@@ -1076,40 +706,7 @@
     font-size: 0.75rem;
   }
 
-  .footer-icon-btns {
-    display: flex;
-    gap: 6px;
-  }
 
-  .footer-icon-btn {
-    background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%);
-    border: 1px solid var(--gold-light);
-    border-bottom: 3px solid rgba(0,0,0,0.3);
-    border-radius: 8px;
-    padding: 5px 10px;
-    color: var(--gold);
-    font-size: 0.8rem;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15);
-    position: relative;
-    top: 0;
-  }
-  .footer-icon-btn:hover { 
-    background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%);
-    color: #1a1a1a;
-    top: 1px;
-    border-bottom-width: 2px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
-  }
-  .footer-icon-btn:active {
-    top: 3px;
-    border-bottom-width: 1px;
-  }
 
   /* Toast */
   .toast {
@@ -1174,39 +771,7 @@
     direction: ltr;
   }
 
-  .fs-size-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 2px solid rgba(201,168,76,0.6);
-    border-bottom: 3px solid rgba(201,168,76,0.9);
-    background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
-    color: var(--gold-light);
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    transition: all 0.15s;
-    position: relative;
-    top: 0;
-  }
-  .fs-size-btn:active { top: 2px; border-bottom-width: 1px; }
 
-  .fs-size-display {
-    min-width: 40px;
-    text-align: center;
-    font-size: 0.75rem;
-    color: var(--gold);
-    font-weight: 700;
-    background: rgba(0,0,0,0.25);
-    border: 1px solid rgba(201,168,76,0.3);
-    border-radius: 8px;
-    padding: 3px 6px;
-    font-family: monospace;
-  }
 
   .fs-close-btn {
     width: 34px;
@@ -1277,11 +842,8 @@
   #fileInput, #imgInput { display: none; }
 
   @media (max-width: 500px) {
-    .owner-name { font-size: 1.7rem; }
     .entries-area { padding-right: 16px; }
     .cat-tabs { display: none; }
-    .font-select { font-size: 0.75rem; padding: 5px 8px; }
-    .toolbar { gap: 5px; }
     .tool-btn { font-size: 0.75rem; padding: 5px 9px; }
     body { padding: 0; }
     .diary-wrapper {
@@ -1292,14 +854,11 @@
       border-radius: 0;
       box-shadow: none;
     }
-  }
-.attach-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid var(--gold); transition: transform 0.2s; margin: 2px; } .attach-thumb:hover { transform: scale(1.05); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  } 
 
   body { font-weight: 500; }
-  .tool-btn, .footer-icon-btn, .cat-pill, .fs-btn, .share-via-btn { font-weight: 600 !important; }
+  .tool-btn, .cat-pill, .share-via-btn { font-weight: 600 !important; }
   .compose-input, .cat-select, .compose-textarea { font-weight: 500; border-width: 2px !important; }
-  .entry-title-display { font-weight: 700; }
-  .entry-date { font-weight: 600; }
 
 
   /* Floating Action Button */
@@ -1343,7 +902,7 @@
 
   /* Interface Font Clarity */
   body { font-weight: 500; }
-  .tool-btn, .footer-icon-btn, .cat-pill, .fs-btn, .share-via-btn, .fab { font-weight: 700 !important; }
+  .tool-btn, .cat-pill, .share-via-btn, .fab { font-weight: 700 !important; }
 
   .fab-plus {
     position: relative;
@@ -1364,12 +923,7 @@
     left: 50%; top: 0; height: 100%; width: 5px; transform: translateX(-50%);
   }
   .compose-input, .cat-select, .compose-textarea { font-weight: 500; border: 2px solid #3a9148 !important; border-radius: 10px !important; }
-  .entry-title-display { font-weight: 700; color: #1a5c2a; }
-  .entry-date { font-weight: 600; color: #666; }
 
-  /* Bismillah Centering */
-  .bismillah-box { display: flex; align-items: center; justify-content: center; height: 60px; }
-  .header-ornament { font-size: 1.8rem !important; color: #a5ffb8; margin: 0; }
 
   /* Floating Action Button */
   .fab {
@@ -1394,9 +948,6 @@
   }
   .fab:active { transform: scale(0.9); }
 
-  /* Image Thumbnails in Feed */
-  .attach-thumb { width: 65px; height: 65px; object-fit: cover; border-radius: 10px; border: 2px solid var(--gold); margin: 3px; cursor: pointer; transition: transform 0.2s; }
-  .attach-thumb:hover { transform: scale(1.05); }
 
   /* Lightbox */
   #imgLightbox { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; flex-direction:column; align-items:center; justify-content:center; }
@@ -1503,7 +1054,7 @@
     <button type="button" onclick="refreshApp()" title="تازہ کریں" style="background:#111;border:1px solid #444;color:#f5d87a;font-size:0.85rem;border-radius:50%;width:26px;height:26px;cursor:pointer;line-height:1;flex-shrink:0;">🔄</button>
   </div>
   <div style="text-align:center;padding:0 0 4px;background:#0a1a0f;flex-shrink:0;">
-    <span id="appVersionDisplay" style="font-size:0.68rem;font-weight:700;color:#f5d87a;">ورژن: MA#207</span>
+    <span id="appVersionDisplay" style="font-size:0.68rem;font-weight:700;color:#f5d87a;">ورژن: MA#208</span>
   </div>
 
   <!-- TOOLS BAR (always visible, compact) -->
@@ -1781,7 +1332,7 @@
 <script>
 
 // ===== APP VERSION =====
-const APP_VERSION = 'MA#207';
+const APP_VERSION = 'MA#208';
 
 // ===== PWA: SERVICE WORKER REGISTRATION (آف لائن سپورٹ) =====
 if ('serviceWorker' in navigator) {
@@ -1921,7 +1472,6 @@ function loadCustomization() {
   var type = localStorage.getItem('jsm_diary_type') || 'ذاتی ڈائری';
   
   // Update everywhere
-  if (document.getElementById('lockScreenOwnerName')) document.getElementById('lockScreenOwnerName').textContent = name;
   if (document.getElementById('appHeaderName')) document.getElementById('appHeaderName').textContent = name;
   if (document.getElementById('appHeaderType')) document.getElementById('appHeaderType').textContent = type;
   
@@ -2270,16 +1820,6 @@ function applyComposeFont(cls) {
   // Sync highlights across home/compose/reader quick buttons
   updateFontButtonHighlights(cls);
 }
-function composeZoom(dir) {
-  composeFontScale = Math.round((composeFontScale + dir * 0.1) * 100) / 100;
-  if (composeFontScale < 0.6) composeFontScale = 0.6;
-  if (composeFontScale > 2.4) composeFontScale = 2.4;
-  document.getElementById('entryBody').style.setProperty('font-size', composeFontScale + 'rem', 'important');
-  document.getElementById('composeFontPct').textContent = Math.round(composeFontScale * 100) + '%';
-  const slider = document.getElementById('composeFontSlider');
-  if (slider) slider.value = composeFontScale;
-}
-
 function setComposeFontFromSlider(val) {
   let v = parseFloat(val);
   if (v < 0.6) v = 0.6;
@@ -2540,24 +2080,6 @@ function updateCount() {
 }
 
 
-async function smartPaste() {
-  try {
-    const text = await navigator.clipboard.readText();
-    if (!text) return showToast('⚠ کلپ بورڈ خالی ہے');
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const urls = text.match(urlRegex);
-    let cleanText = text;
-    let reference = '';
-    if (urls && urls.length > 0) {
-      reference = urls[0];
-      cleanText = text.replace(urls[0], '').trim();
-    }
-    document.getElementById('entryBody').value = cleanText;
-    if (reference) { document.getElementById('entryRef').value = reference; updateLinkPreview(); }
-    showToast('✅ سمارٹ پیسٹ مکمل');
-  } catch (e) { showToast('⚠ پیسٹ کی اجازت نہیں ملی'); }
-}
-
 async function pasteLink() {
   try {
     const text = await navigator.clipboard.readText();
@@ -2715,21 +2237,7 @@ function renderPreview() {
   const imgs = pendingImages.map((src, i) => `<div style="position:relative;"><img src="${src}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;border:2px solid #ddd;"><span onclick="removeImg(${i})" style="position:absolute;top:-5px;right:-5px;background:#c62828;color:white;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;font-weight:bold;">✕</span></div>`).join("");
   div.innerHTML = imgs;
 }
-function _old_renderPreview() {
-  const div = document.getElementById('previewAttach');
-  const imgs = pendingImages.map((src, i) =>
-    `<img class="preview-thumb" src="${src}"><span style="position:relative;top:-36px;right:-4px;cursor:pointer;color:#c62828;font-weight:700;font-size:0.75rem" onclick="removeImg(${i})">✕</span>`
-  ).join('');
-  const files = pendingFiles.map((f, i) =>
-    `<div class="preview-file">📎 ${f.name} <span class="rm" onclick="removeFile(${i})">✕</span></div>`
-  ).join('');
-  div.innerHTML = imgs + files;
-}
-
 function removeImg(i) { pendingImages.splice(i, 1); renderPreview(); }
-function removeFile(i) { pendingFiles.splice(i, 1); renderPreview(); }
-
-
 function openImg(src) {
   state.currentImg = src;
   document.getElementById('lightboxImg').src = src;
@@ -2903,20 +2411,6 @@ function showDriveToast(msg) {
   setTimeout(() => overlay.classList.remove('show'), 5000);
 }
 
-function checkBackupReminder() {
-  const last = parseInt(localStorage.getItem('jsm_last_backup') || '0');
-  const now = Date.now();
-  const hoursSince = (now - last) / (1000 * 60 * 60);
-  // Remind if never backed up OR more than 12 hours ago
-  if (hoursSince > 12 || last === 0) {
-    setTimeout(() => {
-      showDriveReminderPopup();
-    }, 2000);
-  }
-  // Schedule reminders at 8am, 12pm, 8pm
-  scheduleReminders();
-}
-
 function showDriveReminderPopup() {
   const overlay = document.getElementById('driveReminderOverlay');
   document.getElementById('driveReminderMsg').textContent = '☁ ڈائری کا بیک اپ گوگل ڈرائیو میں محفوظ کریں';
@@ -2935,21 +2429,6 @@ function scheduleReminders() {
       showDriveReminderPopup();
     }, ms);
   });
-}
-
-function exportDiary() {
-  const lines = state.entries.map(e => {
-    const cat = state.categories.find(c => c.id === e.catId);
-    return `=== ${e.date} | ${cat ? cat.name : ''} ===\n${e.title ? e.title + '\n' : ''}${e.body}\n`;
-  }).join('\n');
-  const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'diary_export.txt';
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('⬇ ڈائری برآمد ہو گئی');
 }
 
 // ===== FULLSCREEN READER =====
@@ -3257,172 +2736,6 @@ function diaryMakePdf(jpgs, w, h) {
 }
 
 // ===== PDF DOWNLOAD =====
-function downloadAsPDF() {
-  const e = state.entries.find(x => x.id === currentFsEntryId);
-  if (!e) { showToast('⚠ اندراج نہیں ملا'); return; }
-  
-  try {
-    // Use html2pdf library if available, otherwise use canvas-based approach
-    const element = document.getElementById('fsReaderBody');
-    if (!element) return;
-    
-    // Create a simple PDF using canvas
-    const canvas = document.createElement('canvas');
-    const W = 800, PAD = 40;
-    const ctx = canvas.getContext('2d');
-    
-    // Set canvas size
-    canvas.width = W;
-    canvas.height = 1200;
-    
-    // Background
-    ctx.fillStyle = '#fffef8';
-    ctx.fillRect(0, 0, W, canvas.height);
-    
-    // Header
-    ctx.fillStyle = '#1a5c2a';
-    ctx.fillRect(0, 0, W, 80);
-    ctx.fillStyle = '#f5d87a';
-    ctx.font = 'bold 28px JNN, Noto Nastaliq Urdu, serif';
-    ctx.textAlign = 'center';
-    ctx.direction = 'rtl';
-    ctx.fillText((localStorage.getItem('jsm_diary_owner_name') || 'ڈائری'), W/2, 50);
-    
-    // Title
-    let y = 120;
-    if (e.title) {
-      ctx.fillStyle = '#1a5c2a';
-      ctx.font = 'bold 24px JNN, Noto Nastaliq Urdu, serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(e.title, W - PAD, y);
-      y += 50;
-    }
-    
-    // Date
-    ctx.fillStyle = '#666';
-    ctx.font = '14px monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText('تاریخ: ' + e.date, W - PAD, y);
-    y += 40;
-    
-    // Body text
-    ctx.fillStyle = '#333';
-    ctx.font = '16px JNN, Noto Nastaliq Urdu, serif';
-    ctx.textAlign = 'right';
-    ctx.direction = 'rtl';
-    
-    const lineH = 28;
-    const maxW = W - PAD * 2;
-    const lines = e.body.split('\n');
-    
-    for (const line of lines) {
-      let words = line.split(' ');
-      let cur = '';
-      for (const w of words) {
-        const test = cur ? w + ' ' + cur : w;
-        if (ctx.measureText(test).width > maxW && cur) {
-          ctx.fillText(cur, W - PAD, y);
-          y += lineH;
-          cur = w;
-        } else { cur = test; }
-      }
-      if (cur) { ctx.fillText(cur, W - PAD, y); y += lineH; }
-    }
-    
-    // Convert to blob and download
-    canvas.toBlob((blob) => {
-      if (!blob) { showToast('⚠ PDF نہیں بن سکی'); return; }
-      
-      // Create download link
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'diary_' + e.id + '.png';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('✅ تصویر ڈاؤن لوڈ ہو گئی');
-    }, 'image/png');
-  } catch(err) {
-    console.error(err);
-    showToast('⚠ PDF بنانے میں مسئلہ');
-  }
-}
-
-function downloadAsImage() {
-  const e = state.entries.find(x => x.id === currentFsEntryId);
-  if (!e) { showToast('⚠ اندراج نہیں ملا'); return; }
-  
-  try {
-    const canvas = document.createElement('canvas');
-    const W = 600, PAD = 30;
-    const ctx = canvas.getContext('2d');
-    
-    canvas.width = W;
-    canvas.height = 800;
-    
-    // Background
-    ctx.fillStyle = '#fffef8';
-    ctx.fillRect(0, 0, W, canvas.height);
-    
-    // Header
-    ctx.fillStyle = '#1a5c2a';
-    ctx.fillRect(0, 0, W, 60);
-    ctx.fillStyle = '#f5d87a';
-    ctx.font = 'bold 20px JNN, Noto Nastaliq Urdu, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('📔 ڈائری', W/2, 40);
-    
-    // Title
-    let y = 90;
-    if (e.title) {
-      ctx.fillStyle = '#1a5c2a';
-      ctx.font = 'bold 18px JNN, Noto Nastaliq Urdu, serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(e.title, W - PAD, y);
-      y += 40;
-    }
-    
-    // Body
-    ctx.fillStyle = '#333';
-    ctx.font = '14px JNN, Noto Nastaliq Urdu, serif';
-    ctx.textAlign = 'right';
-    ctx.direction = 'rtl';
-    
-    const lineH = 22;
-    const maxW = W - PAD * 2;
-    const lines = e.body.substring(0, 200).split('\n');
-    
-    for (const line of lines) {
-      if (y > canvas.height - 40) break;
-      let words = line.split(' ');
-      let cur = '';
-      for (const w of words) {
-        const test = cur ? w + ' ' + cur : w;
-        if (ctx.measureText(test).width > maxW && cur) {
-          ctx.fillText(cur, W - PAD, y);
-          y += lineH;
-          cur = w;
-        } else { cur = test; }
-      }
-      if (cur) { ctx.fillText(cur, W - PAD, y); y += lineH; }
-    }
-    
-    canvas.toBlob((blob) => {
-      if (!blob) { showToast('⚠ تصویر نہیں بن سکی'); return; }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'diary_' + e.id + '.png';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('✅ تصویر ڈاؤن لوڈ ہو گئی');
-    }, 'image/png');
-  } catch(err) {
-    console.error(err);
-    showToast('⚠ تصویر بنانے میں مسئلہ');
-  }
-}
-
 function _downloadImg(blob, canvas) {
   // Show the generated image in a preview overlay for the user to long-press save/share
   let ov = document.getElementById('shareImgPreview');
@@ -3530,13 +2843,6 @@ function applyFsZoom() {
   updateFsSizeDisplay();
 }
 
-function fsChangeSize(dir) {
-  const newSize = Math.round((fsFontSize + dir * 0.1) * 100) / 100;
-  if (newSize < 0.6 || newSize > 2.0) return;
-  fsFontSize = newSize;
-  applyFsZoom();
-}
-
 function setFsSizeFromSlider(val) {
   let v = parseFloat(val);
   if (v < 0.6) v = 0.6;
@@ -3562,7 +2868,6 @@ document.addEventListener('fullscreenchange', () => {
 
 // ===== FULL-PAGE ZOOM CONTROL =====
 let currentFontSize = parseFloat(localStorage.getItem('jsm_font_size') || '1');
-const FONT_STEP = 0.1;
 const FONT_MIN = 0.6;
 const FONT_MAX = 2.0;
 
@@ -3586,17 +2891,6 @@ function applyFontSize() {
   const slider = document.getElementById('fsSlider');
   if (slider) slider.value = currentFontSize;
   localStorage.setItem('jsm_font_size', currentFontSize.toString());
-}
-
-function changeFontSize(dir) {
-  const newSize = Math.round((currentFontSize + dir * FONT_STEP) * 100) / 100;
-  if (newSize < FONT_MIN || newSize > FONT_MAX) {
-    showToast(dir > 0 ? '⚠ زیادہ سے زیادہ سائز' : '⚠ کم سے کم سائز');
-    return;
-  }
-  currentFontSize = newSize;
-  applyFontSize();
-  showToast(dir > 0 ? '🔠 صفحہ بڑا ہو گیا' : '🔡 صفحہ چھوٹا ہو گیا');
 }
 
 function setFontSizeFromSlider(val) {
@@ -3670,11 +2964,6 @@ window.onload = function() {
 };
 
 // Called after successful login
-const _origInit = typeof init === 'function' ? init : null;
-function initWithReminder() {
-  if (_origInit) _origInit();
-  checkBackupReminder();
-}
-</script><script src="../safe.js?v=MA207"></script><script src="../srvbk.js?v=MA207"></script><script src="../guard.js?v=MA207"></script><script src="../update.js?v=MA207"></script>
+</script><script src="../safe.js?v=MA208"></script><script src="../srvbk.js?v=MA208"></script><script src="../guard.js?v=MA208"></script><script src="../update.js?v=MA208"></script>
 </body>
 </html>

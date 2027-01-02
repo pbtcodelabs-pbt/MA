@@ -59,8 +59,6 @@ button,input{font:inherit;color:inherit}
   font-family:var(--f-title);font-weight:400;color:var(--accent);
   font-size:clamp(44px,8.5vw,84px);line-height:1.9;margin:0;
 }
-.ornament{display:flex;align-items:center;gap:10px;color:var(--gilt);width:min(380px,90%);margin-top:-6px}
-.ornament::before,.ornament::after{content:"";height:1px;flex:1;background:linear-gradient(to left,transparent,var(--gilt),transparent)}
 .sub{font-size:clamp(22px,3.4vw,28px);margin:0;color:var(--fg);line-height:2}
 .inst{font-size:clamp(17px,2.6vw,21px);margin:0;color:var(--muted);line-height:1.8}
 
@@ -69,10 +67,6 @@ button,input{font:inherit;color:inherit}
   display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;
   background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px;
 }
-.summary .facts{display:flex;flex-wrap:wrap;gap:6px 26px}
-.fact{display:flex;align-items:baseline;gap:10px}
-.fact b{font-size:28px;color:var(--accent);font-weight:400}
-.fact span{color:var(--muted);font-size:17px}
 
 /* ---------- عام بٹن ---------- */
 .btn{
@@ -151,20 +145,8 @@ main{min-width:0;display:grid;gap:16px}
 
 /* فارم */
 form.add{display:grid;gap:14px;max-width:620px}
-.field{display:grid;gap:2px}
-.field label{font-size:17px;color:var(--muted)}
-.field input{
-  background:var(--bg);border:1px solid var(--line);border-radius:8px;
-  padding:4px 14px;min-height:50px;font-size:20px;line-height:1.9;width:100%;
-}
-.field input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:480px){.row2{grid-template-columns:1fr}}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .err{color:var(--danger);font-size:16px;min-height:1em;margin:0}
-
-/* انڈیکس */
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .search{
   background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;
   font-size:18px;width:min(340px,100%);
@@ -188,8 +170,6 @@ tfoot td{background:var(--soft);border-bottom:0;color:var(--fg)}
 }
 .iconbtn:hover{border-color:var(--line);color:var(--accent)}
 .iconbtn.del:hover{color:var(--danger)}
-
-.totals{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:14px}
 
 .empty{
   text-align:center;color:var(--muted);padding:26px 16px;border:1.5px dashed var(--line);border-radius:10px;
@@ -241,22 +221,6 @@ a.btn:not(.ghost):not(.gold){color:#fff}
 .bar .badge{min-width:28px;height:26px;font-size:15px}
 .bar a.on .badge.zero{background:var(--card)}
 
-/* فنون کے کارڈ */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding-top:6px}
-@media (max-width:480px){.cards{grid-template-columns:1fr 1fr;gap:14px}}
-.fan-card{
-  position:relative;display:grid;justify-items:center;align-content:center;gap:2px;
-  background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 10px 10px;
-  text-decoration:none;color:var(--fg);min-height:118px;text-align:center;
-  transition:border-color .15s,background .15s,transform .15s;
-}
-.fan-card:hover{border-color:var(--gilt);background:var(--gilt-soft)}
-.fan-card:active{transform:scale(.98)}
-.fan-card .badge{position:absolute;top:-10px;left:-8px;box-shadow:0 2px 6px rgba(60,50,30,.15)}
-.fc-ico{width:34px;height:34px;color:var(--gilt)}
-.fc-ico svg{width:100%;height:100%}
-.fc-name{font-size:21px;line-height:2}
-
 /* فن کا صفحہ */
 .cat-sum{
   display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;
@@ -265,23 +229,6 @@ a.btn:not(.ghost):not(.gold){color:#fff}
 .cat-sum b{color:var(--accent);font-weight:400;font-size:21px}
 .cat-price{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-inline-start:auto}
 .panel-b > .search{margin-bottom:12px;display:block}
-
-.book-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-@media (max-width:480px){.book-cards{grid-template-columns:1fr}}
-.book-card{
-  position:relative;display:grid;gap:0;align-content:center;
-  background:var(--card);border:1px solid var(--line);border-radius:10px;
-  padding:8px 16px 8px 52px;text-decoration:none;color:var(--fg);min-height:72px;
-  transition:border-color .15s,background .15s;
-}
-.book-card:hover{border-color:var(--accent);background:var(--accent-soft)}
-.bk-no{
-  position:absolute;left:12px;top:50%;transform:translateY(-50%);
-  width:30px;height:30px;border-radius:50%;border:1px solid var(--gilt);color:#7a5f22;
-  display:grid;place-items:center;font-size:15px;padding-top:4px;
-}
-.bk-name{font-size:21px;line-height:2}
-.bk-sub{font-size:15px;color:var(--muted);line-height:1.7}
 
 /* کتاب کی تفصیل */
 .back{text-decoration:none;color:var(--accent);font-size:18px}
@@ -327,14 +274,10 @@ a.btn:not(.ghost):not(.gold){color:#fff}
 
 /* کھلی جگہ تنگ ہونے پر کارڈ ایک کالم */
 @media (max-width:480px){
-  .cards{grid-template-columns:1fr 1fr;gap:12px}
-  .fan-card{min-height:100px;padding:14px 6px 8px}
-  .fc-name{font-size:18px}
   .panel-h{padding:4px 12px}
   .panel-b{padding:12px}
   .panel-h h2{font-size:26px}
   .cat-sum{padding:4px 10px;gap:4px 14px}
-  .book-card{padding:6px 12px 6px 46px}
   .d-row{grid-template-columns:96px minmax(0,1fr);padding:4px 12px}
 }
 
@@ -365,19 +308,10 @@ body.noscroll{overflow:hidden}
 .zoom span{min-width:46px;text-align:center;font-size:14px;color:var(--muted)}
 .sheet-h .x{min-width:44px;height:44px}
 .sheet-b{display:grid;gap:12px;padding:14px}
-.frow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center}
-.frow label{font-size:1.05em;color:var(--fg);line-height:1.7}
-.frow input,.frow select{
-  width:100%;min-height:52px;font-size:1.1em;line-height:1.9;
-  background:var(--bg);color:var(--fg);border:1.5px solid var(--line);border-radius:26px;padding:4px 18px;
-}
-.frow select{appearance:auto}
-.frow input:focus,.frow select:focus{outline:none;border-color:var(--gilt);box-shadow:0 0 0 3px var(--gilt-soft)}
-.frow input::placeholder{color:var(--muted);opacity:.7}
 .hint{margin:-6px 0 0;font-size:.85em;color:var(--muted)}
 .hint.center{text-align:center;margin:0}
 .btn.save{justify-content:center;width:100%;min-height:56px;font-size:1.25em;border-radius:14px}
-@media (max-width:420px){.frow{grid-template-columns:6.2em minmax(0,1fr);gap:8px}.sheet-h h2{font-size:20px}}
+@media (max-width:420px){.sheet-h h2{font-size:20px}}
 
 select,textarea{font:inherit;color:inherit}
 .zoom{direction:ltr}
@@ -485,63 +419,6 @@ main > .panel:has(.empty) .cat-sum{background:rgba(255,255,255,.92)}
 .bk:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .bk .badge{position:absolute;top:0;left:2px;z-index:3;min-width:24px;height:22px;font-size:13px;padding:2px 6px 0;background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .bk .badge.zero{background:var(--gilt-soft);color:#7a5f22}
-
-.b3{
-  --w:calc(62px * var(--bs));--h:calc(84px * var(--bs));--t:calc(16px * var(--bs));
-  display:block;width:calc(var(--w) + var(--t));height:calc(var(--h) + 8px);
-  perspective:520px;perspective-origin:50% 40%;
-}
-.b3-in{
-  position:relative;display:block;width:var(--w);height:var(--h);margin-inline:auto;
-  transform-style:preserve-3d;
-  transform:rotateY(-30deg) rotateZ(-2deg);
-  transition:transform .25s ease;
-}
-.bk:hover .b3-in,.bk.on .b3-in{transform:rotateY(-14deg) rotateZ(0deg) translateY(-3px)}
-.b3-in > span{position:absolute;display:block}
-/* سامنے کا گتا (جِلد) */
-.b3-cover{
-  inset:0;transform:translateZ(calc(var(--t) / 2));
-  background:
-    linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.05) 7%,rgba(255,255,255,.14) 10%,rgba(255,255,255,0) 22%),
-    var(--c);
-  border-radius:2px 5px 5px 2px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);
-  display:grid !important;place-items:center;padding:calc(10px * var(--bs)) calc(5px * var(--bs)) calc(8px * var(--bs)) calc(8px * var(--bs));
-}
-.b3-cover::before,.b3-cover::after{
-  content:"";position:absolute;left:calc(7px * var(--bs));right:3px;height:calc(4px * var(--bs));
-  border-top:1px solid #e8c873;border-bottom:1px solid #e8c873;
-}
-.b3-cover::before{top:calc(6px * var(--bs))}
-.b3-cover::after{bottom:calc(6px * var(--bs))}
-.b3-label{
-  display:block;width:100%;background:#fdf8ea;color:#2e2a24;border:1px solid #d9bd78;border-radius:2px;
-  font-size:calc(13px * var(--bs));line-height:1.65;text-align:center;padding:1px 2px 0;overflow-wrap:anywhere;
-}
-.b3-no{position:absolute;top:calc(12px * var(--bs));left:0;right:0;text-align:center;color:#f5e2a8;font-size:calc(11px * var(--bs));line-height:1.3}
-/* پچھلا گتا */
-.b3-back{inset:0;transform:translateZ(calc(var(--t) / -2));background:var(--c);filter:brightness(.7);border-radius:2px 5px 5px 2px}
-/* پشت (جِلد کی کمر) */
-.b3-spine{
-  top:0;height:var(--h);width:var(--t);left:calc(var(--t) / -2);
-  transform:rotateY(-90deg);
-  background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 45%,rgba(0,0,0,.25)),var(--c);
-  filter:brightness(.85);
-}
-/* صفحات — گتوں کے درمیان، اوپر نیچے گتا ذرا باہر */
-.b3-pages{
-  top:calc(3px * var(--bs));height:calc(var(--h) - 6px * var(--bs));width:calc(var(--t) - 2px);
-  left:calc(var(--w) - var(--t) / 2 - 3px * var(--bs));
-  transform:rotateY(90deg);
-  background:repeating-linear-gradient(90deg,#fbf7ec 0 1.2px,#e2d6bb 1.2px 2px);
-  box-shadow:inset 0 0 4px rgba(120,100,60,.35);
-}
-.b3-top{
-  left:0;width:calc(var(--w) - 3px * var(--bs));height:calc(var(--t) - 2px);top:calc(var(--t) / -2 + 3px * var(--bs));
-  transform:rotateX(90deg);
-  background:repeating-linear-gradient(0deg,#fbf7ec 0 1.2px,#e2d6bb 1.2px 2px);
-}
 /* سایہ */
 .bk::after{
   content:"";position:absolute;bottom:2px;left:18%;right:18%;height:6px;border-radius:50%;
@@ -557,8 +434,6 @@ main > .panel:has(.empty) .cat-sum{background:rgba(255,255,255,.92)}
 .shelf.books{background:none;grid-template-columns:repeat(auto-fill,minmax(calc(84px * var(--bs)),1fr))}
 .bar ul{gap:10px;padding-top:4px}
 .bar .bk{padding:10px 0 4px}
-.bar .b3{--w:calc(52px * var(--bs));--h:calc(70px * var(--bs));--t:calc(13px * var(--bs))}
-.bar .b3-label{font-size:calc(11.5px * var(--bs))}
 @media (max-width:480px){
   .shelf,.shelf.books{grid-template-columns:repeat(auto-fill,minmax(calc(78px * var(--bs)),1fr));gap:12px 4px}
 }
@@ -570,52 +445,9 @@ main > .panel:has(.empty) .cat-sum{background:rgba(255,255,255,.92)}
 /* ہوم پر سائیڈ کالم کی ضرورت نہیں — پوری چوڑائی میں زیادہ فنون نظر آئیں */
 body.is-home .app{grid-template-columns:minmax(0,1fr)}
 body.is-home .bar{display:none}
-.b3-label{font-size:calc(14px * var(--bs));line-height:1.6;padding:1px 1px 0}
 .shelf,.shelf.books{grid-template-columns:repeat(auto-fill,minmax(calc(80px * var(--bs)),1fr))}
-
-/* ===== MA610TU006: تصویر والی کتاب — سامنے بڑا گتا، بائیں طرف صفحات، کونے کے بل ٹیڑھی ===== */
-.b3{
-  --w:calc(60px * var(--bs));--h:calc(82px * var(--bs));--t:calc(14px * var(--bs));
-  width:calc(var(--w) + var(--t) + 6px);height:calc(var(--h) + 12px);
-  perspective:420px;perspective-origin:50% 35%;
-}
-.b3-in{transform:rotateY(26deg) rotateZ(-4deg);transform-origin:50% 100%}
-.bk:hover .b3-in,.bk.on .b3-in{transform:rotateY(14deg) rotateZ(0deg) translateY(-3px)}
-/* سامنے کا گتا: سادہ رنگ، ہلکی چمک */
-.b3-cover{
-  background:
-    linear-gradient(105deg,rgba(255,255,255,.18) 0,rgba(255,255,255,0) 35%,rgba(0,0,0,0) 70%,rgba(0,0,0,.18) 100%),
-    var(--c);
-  border-radius:1px 3px 3px 1px;
-  box-shadow:inset -2px 0 0 rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.12);
-  padding:calc(6px * var(--bs)) calc(4px * var(--bs));
-}
-.b3-cover::before,.b3-cover::after{display:none}
-/* نام: درمیان میں گول نشان (تصویر کی طرح) */
-.b3-label{
-  width:calc(var(--w) - 8px * var(--bs));aspect-ratio:1/1;max-width:100%;
-  display:grid;place-items:center;border-radius:50%;
-  background:#1f3d6b;color:#fff;border:1.5px solid rgba(255,255,255,.55);
-  font-size:calc(12.5px * var(--bs));line-height:1.45;padding:2px;text-shadow:0 1px 1px rgba(0,0,0,.35);
-  box-shadow:0 1px 3px rgba(0,0,0,.25);
-}
-.b3-no{top:calc(4px * var(--bs));color:rgba(255,255,255,.9)}
-/* صفحات بائیں طرف (اردو کتاب کی جِلد دائیں ہوتی ہے) */
-.b3-pages{
-  left:calc(var(--t) / -2 + 2px);right:auto;
-  top:calc(3px * var(--bs));height:calc(var(--h) - 6px * var(--bs));width:calc(var(--t) - 3px);
-  transform:rotateY(-90deg);
-  background:repeating-linear-gradient(90deg,#ffffff 0 1px,#e6e1d6 1px 1.8px);
-  box-shadow:inset 0 0 3px rgba(0,0,0,.25);
-}
-/* جِلد کی پشت دائیں طرف */
-.b3-spine{left:calc(var(--w) - var(--t) / 2);transform:rotateY(90deg)}
-.b3-back{filter:brightness(.62)}
-.b3-top{display:none}
 /* کتاب کونے کے بل: نیچے سایہ ترچھا */
 .bk::after{left:22%;right:10%;bottom:4px;height:7px;transform:skewX(-20deg)}
-.bar .b3{--w:calc(50px * var(--bs));--h:calc(68px * var(--bs));--t:calc(11px * var(--bs))}
-.bar .b3-label{font-size:calc(10.5px * var(--bs))}
 
 /* ===== MA610TU007: سیدھی کھڑی کتاب (ہر فون پر ایک جیسی) =====
    دائیں طرف جِلد بندی، بائیں طرف صفحات اور پچھلا گتا */
@@ -709,8 +541,6 @@ body{
   background:var(--gold-tex);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));padding-inline:.15em;
 }
-.ornament{color:var(--gold-2)}
-.ornament::before,.ornament::after{background:linear-gradient(to left,transparent,var(--gold-2),transparent)}
 .sub{background:var(--gold-tex);-webkit-background-clip:text;background-clip:text;color:transparent}
 .inst{color:#e6d6aa}
 .logo{box-shadow:0 0 0 2px var(--gold-2)}
@@ -851,9 +681,8 @@ body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
   --f-title:"Digits","JNN Kasheeda","Jameel Noori Nastaleeq Kasheeda","JNN",serif;
 }
 body,button,input,select,textarea{font-family:var(--f-body)}
-.badge,.fact b,.cat-sum b,.price-out,.bkx-no,.d-row dd,.count{font-variant-numeric:tabular-nums}
+.badge,.cat-sum b,.price-out,.bkx-no,.d-row dd,.count{font-variant-numeric:tabular-nums}
 .badge{padding-top:1px;font-weight:700}
-.fact b{font-family:Arial,"Liberation Sans",Roboto,sans-serif;font-weight:700;font-size:24px}
 .cat-sum b{font-family:Arial,"Liberation Sans",Roboto,sans-serif;font-weight:700;font-size:18px}
 
 /* ---- چھوٹی سرچ بار ---- */
@@ -988,7 +817,6 @@ body::before{
 .name{font-size:clamp(30px,8.5vw,46px);line-height:1.55;margin:0}
 .sub{font-size:14px;line-height:1.7;margin:0;text-align:center}
 .sub .inst{font-size:14px;-webkit-text-fill-color:#e6d6aa;color:#e6d6aa}
-.ornament{display:none}
 .status{margin:0;gap:6px;justify-content:center}
 .chip{padding:1px 10px;font-size:12px}
 .chip .lbl{font-size:13px;line-height:1.7}
@@ -1000,8 +828,6 @@ body::before{
 
 /* خلاصہ — ایک پتلی پٹی */
 .summary{padding:2px 14px;gap:6px 16px;border-radius:12px}
-.fact b{font-size:20px}
-.fact span{font-size:14px}
 .summary .btn.gold{min-height:34px;font-size:15px;padding:0 12px}
 .price-out{font-size:18px}
 
@@ -1022,9 +848,6 @@ main > .panel .panel-h h2{font-size:22px;line-height:1.9}
   body:not(.is-home) .shelf,body:not(.is-home) .shelf.books{grid-template-columns:repeat(3,1fr)}
 }
 .bk .badge{min-width:20px;height:19px;font-size:11.5px;padding:1px 5px 0}
-
-/* ===== MA610TU014: کتب کی تفصیل بھیجنا ===== */
-.share-chip{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#f3d98a,#d7a845);color:#2a1d05;border-color:#9c7020}
 .share-btn{display:inline-flex;align-items:center;gap:6px}
 .sheet.share{display:flex;flex-direction:column;max-height:calc(100svh - 24px);overflow:hidden}
 .sheet.share .sheet-h{flex:none}
@@ -1095,7 +918,7 @@ main > .panel .panel-h h2{font-size:22px;line-height:1.9}
 }
 .btn.drive-go:disabled{opacity:.6}
 .drive-restore{display:grid;gap:6px;max-height:260px;overflow:auto;border-top:1px solid #efe4c6;padding-top:6px}
-.dr-h,.dr-wait{margin:0;font-size:14px;color:var(--muted)}
+.dr-wait{margin:0;font-size:14px;color:var(--muted)}
 .dr-file{display:grid;text-align:right;gap:0;border:1px solid #e3cf98;background:#fffcf4;border-radius:10px;padding:2px 12px;cursor:pointer;font-family:var(--f-body)}
 .dr-file:hover{background:var(--gold-soft)}
 .dr-file b{font-weight:400;font-size:15px;color:var(--green);line-height:1.8}
@@ -1360,8 +1183,6 @@ main > .panel.prog-panel{
 .po-full{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:grid;grid-template-rows:1fr auto;padding:10px}
 .po-full img{width:100%;height:100%;object-fit:contain;min-height:0}
 .pf-bar{display:flex;gap:8px;justify-content:center;padding:8px}
-/* فارم: اشتہار */
-.pg-poster-in{display:grid !important;gap:6px}
 .pp-box{display:grid;gap:6px;justify-items:center;width:100%}
 .pp-box img{max-width:100%;max-height:200px;border-radius:10px;border:1.5px solid var(--gold-2)}
 .pp-acts{display:flex;gap:8px}
@@ -1482,7 +1303,6 @@ html,body{overflow-x:hidden;max-width:100%}
 .patron2:has(> span:empty:only-child){display:none}
 .mh-setup{margin:4px auto 0;display:block;border:1.5px solid #8a5f16;border-radius:99px;padding:2px 14px;font-family:var(--f-body);font-size:16px;line-height:1.9;color:#0b2e26;background:var(--gold-tex);cursor:pointer}
 .mh-setup[hidden]{display:none}
-.merge-note{margin:0 0 6px;font-size:13.5px;line-height:1.8;color:#5d5543;text-align:center}
 .merge-go{background:var(--gold-tex) !important;color:#0b2e26 !important;border-color:#8a5f16 !important}
 .pg-tk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:6px 0 2px;font-size:14px}
 .pg-tk span{color:#f1d27a}
@@ -1644,7 +1464,6 @@ html,body{overflow-x:hidden;max-width:100%}
 
 /* MA1710SA122: تاریخ کے تین پہیے */
 .wd-wrap > span{display:flex;align-items:center;gap:8px}
-.wd-day{font-weight:400;font-size:13px;color:#fff1c1;background:linear-gradient(180deg,#2a7d63,#14463a);border-radius:99px;padding:0 10px;line-height:1.8}
 .wd{position:relative;display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:6px;height:108px;margin:2px 0 4px}
 .wd::before{content:"";position:absolute;left:0;right:0;top:36px;height:36px;border-radius:10px;background:rgba(232,196,103,.28);border:1.5px solid #e8c467;pointer-events:none}
 .wd-col{height:108px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);overscroll-behavior:contain;position:relative;z-index:1}

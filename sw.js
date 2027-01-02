@@ -1,7 +1,7 @@
 /* میرا مکتبہ — Service Worker
    ہر نئے ورژن پر VERSION بدل دیں تاکہ پرانا کیش صاف ہو جائے۔
    فونٹس الگ مستقل کیش میں رہتے ہیں، ورژن بدلنے پر دوبارہ ڈاؤن لوڈ نہیں ہوتے۔ */
-const VERSION = 'MA#207';
+const VERSION = 'MA#208';
 const VQ = VERSION.replace(/#/g, '');   /* MA#176: لنک (?v=) میں # نہیں — MA176 */
 const CACHE = `maktaba-aziz-${VERSION}`;
 const FONT_CACHE = 'maktaba-aziz-fonts-v1';
@@ -33,6 +33,7 @@ const CORE = [
   `./invite.js?v=${VQ}`,
   `./account.js?v=${VQ}`,
   `./license.js?v=${VQ}`,
+  `./lastday.js?v=${VQ}`,
   `./intro.js?v=${VQ}`,
   `./brand.js?v=${VQ}`,
   `./promo.js?v=${VQ}`,
