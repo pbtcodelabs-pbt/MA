@@ -74,6 +74,13 @@
   const seen = () => [get(DATA), get('jsm_diary_data')]; let last = seen();
   setInterval(() => { const x = seen(); if (x[0] !== last[0] || x[1] !== last[1]) { last = x; chg = Date.now(); } else if (chg && Date.now() - chg > 90e3) push(); }, 15e3);
   window.MA_SRVBK = { push, collect, count, state: st };
+  /* MA#209 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): گوگل ڈرائیو کی یاد دہانی (help/bk.js) میں «ڈیٹا واپس نہیں آئے گا» غلط تھا، نقل سرور پر بھی ہے۔ سچے جملے صرف تب جب اس ID کی نقل بن چکی ہو اور کوئی خرابی نہ ہو */
+  const SCAN = 'سکین صفحات اور سرورق اس میں نہیں ہوتے، وہ صرف آپ کی اپنی گوگل ڈرائیو میں محفوظ ہوتے ہیں۔';
+  if (window.PBT_BK) window.PBT_BK.tx = () => {
+    const m = me(), S = st(), o = { in: 'آپ کا ریکارڈ خود محفوظ ہوتا رہے گا', inP: 'کتابوں، حوالوں، مضامین اور ڈائری کی نقل انٹرنیٹ ملتے ہی ہمارے سرور پر خود بنتی ہے۔ ' + SCAN };
+    if (m && S.id === m.id && (S.at || S.sat) && !S.err) { o.nv = 'آپ کی گوگل ڈرائیو ابھی نہیں جڑی'; o.nvP = 'آپ کے ریکارڈ کی نقل ہمارے پاس محفوظ ہے۔ ' + SCAN; o.dueP = 'نیا کام ابھی آپ کی گوگل ڈرائیو پر محفوظ نہیں ہوا۔ ریکارڈ کی نقل ہمارے پاس خود بنتی رہتی ہے۔ ' + SCAN; }
+    return o;
+  };
   if (!document.getElementById('backupBox')) return;   // ہوم اور ڈائری پر صرف نقل
 
   // ---------- واپسی (maktaba.html) ----------
